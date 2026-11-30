@@ -57,7 +57,7 @@ export const SECTION_BLURB: Record<string, string> = {
   "shareholder-info": "รายชื่อผู้ถือหุ้นใหญ่ 10 อันดับแรก และสัดส่วนการถือหุ้น",
   "shareholder-meeting": "หนังสือเชิญประชุม รายงานการประชุม และการเสนอวาระล่วงหน้า (AGM / EGM)",
   "email-alert": "สมัครรับอีเมลเมื่อบริษัทมีข่าวหรือประกาศใหม่",
-  about: "บริษัททำอะไร วิสัยทัศน์ และจุดเด่น",
+  about: "ภาพรวมบริษัท วิสัยทัศน์และจุดเด่น",
   history: "เส้นทางและเหตุการณ์สำคัญตั้งแต่ก่อตั้ง",
   "chairman-message": "ข้อความจากผู้นำถึงนักลงทุน",
   board: "รายชื่อและโครงสร้างผู้บริหาร",
@@ -254,7 +254,7 @@ export const SECTIONS: SectionDef[] = [
   { id: "analyst", name: "บทวิเคราะห์ / Analyst Coverage", category: "Investor", desc: "บทวิเคราะห์และประมาณการจากโบรกเกอร์", icon: "🔎", businessPurpose: "รวมรายชื่อโบรกเกอร์ที่ออกบทวิเคราะห์ ราคาเป้าหมาย และ Consensus ให้นักวิเคราะห์และนักลงทุนสถาบันหาได้ในที่เดียว", example: "Broker Coverage · Target Price · Consensus · Analyst Presentation" },
 
   // ── Sustainability & Governance / ความยั่งยืนและธรรมาภิบาล ──
-  { id: "sustainability", name: "ความยั่งยืน / ESG", category: "Sustainability", desc: "การพัฒนาอย่างยั่งยืนด้านสิ่งแวดล้อม สังคม และธรรมาภิบาล", icon: "🌿", businessPurpose: "สื่อสารเป้าหมาย ESG ผลการดำเนินงานด้านความยั่งยืน และรายงานตามมาตรฐาน GRI / TCFD ที่นักลงทุน ESG ใช้ประกอบการตัดสินใจ", example: "ESG Highlights · Sustainability Report · SET ESG Ratings · Net Zero Target" },
+  { id: "sustainability", name: "การพัฒนาที่ยั่งยืน / ESG", category: "Sustainability", desc: "การพัฒนาอย่างยั่งยืนด้านสิ่งแวดล้อม สังคม และธรรมาภิบาล", icon: "🌿", businessPurpose: "สื่อสารเป้าหมาย ESG ผลการดำเนินงานด้านความยั่งยืน และรายงานตามมาตรฐาน GRI / TCFD ที่นักลงทุน ESG ใช้ประกอบการตัดสินใจ", example: "ESG Highlights · Sustainability Report · SET ESG Ratings · Net Zero Target" },
   { id: "governance", name: "การกำกับดูแลกิจการ / CG", category: "Sustainability", desc: "นโยบายธรรมาภิบาล จรรยาบรรณ และการต่อต้านคอร์รัปชัน", icon: "⚖️", businessPurpose: "แสดงความโปร่งใสตามหลักการกำกับดูแลกิจการที่ดีของ ก.ล.ต. และ SET ให้ผู้กำกับดูแลและนักลงทุนตรวจสอบได้", example: "CG Policy · Code of Conduct · Anti-Corruption (CAC) · Whistleblowing" },
 
   // ── Engagement / Section เสริม ──
