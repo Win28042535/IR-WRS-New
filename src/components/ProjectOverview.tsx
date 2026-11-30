@@ -202,7 +202,7 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
           </Chapter>
         )}
 
-        <Chapter n={d.shots.length ? "05" : "04"} title="หน้าแรก">
+        <Chapter n={d.shots.length ? "05" : "04"} title="หน้าหลัก">
           {d.sections.length ? (
             <ol className="grid gap-x-8 sm:grid-cols-2">
               {d.sections.map((name, i) => (
@@ -212,7 +212,7 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
                 </li>
               ))}
             </ol>
-          ) : <p className="text-body text-[#8A8578]">ยังไม่ได้จัดหน้าแรก</p>}
+          ) : <p className="text-body text-[#8A8578]">ยังไม่ได้จัดหน้าหลัก</p>}
           {d.note && <p className="mt-4 text-body leading-relaxed"><span className="text-[#8A8578]">หมายเหตุ · </span>{d.note}</p>}
           {(insp || d.inspiration.note) && (
             <p className="mt-3 text-body leading-relaxed">

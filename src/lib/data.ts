@@ -36,7 +36,7 @@ export const RETIRED_SECTION_IDS = ["cta", "analyst"];
 // The order most listed-company IR homepages follow, top to bottom (user tests BTS / CBG:
 // people don't know what goes first, so the AI's picks are laid out in this order).
 export const IR_HOMEPAGE_ORDER = [
-  "ir-info", "financial", "news", "ir-calendar", "reports", "shareholder-info", "stock-health", "analyst",
+  "ir-info", "financial", "news", "ir-calendar", "reports", "shareholder-info", "shareholder-meeting", "stock-health", "email-alert", "analyst",
   "about", "chairman-message", "history", "board", "sustainability", "governance", "contact",
 ];
 // The AI's homepage: five sections in one of two standard IR layouts the team builds
@@ -54,7 +54,9 @@ export const SECTION_BLURB: Record<string, string> = {
   "stock-health": "สรุปภาพรวมหุ้นในหน้าเดียว: ราคา มูลค่า P/E ปันผล ผู้ถือหุ้นใหญ่ และกราฟผลประกอบการ",
   "ir-calendar": "วันประชุมผู้ถือหุ้น วันประกาศงบ วันพบนักลงทุน และวันจ่ายปันผลที่กำลังจะมาถึง",
   "ir-info": "ราคาหุ้นและข้อมูลการซื้อขายบน SET",
-  "shareholder-info": "ผู้ถือหุ้นใหญ่ นโยบายปันผล และการประชุมผู้ถือหุ้น",
+  "shareholder-info": "รายชื่อผู้ถือหุ้นใหญ่ 10 อันดับแรก และสัดส่วนการถือหุ้น",
+  "shareholder-meeting": "หนังสือเชิญประชุม รายงานการประชุม และการเสนอวาระล่วงหน้า (AGM / EGM)",
+  "email-alert": "สมัครรับอีเมลเมื่อบริษัทมีข่าวหรือประกาศใหม่",
   about: "บริษัททำอะไร วิสัยทัศน์ และจุดเด่น",
   history: "เส้นทางและเหตุการณ์สำคัญตั้งแต่ก่อตั้ง",
   "chairman-message": "ข้อความจากผู้นำถึงนักลงทุน",
@@ -216,7 +218,7 @@ export const LAYOUTS: LayoutDef[] = [
     id: "ir-dashboard", name: "IR Dashboard Style",
     desc: "Stock ticker + Financial Highlights ด้านหน้า", tags: ["#InvestorRelations", "#DataDriven", "#Corporate", "#SETInspired"],
     previewRole: "investor",
-    highlights: ["Stock Ticker เด่นบนหน้าแรก", "โครงสร้างแบบ SET IR Site", "นักลงทุนหาข้อมูลได้เร็ว"],
+    highlights: ["Stock Ticker เด่นบนหน้าหลัก", "โครงสร้างแบบ SET IR Site", "นักลงทุนหาข้อมูลได้เร็ว"],
     popularFor: ["บริษัทจดทะเบียนในตลาดหลักทรัพย์", "Holding Company", "สถาบันการเงิน"],
     refSites: ["set.or.th (IR)", "cpall.co.th/ir"],
     contentGuide: "Stock Strip → Financial Highlights → รายงาน → ข่าวสาร → IR Calendar → ธรรมาภิบาล → ติดต่อ",
@@ -245,7 +247,9 @@ export const SECTIONS: SectionDef[] = [
   { id: "financial", name: "ข้อมูลสำคัญทางการเงิน / Financial Highlights", category: "Investor", desc: "ตัวเลขการเงินและ KPI สำคัญ", popular: true, icon: "📈", businessPurpose: "นำเสนอข้อมูลการเงินที่สำคัญสำหรับนักลงทุน Revenue, EPS, Dividend และ Financial Ratio เข้าถึงได้ทันที", example: "Revenue 2024 · ROE · DPS · EPS · P/E Ratio" },
   { id: "ir-info", name: "ข้อมูลหลักทรัพย์ / Stock Information", category: "Investor", desc: "ราคาหุ้น SET และข้อมูลหลักทรัพย์", icon: "💹", businessPurpose: "ข้อมูล IR ทั่วไป รวมราคาหุ้น Real-time ข้อมูลหลักทรัพย์ และศูนย์กลางข้อมูลสำหรับนักลงทุน", example: "SET Ticker · Volume · Market Cap · IR Contacts" },
   { id: "stock-health", name: "สุขภาพหุ้น / Stock Health", category: "Investor", desc: "สรุปภาพรวมหุ้นทั้งหมดในหน้าเดียว", icon: "🩺", businessPurpose: "รวมข้อมูลหุ้นที่นักลงทุนต้องดูไว้ในหน้าเดียว: ข้อมูลหลักทรัพย์ ราคา Market Cap Free float P/E เทียบ Sector อัตราและนโยบายปันผล ผู้ถือหุ้นใหญ่ กราฟรายได้ กำไร กระแสเงินสด ผลตอบแทนย้อนหลัง และดาวน์โหลดสรุปเป็น PDF", example: "Market Cap · P/E vs Sector · Dividend Yield · Top 10 Shareholders · PDF" },
-  { id: "shareholder-info", name: "ข้อมูลผู้ถือหุ้น / Shareholder Info", category: "Investor", desc: "โครงสร้างผู้ถือหุ้นและสิทธิประโยชน์", icon: "🤝", businessPurpose: "แสดงโครงสร้างผู้ถือหุ้น ปันผล สิทธิ AGM และข้อมูลสิทธิประโยชน์สำหรับผู้ถือหุ้น", example: "Major Shareholders · Dividend History · AGM Rights" },
+  { id: "shareholder-info", name: "ผู้ถือหุ้นใหญ่ / Major Shareholders", category: "Investor", desc: "ผู้ถือหุ้นใหญ่และสัดส่วนการถือหุ้น", icon: "🤝", businessPurpose: "แสดงรายชื่อผู้ถือหุ้นใหญ่ 10 อันดับแรก จำนวนหุ้น และสัดส่วนการถือหุ้น ณ วันปิดสมุดทะเบียนล่าสุด ให้นักลงทุนเห็นโครงสร้างการถือหุ้นของบริษัท", example: "Top 10 Shareholders · จำนวนหุ้น · สัดส่วน (%) · ข้อมูล ณ วันปิดสมุดทะเบียน" },
+  { id: "shareholder-meeting", name: "การประชุมผู้ถือหุ้น / Shareholder Meeting", category: "Investor", desc: "เอกสารการประชุมสามัญและวิสามัญผู้ถือหุ้น", icon: "🗳️", businessPurpose: "รวมเอกสารการประชุมผู้ถือหุ้น (AGM / EGM) ไว้ที่เดียว: หนังสือเชิญประชุม หนังสือมอบฉันทะ รายงานการประชุม และหลักเกณฑ์การเสนอวาระและรายชื่อกรรมการล่วงหน้า", example: "หนังสือเชิญประชุม AGM · หนังสือมอบฉันทะ · รายงานการประชุม · เสนอวาระล่วงหน้า" },
+  { id: "email-alert", name: "อีเมลรับข่าวสาร / Email Alert", category: "Investor", desc: "สมัครรับข่าวสารนักลงทุนสัมพันธ์ทางอีเมล", icon: "✉️", businessPurpose: "ให้นักลงทุนลงทะเบียนรับอีเมลเมื่อบริษัทมีข่าวหรือประกาศใหม่บนเว็บไซต์ มักเป็นหัวข้อ ข้อความสั้น 1 บรรทัด และปุ่มสมัครรับข่าวสาร", example: "สมัครรับข่าวสาร · ช่องกรอกอีเมล · แจ้งเตือนข่าวใหม่" },
 
   { id: "analyst", name: "บทวิเคราะห์ / Analyst Coverage", category: "Investor", desc: "บทวิเคราะห์และประมาณการจากโบรกเกอร์", icon: "🔎", businessPurpose: "รวมรายชื่อโบรกเกอร์ที่ออกบทวิเคราะห์ ราคาเป้าหมาย และ Consensus ให้นักวิเคราะห์และนักลงทุนสถาบันหาได้ในที่เดียว", example: "Broker Coverage · Target Price · Consensus · Analyst Presentation" },
 
@@ -272,7 +276,9 @@ export const RELATED_SECTIONS: Record<string, string[]> = {
   reports: ["financial", "news", "shareholder-info"],
   financial: ["reports", "ir-info", "shareholder-info"],
   "ir-info": ["financial", "contact", "reports"],
-  "shareholder-info": ["financial", "reports", "ir-calendar"],
+  "shareholder-info": ["shareholder-meeting", "stock-health", "financial"],
+  "shareholder-meeting": ["ir-calendar", "shareholder-info", "reports"],
+  "email-alert": ["news", "contact", "ir-calendar"],
   "stock-health": ["ir-info", "financial", "shareholder-info"],
   analyst: ["financial", "reports", "ir-calendar"],
   sustainability: ["governance", "reports", "board"],
@@ -312,7 +318,7 @@ export const GOAL_SECTIONS: Record<string, string[]> = {
 // and "เปิดตัวสินค้า" are hidden (kept for older drafts); ESG and international renamed;
 // "สื่อสารวิสัยทัศน์และการเติบโต" is new. Array order = order on screen after the suggested set.
 export const BUSINESS_GOALS: BusinessGoalDef[] = [
-  { id: "credibility", label: "สร้างความน่าเชื่อถือ", emoji: "🏆", desc: "ให้บริษัทดูมั่นคง ด้วยตัวเลขสำคัญ ข้อมูลบริษัท และรางวัลที่เห็นชัดตั้งแต่หน้าแรก", impact: "เว็บไซต์ดูมั่นคง เป็นทางการ และน่าเชื่อถือในสายตาลูกค้าและนักลงทุน", comps: ["Executive Team", "Awards", "Company Timeline", "Testimonials"] },
+  { id: "credibility", label: "สร้างความน่าเชื่อถือ", emoji: "🏆", desc: "ให้บริษัทดูมั่นคง ด้วยตัวเลขสำคัญ ข้อมูลบริษัท และรางวัลที่เห็นชัดตั้งแต่หน้าหลัก", impact: "เว็บไซต์ดูมั่นคง เป็นทางการ และน่าเชื่อถือในสายตาลูกค้าและนักลงทุน", comps: ["Executive Team", "Awards", "Company Timeline", "Testimonials"] },
   { id: "ir", label: "สื่อสารข้อมูลกับนักลงทุน", emoji: "📈", desc: "ให้นักลงทุนหาข้อมูลหุ้น งบการเงิน และเอกสารได้ในไม่กี่คลิก", impact: "นักลงทุนหาข้อมูลได้เร็ว ลด IR workload และสร้างความเชื่อมั่น", comps: ["Financial Highlights", "Stock Ticker", "Annual Reports", "Latest News", "IR Calendar"] },
   { id: "lead", label: "หาลูกค้าใหม่ / Lead Generation", emoji: "🎯", desc: "ดึงดูดผู้สนใจและเปลี่ยนเป็นลูกค้า", impact: "ผู้เยี่ยมชมติดต่อได้ง่ายขึ้น ได้ Lead มากขึ้น ลด Sales Cycle", comps: ["Hero + CTA", "Services", "Contact Form", "Testimonials"], hidden: true },
   { id: "awareness", label: "สร้างการรับรู้แบรนด์", emoji: "📣", desc: "ให้คนรู้จักและจำบริษัทได้ ผ่านเรื่องราวและภาพที่ชัดเจน", impact: "แบรนด์ถูกจดจำมากขึ้น เพิ่มการค้นหาชื่อองค์กรใน Google", comps: ["Hero Banner", "Brand Story", "News & Media"] },
@@ -336,7 +342,7 @@ export interface AudienceDef {
 }
 
 export const IR_AUDIENCES: AudienceDef[] = [
-  { id: "shareholder", label: "ผู้ถือหุ้นปัจจุบัน", emoji: "🤝", desc: "ผู้ถือหุ้นที่ลงทุนอยู่แล้ว", shapes: "เน้นข่าวสาร ปันผล การประชุมผู้ถือหุ้น และสิทธิประโยชน์", prioritizes: ["news", "ir-calendar", "financial", "shareholder-info", "contact"] },
+  { id: "shareholder", label: "ผู้ถือหุ้นปัจจุบัน", emoji: "🤝", desc: "ผู้ถือหุ้นที่ลงทุนอยู่แล้ว", shapes: "เน้นข่าวสาร ปันผล การประชุมผู้ถือหุ้น และสิทธิประโยชน์", prioritizes: ["news", "ir-calendar", "shareholder-meeting", "financial", "shareholder-info", "contact"] },
   { id: "potential", label: "นักลงทุนที่สนใจ", emoji: "🌱", desc: "ผู้ที่กำลังพิจารณาลงทุน", shapes: "เน้นสร้างความน่าเชื่อถือ วิสัยทัศน์ การเติบโต และโอกาส", prioritizes: ["about", "history", "financial", "chairman-message"] },
   { id: "retail", label: "นักลงทุนรายย่อย", emoji: "👤", desc: "นักลงทุนบุคคลทั่วไป ผู้ถือหุ้นรายย่อย", shapes: "เน้นเข้าใจง่าย เล่าเรื่องชัด สรุปตัวเลขสำคัญแบบไม่ซับซ้อน", prioritizes: ["financial", "news", "ir-info", "shareholder-info"] },
   { id: "institutional", label: "นักลงทุนสถาบัน", emoji: "🏛️", desc: "กองทุน สถาบันการเงิน ผู้ถือหุ้นรายใหญ่", shapes: "เน้นข้อมูลเชิงลึก ตัวเลขครบ ดาวน์โหลดเอกสารได้ครบถ้วน", prioritizes: ["financial", "reports", "shareholder-info", "ir-info"] },
@@ -525,7 +531,7 @@ export const unsplashUrl = (id: string, w = 800) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=70`;
 
 // ── Client flow steps — shown in the flow's step bar and listed on the homepage. ──
-export const FLOW_STEPS = ["ทำความเข้าใจ", "สีและฟอนต์ของแบรนด์", "กลุ่มเป้าหมาย", "กำหนดเป้าหมาย", "สำรวจแนวทาง", "จัดหน้าแรก", "เพิ่มเติมแรงบันดาลใจ", "ส่งมอบ"];
+export const FLOW_STEPS = ["ทำความเข้าใจ", "สีและฟอนต์ของแบรนด์", "กลุ่มเป้าหมาย", "กำหนดเป้าหมาย", "สำรวจแนวทาง", "จัดหน้าหลัก", "เพิ่มเติมแรงบันดาลใจ", "ส่งมอบ"];
 export const FLOW_STEPS_EN = ["Understand", "Brand", "Audience", "Define", "Explore", "Structure", "Inspiration", "Deliver"];
 
 // Step numbering version saved with the draft. 2 = audience split out of step 1 (7 steps);

@@ -263,7 +263,7 @@ export function MoodboardTiles({ d, headline, watermark, glow }: { d: SheetData;
         </div>
       </Section>}
 
-      <Section n={SHOW_SAMPLE_PAGE ? "04" : "03"} title="คำตอบและหน้าแรก">
+      <Section n={SHOW_SAMPLE_PAGE ? "04" : "03"} title="คำตอบและหน้าหลัก">
         <div className="grid gap-3 @2xl:grid-cols-2">
           <div className={`${CARD} p-4 @2xl:p-5`}>
             <Label>คำตอบของคุณ</Label>
@@ -284,7 +284,7 @@ export function MoodboardTiles({ d, headline, watermark, glow }: { d: SheetData;
             ) : <p className={`mt-2 text-small ${MUTED}`}>ยังไม่ได้ตอบคำถามสำรวจแนวทาง</p>}
           </div>
           <div className={`${CARD} p-4 @2xl:p-5`}>
-            <Label>หน้าแรก · เรียงจากบนลงล่าง</Label>
+            <Label>หน้าหลัก · เรียงจากบนลงล่าง</Label>
             {names.length ? (
               // a plain numbered list, divided by hairlines: no boxes, no row standing out —
               // filled rows with a highlighted first one read as something to pick
@@ -296,7 +296,7 @@ export function MoodboardTiles({ d, headline, watermark, glow }: { d: SheetData;
                   </li>
                 ))}
               </ol>
-            ) : <p className={`mt-2 text-small ${MUTED}`}>ยังไม่ได้จัดหน้าแรก</p>}
+            ) : <p className={`mt-2 text-small ${MUTED}`}>ยังไม่ได้จัดหน้าหลัก</p>}
           </div>
         </div>
         {d.note && <Note>หมายเหตุ · {d.note}</Note>}

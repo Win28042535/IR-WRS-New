@@ -150,7 +150,7 @@ export function Moodboard({ company }: { company: string }) {
         </Tile>
 
         {/* Homepage order as a wireframe */}
-        <Tile label="โครงหน้าแรก · AI จัดให้" step={6} d={4} className="col-span-1 md:col-span-3 lg:col-span-3">
+        <Tile label="โครงหน้าหลัก · AI จัดให้" step={6} d={4} className="col-span-1 md:col-span-3 lg:col-span-3">
           <ol className="grid gap-1">
             {SAMPLE_SECTIONS.map((s, j) => (
               <li key={s} className={`mb-item flex min-w-0 items-center gap-1.5 rounded-sm px-2 text-small font-medium ${j === 0 ? "h-9 bg-ir-dark text-ir-accent" : "h-6 bg-ir-muted text-ir-t2"}`} style={v({ j })}>
@@ -255,7 +255,7 @@ function MockStructure() {
   return (
     <Frame>
       <p className="mb-1.5 inline-flex items-center gap-1.5 text-caption font-semibold text-ir-t1">
-        <span className="ir-grad-fill grid h-5 w-5 place-items-center rounded-full text-[11px] text-ir-on-accent">✦</span>หน้าแรกที่ AI จัดให้
+        <span className="ir-grad-fill grid h-5 w-5 place-items-center rounded-full text-[11px] text-ir-on-accent">✦</span>หน้าหลักที่ AI จัดให้
       </p>
       <div className="grid w-full max-w-[220px] gap-1.5">
         {rows.map((r, i) => (
@@ -266,7 +266,7 @@ function MockStructure() {
           </div>
         ))}
       </div>
-      <div className="sg-press mt-2 rounded-full bg-ir-dark px-4 py-1 text-caption font-semibold text-white" style={v({ t: 2 })}>ใช้หน้าแรกนี้</div>
+      <div className="sg-press mt-2 rounded-full bg-ir-dark px-4 py-1 text-caption font-semibold text-white" style={v({ t: 2 })}>ใช้หน้าหลักนี้</div>
     </Frame>
   );
 }
@@ -307,7 +307,7 @@ const STEPS_INFO: { mock: () => ReactNode; todo: string; how: string; optional?:
   { mock: MockAudience, todo: "เลือกกลุ่มผู้ชมบนเว็บไซต์ของคุณ เรียงจากกลุ่มที่สำคัญที่สุด", how: "เลือกจากรายการ" },
   { mock: MockDefine, todo: "เลือกสิ่งที่เว็บไซต์ต้องทำได้", how: "เลือกจากรายการ" },
   { mock: MockExplore, todo: "ตอบ 5 ข้อ เลือกภาพ A หรือ B แล้วกดข้อถัดไป", how: "เลือกจากภาพ" },
-  { mock: MockStructure, todo: "ตรวจหน้าแรกที่ AI จัดให้ กดใช้ได้เลย หรือปรับก่อน", how: "AI จัดให้" },
+  { mock: MockStructure, todo: "ตรวจหน้าหลักที่ AI จัดให้ กดใช้ได้เลย หรือปรับก่อน", how: "AI จัดให้" },
   { mock: MockInspire, todo: "แนบเว็บหรือรูปที่ชอบ ถ้ามี", how: "ข้ามได้", optional: true },
   { mock: MockDeliver, todo: "ตรวจภาพรวม แล้วกดส่ง", how: "ตรวจ + ส่ง" },
 ];
@@ -486,7 +486,7 @@ export function BriefFlow() {
       body: <div className="flex flex-wrap gap-1">{goals.map((g, j) => <DarkChip key={g.id} on={j < 2}>{g.label}</DarkChip>)}</div> },
     { name: FLOW_STEPS[4], q: "ตอบ 5 ข้อจากภาพ", token: picks.join(" "),
       body: <div className="flex gap-1">{picks.map((p, j) => <span key={j} className="grid h-7 w-7 place-items-center rounded-sm border border-white/12 bg-white/[0.05] font-mono text-[12px] font-semibold text-white/85">{p}</span>)}</div> },
-    { name: FLOW_STEPS[5], q: "ตรวจหน้าแรกที่ AI จัดให้", token: `${SAMPLE_SECTIONS.length} ส่วน`,
+    { name: FLOW_STEPS[5], q: "ตรวจหน้าหลักที่ AI จัดให้", token: `${SAMPLE_SECTIONS.length} ส่วน`,
       body: <div className="flex flex-wrap gap-1">{SAMPLE_SECTIONS.map((s, j) => <DarkChip key={s} n={j + 1}>{s}</DarkChip>)}</div> },
   ];
 
@@ -526,7 +526,7 @@ export function BriefFlow() {
         <span className="min-w-0 truncate text-caption font-semibold text-ir-t1">{d.label}</span>
       </div>
     ) },
-    { label: "โครงหน้าแรก", body: (
+    { label: "โครงหน้าหลัก", body: (
       <div className="grid gap-1">
         <span className="h-1.5 w-full rounded-full bg-ir-border" />
         <span className="grid h-9 place-items-center rounded-sm bg-ir-dark text-[10px] font-semibold text-ir-accent">ส่วนเปิดหน้าเว็บ</span>
@@ -774,7 +774,7 @@ function DemoResult() {
 export function DemoPanel() {
   const slides = [
     ...FLOW_STEPS.map((name, i) => ({ name, todo: STEPS_INFO[i].todo, Mock: STEPS_INFO[i].mock })),
-    { name: "ผลลัพธ์ที่ได้", todo: "สรุปแนวทาง สี ฟอนต์ และหน้าแรก ส่งให้ทีม IR Plus", Mock: DemoResult },
+    { name: "ผลลัพธ์ที่ได้", todo: "สรุปแนวทาง สี ฟอนต์ และหน้าหลัก ส่งให้ทีม IR Plus", Mock: DemoResult },
   ];
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);

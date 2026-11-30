@@ -524,7 +524,7 @@ function drawBoard(ctx: CanvasRenderingContext2D, d: SheetData, top: number, img
 
   // ── answers + homepage order: plain lists, one item a row, divided by hairlines —
   // no boxes, no highlighted row (they read as something to pick)
-  section(SHOW_SAMPLE_PAGE ? "04" : "03", "คำตอบและหน้าแรก");
+  section(SHOW_SAMPLE_PAGE ? "04" : "03", "คำตอบและหน้าหลัก");
   {
     const w2 = (CW - G) / 2, RH = 56, RA = 86; // answer rows hold the question over the answer
     const names = d.sections.map((n) => n.split(" / ")[0]);
@@ -545,14 +545,14 @@ function drawBoard(ctx: CanvasRenderingContext2D, d: SheetData, top: number, img
     else { font(400, 26); text("ยังไม่ได้ตอบคำถามสำรวจแนวทาง", M + 28, y + 100, MUTED); }
     const x = M + w2 + G;
     card(x, y, w2, H);
-    label("หน้าแรก · เรียงจากบนลงล่าง", x + 28, y + 46);
+    label("หน้าหลัก · เรียงจากบนลงล่าง", x + 28, y + 46);
     if (names.length) names.forEach((n, i) => {
       const ry = y + 70 + i * RH;
       if (i) rule(x, ry);
       font(500, 20); text(String(i + 1).padStart(2, "0"), x + 28, ry + 37, MUTED);
       font(400, 24); text(wrap(ctx, n, w2 - 130, 1)[0] ?? "", x + 76, ry + 37);
     });
-    else { font(400, 26); text("ยังไม่ได้จัดหน้าแรก", x + 28, y + 100, MUTED); }
+    else { font(400, 26); text("ยังไม่ได้จัดหน้าหลัก", x + 28, y + 100, MUTED); }
     y += H;
     const insp = [d.inspiration.links ? `${d.inspiration.links} ลิงก์` : "", d.inspiration.files ? `${d.inspiration.files} ไฟล์` : "", d.inspiration.note ?? ""].filter(Boolean).join(" · ");
     if (d.note) muted(`หมายเหตุ · ${d.note.replace(/\s+/g, " ")}`, 4);
@@ -758,14 +758,14 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   }
 
   // 05 homepage — one numbered list, top to bottom
-  chapter(hasShots ? "05" : "04", "หน้าแรก");
+  chapter(hasShots ? "05" : "04", "หน้าหลัก");
   if (d.sections.length) {
     d.sections.forEach((name, i) => {
       y += 72;
       font(500, 32); ctx.textAlign = "right"; text(String(i + 1), M + 40, y, MUTED); ctx.textAlign = "left";
       font(400, 40); text(wrap(ctx, name.split(" / ")[0], CW - 80, 1)[0] ?? "", M + 80, y);
     });
-  } else { y += 72; font(400, 38); text("ยังไม่ได้จัดหน้าแรก", M, y, MUTED); }
+  } else { y += 72; font(400, 38); text("ยังไม่ได้จัดหน้าหลัก", M, y, MUTED); }
   const insp = [d.inspiration.links ? `${d.inspiration.links} ลิงก์` : "", d.inspiration.files ? `${d.inspiration.files} ไฟล์` : "", d.inspiration.note ?? ""].filter(Boolean).join(" · ");
   for (const [k, v] of [["หมายเหตุ", d.note ? d.note.replace(/\s+/g, " ") : ""], ["แรงบันดาลใจที่แนบ", insp]] as const) {
     if (!v) continue;

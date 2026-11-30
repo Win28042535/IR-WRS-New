@@ -22,7 +22,7 @@ const SECTION_GROUP: Record<string, Group> = {
   services: "products", products: "products", features: "products",
   team: "people", board: "people", careers: "people",
   financial: "ir", stock: "ir", reports: "ir", "ir-calendar": "ir",
-  "ir-info": "ir", "shareholder-info": "ir", "stock-health": "ir", analyst: "ir",
+  "ir-info": "ir", "shareholder-info": "ir", "stock-health": "ir", "shareholder-meeting": "ir", "email-alert": "ir", analyst: "ir",
   governance: "governance",
   esg: "esg", sustainability: "esg", csr: "esg", environment: "esg",
   news: "news", blog: "news", cases: "news", awards: "news", testimonials: "news",
@@ -137,7 +137,7 @@ export function DevicePreview({
           <span style={{ color: brand.primary }}>☰</span>
         ) : (
           <div className="flex items-center gap-3.5">
-            <span className="text-[10px]" style={{ color: brand.primary }}>หน้าแรก</span>
+            <span className="text-[10px]" style={{ color: brand.primary }}>หน้าหลัก</span>
             {navItems.slice(0, 5).map((m) => (
               <span key={m} className="text-[10px] text-ir-t2">{m}</span>
             ))}

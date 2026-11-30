@@ -131,7 +131,7 @@ export function Landing({ variant = "classic" }: { variant?: "classic" | "demo" 
             <span className="whitespace-nowrap">ตัวอย่าง</span><span className="ir-grad-text whitespace-nowrap px-[0.02em] py-[0.15em]">สิ่งที่คุณจะได้</span>
           </h2>
           <p className="mx-auto mt-3 max-w-[40rem] text-lead leading-relaxed text-ir-t2" style={balance}>
-            ภาพรวมแนวทางการออกแบบที่สรุปจากคำตอบของคุณ: แนวทาง สี ตัวอักษร ภาพ และโครงหน้าแรก
+            ภาพรวมแนวทางการออกแบบที่สรุปจากคำตอบของคุณ: แนวทาง สี ตัวอักษร ภาพ และโครงหน้าหลัก
             {shown.trim() && <> · แสดงด้วยชื่อ <span className="font-semibold text-ir-t1">{shown.trim()}</span></>}
           </p>
         </div>

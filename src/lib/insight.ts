@@ -14,13 +14,13 @@ export function acceptedSuggestions(r: Requirement): string {
   const kept = [
     audienceIsSuggested(r) && "กลุ่มผู้ชม",
     goalsAreSuggested(r) && "เป้าหมาย",
-    isRecommendedHomepage(r) && "หน้าแรก",
+    isRecommendedHomepage(r) && "หน้าหลัก",
   ].filter(Boolean);
-  if (kept.length === 3) return "รับตามที่แนะนำทุกข้อ (กลุ่มผู้ชม · เป้าหมาย · หน้าแรก)";
+  if (kept.length === 3) return "รับตามที่แนะนำทุกข้อ (กลุ่มผู้ชม · เป้าหมาย · หน้าหลัก)";
   return kept.length ? `รับตามที่แนะนำ: ${kept.join(" · ")} · ข้ออื่นลูกค้าปรับเอง` : "ลูกค้าปรับเองทุกข้อ";
 }
 
-const IR_SECTIONS = ["financial", "ir-info", "reports", "news", "ir-calendar", "shareholder-info", "stock-health"];
+const IR_SECTIONS = ["financial", "ir-info", "reports", "news", "ir-calendar", "shareholder-info", "shareholder-meeting", "stock-health", "email-alert"];
 const ESG_SECTIONS: string[] = [];
 
 export const STATUS_LABEL: Record<RequirementStatus, string> = {

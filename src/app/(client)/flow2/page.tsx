@@ -1173,7 +1173,7 @@ function QuizResult({ draft, onContinue, onRetake, onChoose }: { draft: any; onC
 
       <div className="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5">
         <BackButton onClick={onRetake}>ทำ Quiz ใหม่</BackButton>
-        <NextButton onClick={onContinue}>ไปจัดหน้าแรก</NextButton>
+        <NextButton onClick={onContinue}>ไปจัดหน้าหลัก</NextButton>
       </div>
     </>
   );
@@ -1365,12 +1365,12 @@ function S4Structure({ go, draft, updateDraft }: any) {
   const nudge = useNudge();
   return (
     <>
-      <Head n={5} title="จัดหน้าแรกของเว็บไซต์" sub="ส่วนต่าง ๆ บนหน้าแรก AI จัดไว้ให้แล้ว สามารถปรับได้" />
+      <Head n={5} title="จัดข้อมูลบนหน้าหลักนักลงทุนสัมพันธ์" sub="ข้อมูลสำหรับนักลงทุนที่ควรมีบนหน้าหลัก AI เลือกและเรียงไว้ให้แล้ว ปรับได้" />
       <div id="structure-field" className="scroll-mt-28">
         {nudge.field === "structure-field" && short > 0 && <FieldError>เลือกเนื้อหาเพิ่มอีก {short} เรื่อง</FieldError>}
         <StructureBuilder draft={draft} updateDraft={updateDraft} />
       </div>
-      <StepNav onBack={() => go(5)} next={<NextButton onClick={() => go(7)} blocked={short > 0} onBlocked={(b) => nudge.nudge("structure-field", b)}>{isRecommendedHomepage(draft) ? "ใช้หน้าแรกนี้" : "ถัดไป"}</NextButton>} />
+      <StepNav onBack={() => go(5)} next={<NextButton onClick={() => go(7)} blocked={short > 0} onBlocked={(b) => nudge.nudge("structure-field", b)}>{isRecommendedHomepage(draft) ? "ใช้หน้าหลักนี้" : "ถัดไป"}</NextButton>} />
     </>
   );
 }

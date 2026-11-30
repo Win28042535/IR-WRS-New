@@ -27,7 +27,7 @@ const BODY = "var(--font-plex), 'IBM Plex Sans Thai', 'Leelawadee UI', sans-seri
 const NAV_LABEL: Record<string, string> = {
   about: "เกี่ยวกับเรา", history: "ประวัติ", "chairman-message": "สารประธาน", board: "ผู้บริหาร",
   news: "ข่าวสาร", "ir-calendar": "ปฏิทิน IR", reports: "เอกสาร", financial: "ข้อมูลการเงิน", "ir-info": "ราคาหุ้น",
-  "shareholder-info": "ผู้ถือหุ้น", "stock-health": "สุขภาพหุ้น", analyst: "บทวิเคราะห์", sustainability: "ความยั่งยืน",
+  "shareholder-info": "ผู้ถือหุ้นใหญ่", "shareholder-meeting": "ประชุมผู้ถือหุ้น", "email-alert": "รับข่าวสาร", "stock-health": "สุขภาพหุ้น", analyst: "บทวิเคราะห์", sustainability: "ความยั่งยืน",
   governance: "บรรษัทภิบาล", contact: "ติดต่อ IR",
 };
 const DEFAULT_NAV = ["ข้อมูลการเงิน", "ราคาหุ้น", "เอกสาร", "ความยั่งยืน", "ข่าวสาร"];

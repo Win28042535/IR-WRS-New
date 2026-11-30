@@ -125,10 +125,10 @@ export function StructureBuilder({ draft, updateDraft }: { draft: Requirement; u
   // what can still be added: AI picks that were removed first, then the rest
   const addable = [...recList, ...SECTIONS.map((s) => s.id).filter((id) => !recSet.has(id))]
     .filter((id) => !REQUIRED_SECTION_IDS.includes(id) && !RETIRED_SECTION_IDS.includes(id) && !optional.includes(id))
-    // "มักอยู่หน้าอื่น" ones at the end of the list
+    // usually-on-another-page ones (OTHER_PAGE_SECTION_IDS) at the end of the list
     .sort((a, b) => Number(OTHER_PAGE_SECTION_IDS.includes(a)) - Number(OTHER_PAGE_SECTION_IDS.includes(b)));
   // the same list, cut into the ADD_GROUPS (order inside each group kept: AI picks first,
-  // "มักอยู่หน้าอื่น" last); empty groups are left out
+  // usually-on-another-page ones last); empty groups are left out
   const addGroups = (() => {
     const out: { label: string; ids: string[] }[] = ADD_GROUPS.map((g) => ({ label: g.label, ids: [] }));
     const other: string[] = [];
@@ -279,7 +279,7 @@ export function StructureBuilder({ draft, updateDraft }: { draft: Requirement; u
         {/* Layered like the deliver page cover (19 Nov 2026: the flat black read as hard): a
             diagonal from the dark to a blue-grey, a lime glow top right, and a faint grid
             fading in from the right behind the header. */}
-        <section aria-label="หน้าแรกของคุณ" onScroll={onScrollShowBar}
+        <section aria-label="หน้าหลักของคุณ" onScroll={onScrollShowBar}
           style={{ background: "radial-gradient(70% 55% at 100% 0%, rgba(215,224,39,0.18), transparent 70%), linear-gradient(135deg, var(--color-ir-dark), color-mix(in srgb, var(--color-ir-dark) 78%, #5B6B9A))" }}
           className="relative isolate rounded-2xl p-3 text-white shadow-e3 sm:p-4 ir-scroll ir-scroll-dark lg:sticky lg:top-4 lg:max-h-[calc(100dvh-11rem)] lg:overflow-y-auto lg:overflow-x-hidden lg:overscroll-contain">
           <svg aria-hidden="true" className="pointer-events-none absolute right-0 top-0 -z-10 h-44 w-[62%]"
@@ -295,11 +295,11 @@ export function StructureBuilder({ draft, updateDraft }: { draft: Requirement; u
             <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ir-accent text-body text-ir-on-accent shadow-[0_0_0_6px_rgba(215,224,39,0.14)]">✦</span>
             <div className="min-w-0 flex-1">
               <p className="text-lead font-semibold leading-snug">
-                {isRecommended ? "หน้าแรกที่ AI จัดให้คุณ" : optional.length === 0 ? "หน้าแรกของคุณ (ยังว่าง)" : "หน้าแรกของคุณ · ปรับจากที่ AI จัดให้"}
+                {isRecommended ? "หน้าหลักที่ AI จัดให้คุณ" : optional.length === 0 ? "หน้าหลักของคุณ (ยังว่าง)" : "หน้าหลักของคุณ · ปรับจากที่ AI จัดให้"}
               </p>
               <p className="mt-0.5 text-small leading-snug text-white/70">
                 {isRecommended
-                  ? "เรียงตามลำดับที่เว็บ IR ส่วนใหญ่ใช้ เห็นด้วยกด “ใช้หน้าแรกนี้” ได้เลย"
+                  ? "เรียงตามลำดับที่เว็บ IR ส่วนใหญ่ใช้ เห็นด้วยกด “ใช้หน้าหลักนี้” ได้เลย"
                   : optional.length === 0
                     ? `เลือกจากรายการ “เพิ่มส่วนอื่น” อย่างน้อย ${MIN_OPT} ส่วน`
                     : "เรียงจากบนลงล่าง · ลากที่ ⋮⋮ เพื่อสลับลำดับ"}
@@ -412,9 +412,9 @@ export function StructureBuilder({ draft, updateDraft }: { draft: Requirement; u
             A removed AI pick comes back here with its "✦ AI แนะนำ" tag. */}
         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
           <div className="px-1 pb-1">
-            <p className="text-lead font-semibold text-ir-t1">เพิ่มส่วนอื่นในหน้าแรก <span className="text-body font-normal text-ir-t3">(ถ้าต้องการ)</span></p>
+            <p className="text-lead font-semibold text-ir-t1">เพิ่มส่วนอื่นในหน้าหลัก <span className="text-body font-normal text-ir-t3">(ถ้าต้องการ)</span></p>
             <p className="mt-0.5 text-small text-ir-t2">
-              {full ? `ครบ ${MAX_OPT} ส่วนแล้ว · เอาส่วนอื่นออกจากหน้าแรกก่อน ถ้าต้องการเปลี่ยน` : `กด “เพิ่ม” ได้สูงสุด ${MAX_OPT} ส่วน`}
+              {full ? `ครบ ${MAX_OPT} ส่วนแล้ว · เอาส่วนอื่นออกจากหน้าหลักก่อน ถ้าต้องการเปลี่ยน` : `กด “เพิ่ม” ได้สูงสุด ${MAX_OPT} ส่วน`}
             </p>
           </div>
           {addable.length === 0 && <p className="px-1 text-small text-ir-t3">ใส่ครบทุกส่วนแล้ว</p>}
@@ -440,7 +440,6 @@ export function StructureBuilder({ draft, updateDraft }: { draft: Requirement; u
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span className="text-small font-semibold text-ir-t1"><ThaiWords text={shortName(id)} /></span>
                   {recSet.has(id) && <span className="rounded-full bg-primary-50 px-2 py-px text-caption font-semibold text-ir-accent-text">✦ AI แนะนำ</span>}
-                  {OTHER_PAGE_SECTION_IDS.includes(id) && <span className="rounded-full bg-ir-muted px-2 py-px text-caption font-medium text-ir-t3">มักอยู่หน้าอื่น</span>}
                 </span>
                 {SECTION_BLURB[id] && <span className="mt-0.5 block text-caption leading-snug text-pretty text-ir-t3"><ThaiWords text={SECTION_BLURB[id]} /></span>}
               </span>
