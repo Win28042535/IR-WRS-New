@@ -43,3 +43,6 @@ next-env.d.ts
 
 # direction-logic check output (scripts/check-direction-logic.ts)
 /reports/
+
+# User-test notes contain tester names and feedback; keep local only
+exports/user-test/
