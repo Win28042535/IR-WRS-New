@@ -50,7 +50,7 @@ export const OTHER_PAGE_SECTION_IDS = ["history", "board", "analyst"];
 
 export const SECTION_BLURB: Record<string, string> = {
   financial: "ตัวเลขหลัก เช่น รายได้ กำไร ปันผล ดูแล้วรู้ผลงานทันที",
-  news: "ประกอบด้วยข่าวสารจากตลาดหลักทรัพย์ และข่าวสารจากบริษัท",
+  news: "ข่าวสารจากตลาดหลักทรัพย์ และข่าวสารจากบริษัท",
   "stock-health": "สรุปภาพรวมหุ้นในหน้าเดียว: ราคา มูลค่า P/E ปันผล ผู้ถือหุ้นใหญ่ และกราฟผลประกอบการ",
   "ir-calendar": "วันประชุมผู้ถือหุ้น วันประกาศงบ วันพบนักลงทุน และวันจ่ายปันผลที่กำลังจะมาถึง",
   "ir-info": "ราคาหุ้นและข้อมูลการซื้อขายบน SET",
@@ -239,7 +239,7 @@ export const SECTIONS: SectionDef[] = [
   { id: "board", name: "คณะกรรมการบริษัทและผู้บริหาร", category: "People", desc: "โครงสร้างคณะกรรมการและผู้บริหารระดับสูง", popular: true, icon: "👔", businessPurpose: "แสดงธรรมาภิบาลและโครงสร้างการบริหารตามมาตรฐาน SET/SEC ครอบคลุมทั้ง Board และ Executive Team", example: "Board of Directors · Independent Directors · C-Suite · Committee" },
 
   // ── Investor / ข้อมูลนักลงทุน ──
-  { id: "news", name: "ข่าวสารล่าสุด / Latest News", category: "Investor", desc: "ข่าวสารจากตลาดหลักทรัพย์ และข่าวสารจากบริษัท", popular: true, icon: "📰", businessPurpose: "บอกนักลงทุนว่าบริษัทมีความเคลื่อนไหวอะไรล่าสุด ประกอบด้วย 2 แท็บ: ข่าวสารจากตลาดหลักทรัพย์ (SET Announcement) และข่าวสารจากบริษัท (Press Release, ข่าวธุรกิจ, CSR) เรียงจากใหม่ไปเก่า", example: "SET Announcement · Press Release · แจ้งงบการเงิน · มติคณะกรรมการ" },
+  { id: "news", name: "ข่าวสารล่าสุด / Latest News", category: "Investor", desc: "ข่าวสารจากตลาดหลักทรัพย์ และข่าวสารจากบริษัท", popular: true, icon: "📰", businessPurpose: "บอกนักลงทุนว่าบริษัทมีความเคลื่อนไหวอะไรล่าสุด แบ่ง 2 แท็บ: ข่าวสารจากตลาดหลักทรัพย์ (SET Announcement) และข่าวสารจากบริษัท (Press Release, ข่าวธุรกิจ, CSR) เรียงจากใหม่ไปเก่า", example: "SET Announcement · Press Release · แจ้งงบการเงิน · มติคณะกรรมการ" },
   { id: "ir-calendar", name: "ปฏิทินกิจกรรม / IR Calendar", category: "Investor", desc: "กิจกรรม IR ที่กำลังจะมาถึง", popular: true, icon: "🗓️", businessPurpose: "แจ้งกิจกรรมสำคัญล่วงหน้าให้นักลงทุนวางแผนเข้าร่วมหรือติดตาม: ประชุมผู้ถือหุ้น วันประกาศผลประกอบการ Opportunity Day / Analyst Meeting และวัน XD / จ่ายปันผล", example: "AGM 2569 · ประกาศงบ Q4/68 · Opportunity Day · วัน XD" },
   { id: "reports", name: "เอกสารสำหรับนักลงทุน / IR Documents", category: "Investor", desc: "รายงานและเอกสาร IR สำหรับดาวน์โหลด", popular: true, icon: "📄", businessPurpose: "ดาวน์โหลด Annual Report, 56-1 One Report, Analyst Presentation และเอกสาร IR ตามข้อกำหนด SEC", example: "Annual Report 2024 · 56-1 · Proxy · Analyst Presentation" },
   { id: "financial", name: "ข้อมูลสำคัญทางการเงิน / Financial Highlights", category: "Investor", desc: "ตัวเลขการเงินและ KPI สำคัญ", popular: true, icon: "📈", businessPurpose: "นำเสนอข้อมูลการเงินที่สำคัญสำหรับนักลงทุน Revenue, EPS, Dividend และ Financial Ratio เข้าถึงได้ทันที", example: "Revenue 2024 · ROE · DPS · EPS · P/E Ratio" },
