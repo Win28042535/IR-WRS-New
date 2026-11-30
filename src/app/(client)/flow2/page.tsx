@@ -378,7 +378,7 @@ function S1({ go, draft, updateDraft, addTimelineEntry, addNotebookEntry, router
           }, 9200);
         }
       } else if (!d.company.trim()) {
-        g.show("สวัสดีครับ ยินดีต้อนรับ เดี๋ยวเราช่วยกันสร้าง Direction ที่เหมาะกับองค์กรจริงๆ เริ่มจากชื่อก่อนเลยนะครับ", { mode: "tip", expert: "strategy", autohide: 9000 });
+        g.show("สวัสดีครับ ยินดีต้อนรับ เดี๋ยวเราช่วยกันสร้าง Direction ที่เหมาะกับองค์กรจริง ๆ เริ่มจากชื่อก่อนเลยนะครับ", { mode: "tip", expert: "strategy", autohide: 9000 });
       }
     }, 1200);
     return () => { clearTimeout(t); clearTimeout(t2Ref.current); };
@@ -472,9 +472,9 @@ function S1({ go, draft, updateDraft, addTimelineEntry, addNotebookEntry, router
       step: 1, category: "insight", source: "ai",
       title: `อุตสาหกรรม: ${draft.industry}`,
       body: isFinance
-        ? "ธุรกิจการเงินต้องการ Layout ที่สื่อความน่าเชื่อถือ ควรเน้น Data clarity, Conservative palette, และ Compliance section"
+        ? "ธุรกิจการเงินต้องการ Layout ที่สื่อความน่าเชื่อถือ ควรเน้น Data clarity, Conservative palette และ Compliance section"
         : isESG
-        ? "ESG ต้องการ Storytelling เป็นหลัก ภาพ Impact, Metrics ที่จับต้องได้, และ Sustainability Report section"
+        ? "ESG ต้องการ Storytelling เป็นหลัก ภาพ Impact, Metrics ที่จับต้องได้ และ Sustainability Report section"
         : isListed
         ? "บริษัทจดทะเบียนต้องการ IR Section ครบ Annual Report, Financial Highlights, Investor Contact"
         : `${draft.industry} AI จะวิเคราะห์ Direction และ Content Structure ที่เหมาะสมกับอุตสาหกรรมนี้`,
@@ -1365,7 +1365,7 @@ function S4Structure({ go, draft, updateDraft }: any) {
   const nudge = useNudge();
   return (
     <>
-      <Head n={5} title="จัดหน้าแรกของเว็บไซต์" sub="ส่วนต่างๆ บนหน้าแรก AI จัดไว้ให้แล้ว สามารถปรับได้" />
+      <Head n={5} title="จัดหน้าแรกของเว็บไซต์" sub="ส่วนต่าง ๆ บนหน้าแรก AI จัดไว้ให้แล้ว สามารถปรับได้" />
       <div id="structure-field" className="scroll-mt-28">
         {nudge.field === "structure-field" && short > 0 && <FieldError>เลือกเนื้อหาเพิ่มอีก {short} เรื่อง</FieldError>}
         <StructureBuilder draft={draft} updateDraft={updateDraft} />

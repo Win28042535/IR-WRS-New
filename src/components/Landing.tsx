@@ -172,7 +172,7 @@ export function Landing({ variant = "classic" }: { variant?: "classic" | "demo" 
           <h2 className="mx-auto max-w-[24ch] text-display font-semibold leading-[1.18] tracking-[-0.03em]" style={balance}>
             <span className="whitespace-nowrap">อยากรู้<span className="ir-grad-text px-[0.02em] py-[0.15em]">รายละเอียด</span></span>{" "}<span className="whitespace-nowrap">ก่อนเริ่ม</span>
           </h2>
-          <p className="mt-3 text-lead text-ir-t2" style={balance}>คำตอบสั้นๆ ของคำถามที่ลูกค้าถามบ่อย</p>
+          <p className="mt-3 text-lead text-ir-t2" style={balance}>คำตอบสั้น ๆ ของคำถามที่ลูกค้าถามบ่อย</p>
         </div>
         {/* One card per question, two columns from lg, so the full width reads as a grid
             rather than one very long accordion. */}

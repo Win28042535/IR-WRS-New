@@ -120,7 +120,7 @@ export function buildUserMemory(requirements: Requirement[]): UserMemory {
     : "";
 
   const directionHint = dLabel && (topDirection?.count ?? 0) >= 2
-    ? `โปรเจกต์ก่อนๆ คุณมักเลือก ${dLabel} ลองดูอีกครั้งไหมครับ?`
+    ? `โปรเจกต์ก่อน ๆ คุณมักเลือก ${dLabel} ลองดูอีกครั้งไหมครับ?`
     : "";
 
   const prefillNotice = prefillCount > 0

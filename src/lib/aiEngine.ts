@@ -59,7 +59,7 @@ export function getConfidenceScore(draft: Partial<Requirement>): ConfidenceResul
     {
       label: "Sections", points: 10, earned: !!(draft.selectedSections && draft.selectedSections.length >= 5),
       action: "เลือก Section อย่างน้อย 5 รายการ",
-      why: "Sections คือ Scope จริงๆ ยิ่งครบยิ่งลดรอบ Revision และทีมวางแผนงบประมาณได้แม่นยำขึ้น",
+      why: "Sections คือ Scope จริง ๆ ยิ่งครบยิ่งลดรอบ Revision และทีมวางแผนงบประมาณได้แม่นยำขึ้น",
     },
     {
       label: "Reference", points: 5, earned: !!(draft.references && draft.references.length > 0),
@@ -121,7 +121,7 @@ export function getCapabilities(level: string): { unlocked: Capability[]; locked
     {
       minLevel: 3,
       label: "Visual Preview",
-      detail: "Preview ตรงกับ Brand Direction ของคุณจริงๆ",
+      detail: "Preview ตรงกับ Brand Direction ของคุณจริง ๆ",
     },
   ];
   const ORD: Record<string, number> = { low: 0, medium: 1, high: 2, complete: 3 };
@@ -150,7 +150,7 @@ export function getContextualExplanation(breakdown: ConfidenceFactor[], score: n
     return "AI รู้จัก Industry แล้ว เลือก Direction เพื่อให้ AI สร้าง Preview ที่ตรงกับ Brand ของคุณได้";
   }
   if (has("Direction") && !has("Sections")) {
-    return "Direction เลือกแล้ว เพิ่ม Sections เพื่อให้ AI รู้ Scope จริงๆ และวาง Brief ให้ทีม IR Plus ได้";
+    return "Direction เลือกแล้ว เพิ่ม Sections เพื่อให้ AI รู้ Scope จริง ๆ และวาง Brief ให้ทีม IR Plus ได้";
   }
   if (has("Direction") && has("Sections") && !has("Mood & Tone")) {
     return "โครงสร้างพร้อมแล้ว เพิ่ม Mood & Tone เพื่อให้ AI เลือก Color Palette และ Visual Style ที่ตรงกับ Brand";
@@ -192,7 +192,7 @@ export function getIndustryContextMessage(industry: string, projectType: string)
     "Investor Relations Site":
       "IR Website ที่ดีสร้างความเชื่อมั่นให้นักลงทุน แสดงข้อมูลทางการเงินอย่างโปร่งใส และสื่อสาร Vision ขององค์กร",
     "Corporate Website":
-      "Corporate Website คือ Digital Headquarters ต้องสื่อสาร Brand, Value, และ Story ขององค์กรได้ครบในที่เดียว",
+      "Corporate Website คือ Digital Headquarters ต้องสื่อสาร Brand, Value และ Story ขององค์กรได้ครบในที่เดียว",
     "ESG / Sustainability Site":
       "ESG Site ควรแสดงความมุ่งมั่นด้วยข้อมูลจริง มี Data Visualization และ Storytelling ที่ทำให้ Stakeholders เชื่อมั่น",
     "Product / Service Site":

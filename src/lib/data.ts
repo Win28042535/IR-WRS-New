@@ -26,7 +26,7 @@ export const REFERENCE_LIKES = ["สี", "ตัวอักษร", "การ
 export const LEADING_REQUIRED_IDS = ["header", "hero"];
 export const TRAILING_REQUIRED_IDS = ["footer"];
 export const REQUIRED_SECTION_IDS = [...LEADING_REQUIRED_IDS, ...TRAILING_REQUIRED_IDS];
-// Not offered on the homepage step any more: "CTA หรือ Section อื่นๆ" became a free "หมายเหตุ"
+// Not offered on the homepage step any more: "CTA หรือ Section อื่น ๆ" became a free "หมายเหตุ"
 // note (user test #1 — they wanted to jot extra needs, not pick a section type).
 // "บทวิเคราะห์" (analyst) off the list too (user test, 28 Nov 2026).
 export const RETIRED_SECTION_IDS = ["cta", "analyst"];
@@ -232,14 +232,14 @@ export const SECTIONS: SectionDef[] = [
   { id: "about", name: "เกี่ยวกับบริษัท / About Us", category: "Core", desc: "แนะนำองค์กร วิสัยทัศน์ พันธกิจ", popular: true, icon: "🏢", businessPurpose: "สร้างความน่าเชื่อถือ บอกเล่าประวัติ พันธกิจ โครงสร้างธุรกิจ และจุดยืนขององค์กร", example: "ประวัติบริษัท · วิสัยทัศน์ · โครงสร้างธุรกิจ" },
   { id: "history", name: "ประวัติองค์กร / Company History", category: "Core", desc: "ประวัติและ Milestone สำคัญ", icon: "📅", businessPurpose: "แสดง Heritage ขององค์กร ความมั่นคงและประสบการณ์ที่สั่งสมมา ด้วย Timeline ที่น่าประทับใจ", example: "ก่อตั้ง 2530 · จดทะเบียน SET 2545 · ขยายต่างประเทศ 2558" },
   { id: "chairman-message", name: "สารจากประธานกรรมการ", category: "Core", desc: "บทความจากผู้นำระดับสูงสุด", icon: "🧑‍💼", businessPurpose: "สื่อสารวิสัยทัศน์และทิศทางองค์กรโดยตรงจาก Chairman สร้างความเชื่อมั่นในระดับผู้นำแก่นักลงทุน", example: "สารประจำปี · ทิศทางกลยุทธ์ · ข้อความถึงผู้ถือหุ้น" },
-  { id: "contact", name: "ติดต่อนักลงทุนสัมพันธ์ / IR Contact", category: "Core", desc: "ข้อมูลติดต่อฝ่ายนักลงทุนสัมพันธ์ของบริษัท", popular: true, icon: "📞", businessPurpose: "ช่องทางติดต่อครบถ้วน Form, แผนที่, เบอร์โทร, Email ทีม IR เพื่ออำนวยความสะดวกนักลงทุน", example: "Contact Form · Office Map · IR Contact · Email" },
+  { id: "contact", name: "ติดต่อนักลงทุนสัมพันธ์ / IR Contact", category: "Core", desc: "ข้อมูลติดต่อฝ่ายนักลงทุนสัมพันธ์ของบริษัท", popular: true, icon: "📞", businessPurpose: "ช่องทางติดต่อครบถ้วน Form แผนที่ เบอร์โทร และ Email ทีม IR เพื่ออำนวยความสะดวกนักลงทุน", example: "Contact Form · Office Map · IR Contact · Email" },
   { id: "footer", name: "Footer / ส่วนท้ายเว็บ", category: "Core", desc: "ลิงก์ท้ายเว็บ ข้อมูลกฎหมาย สิทธิ์", popular: true, icon: "⬇️", businessPurpose: "รวมลิงก์สำคัญ นโยบายความเป็นส่วนตัว ข้อมูลลิขสิทธิ์ และ Social Media ที่ท้ายทุกหน้า", example: "Site Map · Social Links · Privacy Policy · ©2568" },
 
   // ── People / บุคลากร ──
   { id: "board", name: "คณะกรรมการบริษัทและผู้บริหาร", category: "People", desc: "โครงสร้างคณะกรรมการและผู้บริหารระดับสูง", popular: true, icon: "👔", businessPurpose: "แสดงธรรมาภิบาลและโครงสร้างการบริหารตามมาตรฐาน SET/SEC ครอบคลุมทั้ง Board และ Executive Team", example: "Board of Directors · Independent Directors · C-Suite · Committee" },
 
   // ── Investor / ข้อมูลนักลงทุน ──
-  { id: "news", name: "ข่าวสารล่าสุด / Latest News", category: "Investor", desc: "ข่าวสารจากตลาดหลักทรัพย์ และข่าวสารจากบริษัท", popular: true, icon: "📰", businessPurpose: "บอกนักลงทุนว่าบริษัทมีความเคลื่อนไหวอะไรล่าสุด แบ่ง 2 แท็บ: ข่าวสารจากตลาดหลักทรัพย์ (SET Announcement) และข่าวสารจากบริษัท (Press Release, ข่าวธุรกิจ, CSR) เรียงจากใหม่ไปเก่า", example: "SET Announcement · Press Release · แจ้งงบการเงิน · มติคณะกรรมการ" },
+  { id: "news", name: "ข่าวสารล่าสุด / Latest News", category: "Investor", desc: "ข่าวสารจากตลาดหลักทรัพย์ และข่าวสารจากบริษัท", popular: true, icon: "📰", businessPurpose: "บอกนักลงทุนว่าบริษัทมีความเคลื่อนไหวอะไรล่าสุด แบ่ง 2 แท็บ: ข่าวสารจากตลาดหลักทรัพย์ (SET Announcement) และข่าวสารจากบริษัท (Press Release ข่าวธุรกิจ CSR) เรียงจากใหม่ไปเก่า", example: "SET Announcement · Press Release · แจ้งงบการเงิน · มติคณะกรรมการ" },
   { id: "ir-calendar", name: "ปฏิทินกิจกรรม / IR Calendar", category: "Investor", desc: "กิจกรรม IR ที่กำลังจะมาถึง", popular: true, icon: "🗓️", businessPurpose: "แจ้งกิจกรรมสำคัญล่วงหน้าให้นักลงทุนวางแผนเข้าร่วมหรือติดตาม: ประชุมผู้ถือหุ้น วันประกาศผลประกอบการ Opportunity Day / Analyst Meeting และวัน XD / จ่ายปันผล", example: "AGM 2569 · ประกาศงบ Q4/68 · Opportunity Day · วัน XD" },
   { id: "reports", name: "เอกสารสำหรับนักลงทุน / IR Documents", category: "Investor", desc: "รายงานและเอกสาร IR สำหรับดาวน์โหลด", popular: true, icon: "📄", businessPurpose: "ดาวน์โหลด Annual Report, 56-1 One Report, Analyst Presentation และเอกสาร IR ตามข้อกำหนด SEC", example: "Annual Report 2024 · 56-1 · Proxy · Analyst Presentation" },
   { id: "financial", name: "ข้อมูลสำคัญทางการเงิน / Financial Highlights", category: "Investor", desc: "ตัวเลขการเงินและ KPI สำคัญ", popular: true, icon: "📈", businessPurpose: "นำเสนอข้อมูลการเงินที่สำคัญสำหรับนักลงทุน Revenue, EPS, Dividend และ Financial Ratio เข้าถึงได้ทันที", example: "Revenue 2024 · ROE · DPS · EPS · P/E Ratio" },
@@ -254,7 +254,7 @@ export const SECTIONS: SectionDef[] = [
   { id: "governance", name: "การกำกับดูแลกิจการ / CG", category: "Sustainability", desc: "นโยบายธรรมาภิบาล จรรยาบรรณ และการต่อต้านคอร์รัปชัน", icon: "⚖️", businessPurpose: "แสดงความโปร่งใสตามหลักการกำกับดูแลกิจการที่ดีของ ก.ล.ต. และ SET ให้ผู้กำกับดูแลและนักลงทุนตรวจสอบได้", example: "CG Policy · Code of Conduct · Anti-Corruption (CAC) · Whistleblowing" },
 
   // ── Engagement / Section เสริม ──
-  { id: "cta", name: "CTA หรือ Section อื่นๆ", category: "Engagement", desc: "Call to Action พิเศษหรือ Section เสริม", icon: "🎯", businessPurpose: "เพิ่ม Section พิเศษตามความต้องการ เช่น Download Kit, IR Subscription, Quick Contact หรือ Highlight Campaign", example: "Subscribe IR · Download IR Kit · Contact IR Team" },
+  { id: "cta", name: "CTA หรือ Section อื่น ๆ", category: "Engagement", desc: "Call to Action พิเศษหรือ Section เสริม", icon: "🎯", businessPurpose: "เพิ่ม Section พิเศษตามความต้องการ เช่น Download Kit, IR Subscription, Quick Contact หรือ Highlight Campaign", example: "Subscribe IR · Download IR Kit · Contact IR Team" },
 ];
 
 // ── Contextual "AI recommends" graph (Structure step) ──

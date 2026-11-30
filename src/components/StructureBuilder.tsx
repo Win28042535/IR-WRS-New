@@ -42,7 +42,7 @@ const ADD_GROUPS: { category: string; label: string }[] = [
   { category: "People", label: "ผู้บริหาร" },
   { category: "Sustainability", label: "ความยั่งยืนและธรรมาภิบาล" },
 ];
-const OTHER_GROUP = "อื่นๆ";
+const OTHER_GROUP = "อื่น ๆ";
 
 const shortName = (id: string) => (sectionById(id)?.name ?? id).split(" / ")[0];
 const FLIGHT_MS = 560;
