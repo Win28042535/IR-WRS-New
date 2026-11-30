@@ -36,21 +36,23 @@ export const RETIRED_SECTION_IDS = ["cta", "analyst"];
 // The order most listed-company IR homepages follow, top to bottom (user tests BTS / CBG:
 // people don't know what goes first, so the AI's picks are laid out in this order).
 export const IR_HOMEPAGE_ORDER = [
-  "ir-info", "financial", "ir-calendar", "reports", "shareholder-info", "analyst",
+  "ir-info", "financial", "news", "ir-calendar", "reports", "shareholder-info", "stock-health", "analyst",
   "about", "chairman-message", "history", "board", "sustainability", "governance", "contact",
 ];
 // The AI's homepage: five sections in one of two standard IR layouts the team builds
 // (28 Nov 2026). Explore Q3 picks which: "เล่าเรื่อง" → A, "เน้นข้อมูล" → B.
 export const HOMEPAGE_PATTERNS = {
-  A: { label: "รู้จักบริษัทและติดตามข้อมูลลงทุน", sections: ["ir-info", "about", "financial", "reports", "ir-calendar"] },
-  B: { label: "เข้าถึงข้อมูลลงทุนโดยตรง", sections: ["ir-info", "financial", "reports", "ir-calendar", "contact"] },
+  A: { label: "รู้จักบริษัทและติดตามข้อมูลลงทุน", sections: ["ir-info", "about", "financial", "news", "reports"] },
+  B: { label: "เข้าถึงข้อมูลลงทุนโดยตรง", sections: ["ir-info", "financial", "reports", "news", "contact"] },
 } as const;
 // Usually their own page on an IR site, not on the homepage: still addable, never proposed.
-export const OTHER_PAGE_SECTION_IDS = ["history", "board", "governance", "analyst"];
+export const OTHER_PAGE_SECTION_IDS = ["history", "board", "analyst"];
 
 export const SECTION_BLURB: Record<string, string> = {
   financial: "ตัวเลขหลัก เช่น รายได้ กำไร ปันผล ดูแล้วรู้ผลงานทันที",
-  "ir-calendar": "วันประชุม วันจ่ายปันผล และข่าวล่าสุดของบริษัท",
+  news: "ประกอบด้วยข่าวสารจากตลาดหลักทรัพย์ และข่าวสารจากบริษัท",
+  "stock-health": "สรุปภาพรวมหุ้นในหน้าเดียว: ราคา มูลค่า P/E ปันผล ผู้ถือหุ้นใหญ่ และกราฟผลประกอบการ",
+  "ir-calendar": "วันประชุมผู้ถือหุ้น วันประกาศงบ วันพบนักลงทุน และวันจ่ายปันผลที่กำลังจะมาถึง",
   "ir-info": "ราคาหุ้นและข้อมูลการซื้อขายบน SET",
   "shareholder-info": "ผู้ถือหุ้นใหญ่ นโยบายปันผล และการประชุมผู้ถือหุ้น",
   about: "บริษัททำอะไร วิสัยทัศน์ และจุดเด่น",
@@ -217,7 +219,7 @@ export const LAYOUTS: LayoutDef[] = [
     highlights: ["Stock Ticker เด่นบนหน้าแรก", "โครงสร้างแบบ SET IR Site", "นักลงทุนหาข้อมูลได้เร็ว"],
     popularFor: ["บริษัทจดทะเบียนในตลาดหลักทรัพย์", "Holding Company", "สถาบันการเงิน"],
     refSites: ["set.or.th (IR)", "cpall.co.th/ir"],
-    contentGuide: "Stock Strip → Financial Highlights → รายงาน → IR Calendar → ธรรมาภิบาล → ติดต่อ",
+    contentGuide: "Stock Strip → Financial Highlights → รายงาน → ข่าวสาร → IR Calendar → ธรรมาภิบาล → ติดต่อ",
     bestForIndustry: ["Listed Company (SET)", "Finance & Banking", "Energy & Power"],
   },
 ];
@@ -237,10 +239,12 @@ export const SECTIONS: SectionDef[] = [
   { id: "board", name: "คณะกรรมการบริษัทและผู้บริหาร", category: "People", desc: "โครงสร้างคณะกรรมการและผู้บริหารระดับสูง", popular: true, icon: "👔", businessPurpose: "แสดงธรรมาภิบาลและโครงสร้างการบริหารตามมาตรฐาน SET/SEC ครอบคลุมทั้ง Board และ Executive Team", example: "Board of Directors · Independent Directors · C-Suite · Committee" },
 
   // ── Investor / ข้อมูลนักลงทุน ──
-  { id: "ir-calendar", name: "ปฏิทินกิจกรรม และข่าวสารล่าสุด", category: "Investor", desc: "กิจกรรม IR และข่าวสารใหม่", popular: true, icon: "🗓️", businessPurpose: "ประกาศกิจกรรมล่วงหน้า ผลประกอบการ AGM Analyst Meeting พร้อมข่าวสารล่าสุดสำหรับนักลงทุน", example: "Q4/67 Results · AGM 2568 · Roadshow · ข่าวล่าสุด" },
+  { id: "news", name: "ข่าวสารล่าสุด / Latest News", category: "Investor", desc: "ข่าวสารจากตลาดหลักทรัพย์ และข่าวสารจากบริษัท", popular: true, icon: "📰", businessPurpose: "บอกนักลงทุนว่าบริษัทมีความเคลื่อนไหวอะไรล่าสุด ประกอบด้วย 2 แท็บ: ข่าวสารจากตลาดหลักทรัพย์ (SET Announcement) และข่าวสารจากบริษัท (Press Release, ข่าวธุรกิจ, CSR) เรียงจากใหม่ไปเก่า", example: "SET Announcement · Press Release · แจ้งงบการเงิน · มติคณะกรรมการ" },
+  { id: "ir-calendar", name: "ปฏิทินกิจกรรม / IR Calendar", category: "Investor", desc: "กิจกรรม IR ที่กำลังจะมาถึง", popular: true, icon: "🗓️", businessPurpose: "แจ้งกิจกรรมสำคัญล่วงหน้าให้นักลงทุนวางแผนเข้าร่วมหรือติดตาม: ประชุมผู้ถือหุ้น วันประกาศผลประกอบการ Opportunity Day / Analyst Meeting และวัน XD / จ่ายปันผล", example: "AGM 2569 · ประกาศงบ Q4/68 · Opportunity Day · วัน XD" },
   { id: "reports", name: "เอกสารสำหรับนักลงทุน / IR Documents", category: "Investor", desc: "รายงานและเอกสาร IR สำหรับดาวน์โหลด", popular: true, icon: "📄", businessPurpose: "ดาวน์โหลด Annual Report, 56-1 One Report, Analyst Presentation และเอกสาร IR ตามข้อกำหนด SEC", example: "Annual Report 2024 · 56-1 · Proxy · Analyst Presentation" },
   { id: "financial", name: "ข้อมูลสำคัญทางการเงิน / Financial Highlights", category: "Investor", desc: "ตัวเลขการเงินและ KPI สำคัญ", popular: true, icon: "📈", businessPurpose: "นำเสนอข้อมูลการเงินที่สำคัญสำหรับนักลงทุน Revenue, EPS, Dividend และ Financial Ratio เข้าถึงได้ทันที", example: "Revenue 2024 · ROE · DPS · EPS · P/E Ratio" },
   { id: "ir-info", name: "ข้อมูลหลักทรัพย์ / Stock Information", category: "Investor", desc: "ราคาหุ้น SET และข้อมูลหลักทรัพย์", icon: "💹", businessPurpose: "ข้อมูล IR ทั่วไป รวมราคาหุ้น Real-time ข้อมูลหลักทรัพย์ และศูนย์กลางข้อมูลสำหรับนักลงทุน", example: "SET Ticker · Volume · Market Cap · IR Contacts" },
+  { id: "stock-health", name: "สุขภาพหุ้น / Stock Health", category: "Investor", desc: "สรุปภาพรวมหุ้นทั้งหมดในหน้าเดียว", icon: "🩺", businessPurpose: "รวมข้อมูลหุ้นที่นักลงทุนต้องดูไว้ในหน้าเดียว: ข้อมูลหลักทรัพย์ ราคา Market Cap Free float P/E เทียบ Sector อัตราและนโยบายปันผล ผู้ถือหุ้นใหญ่ กราฟรายได้ กำไร กระแสเงินสด ผลตอบแทนย้อนหลัง และดาวน์โหลดสรุปเป็น PDF", example: "Market Cap · P/E vs Sector · Dividend Yield · Top 10 Shareholders · PDF" },
   { id: "shareholder-info", name: "ข้อมูลผู้ถือหุ้น / Shareholder Info", category: "Investor", desc: "โครงสร้างผู้ถือหุ้นและสิทธิประโยชน์", icon: "🤝", businessPurpose: "แสดงโครงสร้างผู้ถือหุ้น ปันผล สิทธิ AGM และข้อมูลสิทธิประโยชน์สำหรับผู้ถือหุ้น", example: "Major Shareholders · Dividend History · AGM Rights" },
 
   { id: "analyst", name: "บทวิเคราะห์ / Analyst Coverage", category: "Investor", desc: "บทวิเคราะห์และประมาณการจากโบรกเกอร์", icon: "🔎", businessPurpose: "รวมรายชื่อโบรกเกอร์ที่ออกบทวิเคราะห์ ราคาเป้าหมาย และ Consensus ให้นักวิเคราะห์และนักลงทุนสถาบันหาได้ในที่เดียว", example: "Broker Coverage · Target Price · Consensus · Analyst Presentation" },
@@ -262,16 +266,18 @@ export const RELATED_SECTIONS: Record<string, string[]> = {
   history: ["about", "chairman-message", "board"],
   "chairman-message": ["about", "history", "board"],
   board: ["chairman-message", "about", "reports"],
-  contact: ["ir-info", "cta", "ir-calendar"],
-  "ir-calendar": ["reports", "financial", "cta"],
-  reports: ["financial", "ir-calendar", "shareholder-info"],
+  contact: ["ir-info", "cta", "news"],
+  news: ["ir-calendar", "reports", "financial"],
+  "ir-calendar": ["news", "shareholder-info", "reports"],
+  reports: ["financial", "news", "shareholder-info"],
   financial: ["reports", "ir-info", "shareholder-info"],
   "ir-info": ["financial", "contact", "reports"],
   "shareholder-info": ["financial", "reports", "ir-calendar"],
+  "stock-health": ["ir-info", "financial", "shareholder-info"],
   analyst: ["financial", "reports", "ir-calendar"],
   sustainability: ["governance", "reports", "board"],
   governance: ["board", "sustainability", "reports"],
-  cta: ["contact", "ir-calendar"],
+  cta: ["contact", "news"],
 };
 
 export const SECTION_CATEGORIES = ["Core", "People", "Investor", "Sustainability", "Engagement"];
@@ -288,9 +294,9 @@ export const SECTION_CATEGORY_LABEL: Record<string, string> = {
 // always shows up as an actual section rather than only shaping the copy.
 export const GOAL_SECTIONS: Record<string, string[]> = {
   credibility: ["about", "board", "history"],
-  ir: ["financial", "ir-info", "reports", "ir-calendar"],
+  ir: ["financial", "ir-info", "reports", "news", "ir-calendar"],
   lead: ["contact", "cta"],
-  awareness: ["about", "ir-calendar"],
+  awareness: ["about", "news"],
   digital: ["ir-info", "cta"],
   esg: ["sustainability", "governance"],
   talent: ["about", "board"],
@@ -307,7 +313,7 @@ export const GOAL_SECTIONS: Record<string, string[]> = {
 // "สื่อสารวิสัยทัศน์และการเติบโต" is new. Array order = order on screen after the suggested set.
 export const BUSINESS_GOALS: BusinessGoalDef[] = [
   { id: "credibility", label: "สร้างความน่าเชื่อถือ", emoji: "🏆", desc: "ให้บริษัทดูมั่นคง ด้วยตัวเลขสำคัญ ข้อมูลบริษัท และรางวัลที่เห็นชัดตั้งแต่หน้าแรก", impact: "เว็บไซต์ดูมั่นคง เป็นทางการ และน่าเชื่อถือในสายตาลูกค้าและนักลงทุน", comps: ["Executive Team", "Awards", "Company Timeline", "Testimonials"] },
-  { id: "ir", label: "สื่อสารข้อมูลกับนักลงทุน", emoji: "📈", desc: "ให้นักลงทุนหาข้อมูลหุ้น งบการเงิน และเอกสารได้ในไม่กี่คลิก", impact: "นักลงทุนหาข้อมูลได้เร็ว ลด IR workload และสร้างความเชื่อมั่น", comps: ["Financial Highlights", "Stock Ticker", "Annual Reports", "IR Calendar"] },
+  { id: "ir", label: "สื่อสารข้อมูลกับนักลงทุน", emoji: "📈", desc: "ให้นักลงทุนหาข้อมูลหุ้น งบการเงิน และเอกสารได้ในไม่กี่คลิก", impact: "นักลงทุนหาข้อมูลได้เร็ว ลด IR workload และสร้างความเชื่อมั่น", comps: ["Financial Highlights", "Stock Ticker", "Annual Reports", "Latest News", "IR Calendar"] },
   { id: "lead", label: "หาลูกค้าใหม่ / Lead Generation", emoji: "🎯", desc: "ดึงดูดผู้สนใจและเปลี่ยนเป็นลูกค้า", impact: "ผู้เยี่ยมชมติดต่อได้ง่ายขึ้น ได้ Lead มากขึ้น ลด Sales Cycle", comps: ["Hero + CTA", "Services", "Contact Form", "Testimonials"], hidden: true },
   { id: "awareness", label: "สร้างการรับรู้แบรนด์", emoji: "📣", desc: "ให้คนรู้จักและจำบริษัทได้ ผ่านเรื่องราวและภาพที่ชัดเจน", impact: "แบรนด์ถูกจดจำมากขึ้น เพิ่มการค้นหาชื่อองค์กรใน Google", comps: ["Hero Banner", "Brand Story", "News & Media"] },
   { id: "digital", label: "ดูทันสมัย ใช้เทคโนโลยี", emoji: "⚡", desc: "ให้เว็บดูทันสมัย มีเครื่องมือออนไลน์ เช่น กราฟราคาหุ้นแบบโต้ตอบ", impact: "องค์กรดูล้ำหน้า ดิจิทัล ทันสมัย ดึงดูดทั้งลูกค้าและบุคลากร Tech", comps: ["Animated Hero", "Feature Comparison", "Case Studies"] },
@@ -330,9 +336,9 @@ export interface AudienceDef {
 }
 
 export const IR_AUDIENCES: AudienceDef[] = [
-  { id: "shareholder", label: "ผู้ถือหุ้นปัจจุบัน", emoji: "🤝", desc: "ผู้ถือหุ้นที่ลงทุนอยู่แล้ว", shapes: "เน้นข่าวสาร ปันผล การประชุมผู้ถือหุ้น และสิทธิประโยชน์", prioritizes: ["ir-calendar", "financial", "shareholder-info", "contact"] },
+  { id: "shareholder", label: "ผู้ถือหุ้นปัจจุบัน", emoji: "🤝", desc: "ผู้ถือหุ้นที่ลงทุนอยู่แล้ว", shapes: "เน้นข่าวสาร ปันผล การประชุมผู้ถือหุ้น และสิทธิประโยชน์", prioritizes: ["news", "ir-calendar", "financial", "shareholder-info", "contact"] },
   { id: "potential", label: "นักลงทุนที่สนใจ", emoji: "🌱", desc: "ผู้ที่กำลังพิจารณาลงทุน", shapes: "เน้นสร้างความน่าเชื่อถือ วิสัยทัศน์ การเติบโต และโอกาส", prioritizes: ["about", "history", "financial", "chairman-message"] },
-  { id: "retail", label: "นักลงทุนรายย่อย", emoji: "👤", desc: "นักลงทุนบุคคลทั่วไป ผู้ถือหุ้นรายย่อย", shapes: "เน้นเข้าใจง่าย เล่าเรื่องชัด สรุปตัวเลขสำคัญแบบไม่ซับซ้อน", prioritizes: ["financial", "ir-calendar", "ir-info", "shareholder-info"] },
+  { id: "retail", label: "นักลงทุนรายย่อย", emoji: "👤", desc: "นักลงทุนบุคคลทั่วไป ผู้ถือหุ้นรายย่อย", shapes: "เน้นเข้าใจง่าย เล่าเรื่องชัด สรุปตัวเลขสำคัญแบบไม่ซับซ้อน", prioritizes: ["financial", "news", "ir-info", "shareholder-info"] },
   { id: "institutional", label: "นักลงทุนสถาบัน", emoji: "🏛️", desc: "กองทุน สถาบันการเงิน ผู้ถือหุ้นรายใหญ่", shapes: "เน้นข้อมูลเชิงลึก ตัวเลขครบ ดาวน์โหลดเอกสารได้ครบถ้วน", prioritizes: ["financial", "reports", "shareholder-info", "ir-info"] },
   { id: "analyst", label: "นักวิเคราะห์", emoji: "📊", desc: "Sell-side / Buy-side analysts นักวิเคราะห์หลักทรัพย์", shapes: "เน้น Data density สูง ตาราง KPI Historical data และ Presentation", prioritizes: ["financial", "analyst", "reports", "ir-calendar", "ir-info"] },
   { id: "regulator", label: "ผู้กำกับดูแล", emoji: "⚖️", desc: "SET, ก.ล.ต. และหน่วยงานกำกับ", shapes: "เน้นความโปร่งใส ธรรมาภิบาล และการเปิดเผยตามข้อกำหนด", prioritizes: ["governance", "reports", "board", "financial"] },
@@ -377,7 +383,7 @@ export const DIRECTIONS: Direction[] = [
     mood: ["ESG & Sustainable", "Warm & Approachable"],
     palette: "Forest Green & Earth", colors: ["#1E3A1E", "#4A8C4A", "#F0F7EC"],
     layout: "Storytelling Journey",
-    sections: ["header", "hero", "about", "history", "chairman-message", "ir-calendar", "cta", "contact", "footer"],
+    sections: ["header", "hero", "about", "history", "chairman-message", "news", "cta", "contact", "footer"],
     bestFor: ["ESG & Sustainability", "Energy & Power", "Industrial & Manufacturing", "Government & Public Sector"],
     bg: "linear-gradient(135deg,#1E3A1E,#2D5A2D)",
     tags: ["#ESG", "#Storytelling", "#Modern"],
@@ -401,7 +407,7 @@ export const DIRECTIONS: Direction[] = [
     mood: ["Data-Driven", "Bold & Dynamic"],
     palette: "Deep Navy & Cream", colors: ["#03041C", "#FFEEAA", "#FFFFFF"],
     layout: "Data & Metrics Grid",
-    sections: ["header", "hero", "financial", "reports", "ir-calendar", "ir-info", "shareholder-info", "contact", "footer"],
+    sections: ["header", "hero", "financial", "reports", "news", "ir-calendar", "ir-info", "shareholder-info", "contact", "footer"],
     bestFor: ["Listed Company (SET)", "Finance & Banking", "Technology & Digital"],
     bg: "linear-gradient(135deg,#03041C,#0D0D2A)",
     tags: ["#DataDriven", "#InvestorRelations", "#Corporate"],

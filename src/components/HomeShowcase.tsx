@@ -15,7 +15,7 @@ import { ExploreMock } from "@/components/ExploreMock";
 const SAMPLE: { dir: string; picks: Record<"q1" | "q2" | "q3" | "q4" | "q5", "A" | "B"> } = { dir: "premium-corporate", picks: { q1: "B", q2: "B", q3: "B", q4: "B", q5: "B" } };
 // the sections a client picks, in the standard IR order the homepage step uses (the opening
 // and the menu are added by the system, so they aren't in this list)
-const SAMPLE_SECTIONS = ["ข้อมูลหลักทรัพย์", "ข้อมูลสำคัญทางการเงิน", "ปฏิทินกิจกรรม", "เอกสารสำหรับนักลงทุน"];
+const SAMPLE_SECTIONS = ["ข้อมูลหลักทรัพย์", "ข้อมูลสำคัญทางการเงิน", "เอกสารสำหรับนักลงทุน", "ข่าวสารล่าสุด"];
 
 // Motion (globals.css .mb-*): tiles assemble on a diagonal (--d), each plays its content
 // once (--j). Hover lifts the tile and names the step that produces it.

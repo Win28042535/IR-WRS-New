@@ -22,7 +22,7 @@ const SECTION_GROUP: Record<string, Group> = {
   services: "products", products: "products", features: "products",
   team: "people", board: "people", careers: "people",
   financial: "ir", stock: "ir", reports: "ir", "ir-calendar": "ir",
-  "ir-info": "ir", "shareholder-info": "ir", analyst: "ir",
+  "ir-info": "ir", "shareholder-info": "ir", "stock-health": "ir", analyst: "ir",
   governance: "governance",
   esg: "esg", sustainability: "esg", csr: "esg", environment: "esg",
   news: "news", blog: "news", cases: "news", awards: "news", testimonials: "news",

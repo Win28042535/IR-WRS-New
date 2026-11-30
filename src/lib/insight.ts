@@ -20,7 +20,7 @@ export function acceptedSuggestions(r: Requirement): string {
   return kept.length ? `รับตามที่แนะนำ: ${kept.join(" · ")} · ข้ออื่นลูกค้าปรับเอง` : "ลูกค้าปรับเองทุกข้อ";
 }
 
-const IR_SECTIONS = ["financial", "ir-info", "reports", "ir-calendar", "shareholder-info"];
+const IR_SECTIONS = ["financial", "ir-info", "reports", "news", "ir-calendar", "shareholder-info", "stock-health"];
 const ESG_SECTIONS: string[] = [];
 
 export const STATUS_LABEL: Record<RequirementStatus, string> = {
