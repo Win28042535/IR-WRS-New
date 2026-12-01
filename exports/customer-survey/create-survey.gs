@@ -104,10 +104,10 @@ function scale(f, title, lo, hi, loLabel, hiLabel, required, help) {
 function buildPart1() {
   const f = baseForm('แบบประเมินลูกค้า IR Plus · ตอนที่ 1',
     'ขอบคุณที่ใช้ระบบวางแผนเว็บไซต์กับ IR Plus\n' +
-    'คำตอบของคุณช่วยให้ทีมปรับปรุงระบบและงานออกแบบให้ดีขึ้น ใช้เวลาไม่เกิน 1 นาที');
+    'คำตอบของคุณช่วยให้ทีมปรับปรุงระบบและงานออกแบบให้ดีขึ้น');
 
-  f.addSectionHeaderItem().setTitle('ข้อมูลของคุณ');
-  const company = f.addTextItem().setTitle('บริษัท').setRequired(true).setHelpText('กรอกไว้ให้แล้ว');
+  f.addSectionHeaderItem().setTitle(RESPONDENT[0]).setHelpText(RESPONDENT[1]);
+  const company = f.addTextItem().setTitle('ชื่อบริษัท').setRequired(true);
   f.addTextItem().setTitle('ชื่อ-นามสกุล');
   f.addTextItem().setTitle('ตำแหน่ง');
 
@@ -127,10 +127,10 @@ function buildPart1() {
 // ตอน 2 ช่องตำแหน่งเพิ่มหลังผูกฟอร์มกับชีต คอลัมน์ในชีตจึงต่อท้าย (H) และสูตรเดิม (B, D–G) ไม่เลื่อน
 function buildPart2() {
   const f = baseForm('แบบประเมินลูกค้า IR Plus · ตอนที่ 2',
-    'แบบประเมินนี้ถามหลังคุณได้เห็นดีไซน์รอบแรก ใช้เวลาไม่เกิน 1 นาที');
+    'แบบประเมินนี้ถามหลังคุณได้เห็นดีไซน์รอบแรก');
 
-  f.addSectionHeaderItem().setTitle('ข้อมูลของคุณ');
-  const company = f.addTextItem().setTitle('บริษัท').setRequired(true).setHelpText('กรอกไว้ให้แล้ว');
+  f.addSectionHeaderItem().setTitle(RESPONDENT[0]).setHelpText(RESPONDENT[1]);
+  const company = f.addTextItem().setTitle('ชื่อบริษัท').setRequired(true);
   f.addTextItem().setTitle('ชื่อ-นามสกุล');
 
   f.addSectionHeaderItem().setTitle('ดีไซน์รอบแรกที่คุณได้รับ').setHelpText('ดูดีไซน์ได้จากลิงก์ในข้อความที่ทีมส่งให้');
@@ -437,7 +437,7 @@ function arrangeSheets(book) {
 
 /* ---------------- ทดสอบ (ใช้ก่อนส่งลูกค้าจริงเท่านั้น) ---------------- */
 
-// ใส่ ID ของชีต KPI ที่ setup สร้าง (อยู่ใน URL ของชีต) ก่อนรัน testSubmit, testSubmitPart3, testSubmitInternal, mergePart3, rebuildPart3, updateWordingV2, rebuildInternal, upgradeAddInternal, organizeFolders, deleteTestRows หรือ clearTestData
+// ใส่ ID ของชีต KPI ที่ setup สร้าง (อยู่ใน URL ของชีต) ก่อนรัน testSubmit, testSubmitPart3, testSubmitInternal, mergePart3, rebuildPart3, updateWordingV2, updateWordingV3, rebuildInternal, upgradeAddInternal, organizeFolders, deleteTestRows หรือ clearTestData
 const TEST_SHEET_ID = '';
 
 function testForms() {
@@ -514,6 +514,8 @@ function clearTestData() {
 
 const TIMING = ['ตรงเวลา', 'ช้าเล็กน้อย', 'ช้ามาก'];
 const WITHIN = ['ไม่เกินที่ตกลง', 'เกินที่ตกลง'];
+// หัวข้อหน้าแรกของฟอร์มลูกค้าทุกตอน
+const RESPONDENT = ['ผู้ตอบแบบประเมิน', 'กรอกชื่อและตำแหน่งของคุณ ชื่อบริษัทกรอกไว้ให้แล้ว'];
 const LIVE = ['เปิดใช้งานแล้ว', 'ยังไม่เปิด (งานจบที่แนวทางการออกแบบหรือเว็บเดโม)'];
 const ROUNDS = ['อยู่ในจำนวนที่ตกลงไว้', 'เกินจำนวนที่ตกลงไว้', 'ไม่แน่ใจ']; // "ไม่แน่ใจ" ไม่นับในคะแนน
 const DEMO_HEADER = 'ลิงก์เว็บเดโมหรือไฟล์นำเสนอ (ทีมวางเอง)';
@@ -528,9 +530,9 @@ function buildPart3() {
     'ขอบคุณที่ทำเว็บไซต์กับ IR Plus\n' +
     'แบบประเมินนี้มี 3 ส่วน ส่วนที่ 1 ถามถึงตอนที่ทีมนำเสนอแนวทางการออกแบบ ' +
     'ส่วนที่ 2 ถามถึงเว็บไซต์ที่เปิดใช้งานแล้ว และส่วนที่ 3 ถามถึงการทำงานร่วมกับทีม\n' +
-    'คำตอบใช้ประเมินและพัฒนาทีมออกแบบ ใช้เวลาประมาณ 3 นาที');
-  f.addSectionHeaderItem().setTitle('ข้อมูลของคุณ');
-  const company = f.addTextItem().setTitle('บริษัท').setRequired(true).setHelpText('กรอกไว้ให้แล้ว');
+    'คำตอบใช้ประเมินและพัฒนาทีมออกแบบ');
+  f.addSectionHeaderItem().setTitle(RESPONDENT[0]).setHelpText(RESPONDENT[1]);
+  const company = f.addTextItem().setTitle('ชื่อบริษัท').setRequired(true);
   f.addTextItem().setTitle('ชื่อ-นามสกุล');
   f.addTextItem().setTitle('ตำแหน่ง');
 
@@ -585,7 +587,7 @@ function addPart3(book) {
   co.getRange('K1:X' + last).clear();
   co.getRange('K1:V1').setValues([[
     'ผู้ตอบตอน 3', '3.1 ตัวตนบริษัท', '3.2 น่าเชื่อถือ', '3.3 เข้าใจโจทย์', '3.4 นำเสนอและคำแนะนำ',
-    '3.5 ตรงคอนเซ็ปต์', '3.6 มือถือ', '3.7 หาข้อมูลง่าย', '3.8 ความภูมิใจ',
+    '3.5 ตรงแนวทาง', '3.6 มือถือ', '3.7 หาข้อมูลง่าย', '3.8 ความภูมิใจ',
     '3.9 ปรับตาม feedback', '3.10 ตรงเวลา (0–100)', '3.11 ไม่เกินรอบ (%)',
   ]]);
   const rows = [];
@@ -629,11 +631,11 @@ function addPart3(book) {
   styleHeader(k.getRange('A36:I36'));
   const avgFmt = '0.00', intFmt = '0', npsFmt = '+0;-0;0';
   const metrics = [
-    ['3.1', 'คอนเซ็ปต์สะท้อนตัวตนบริษัท (เฉลี่ยจาก 7)', 'L', 5.5, 0.15, 0, avgFmt],
+    ['3.1', 'แนวทางสะท้อนตัวตนบริษัท (เฉลี่ยจาก 7)', 'L', 5.5, 0.15, 0, avgFmt],
     ['3.2', 'ความน่าเชื่อถือ (เฉลี่ยจาก 5)', 'M', 4, 0.10, 0, avgFmt],
     ['3.3', 'เข้าใจโจทย์ (เฉลี่ยจาก 5)', 'N', 4, 0.075, 0, avgFmt],
     ['3.4', 'การนำเสนอและคำแนะนำ (เฉลี่ยจาก 5)', 'O', 4, 0.10, 0, avgFmt],
-    ['3.5', 'เว็บจริงตรงคอนเซ็ปต์ (เฉลี่ยจาก 5)', 'P', 4, 0.10, 1, avgFmt],
+    ['3.5', 'เว็บจริงตรงแนวทาง (เฉลี่ยจาก 5)', 'P', 4, 0.10, 1, avgFmt],
     ['3.6', 'ใช้งานบนมือถือ (เฉลี่ยจาก 5)', 'Q', 4, 0.075, 0, avgFmt],
     ['3.7', 'นักลงทุนหาข้อมูลง่าย (เฉลี่ยจาก 5)', 'R', 4, 0.075, 0, avgFmt],
     ['3.8', 'ความภูมิใจ (แบบ NPS)', 'S', 30, 0.10, 0, npsFmt],
@@ -755,9 +757,9 @@ function layoutLinks(book, url3) {
   for (let r = 4; r <= lastLink; r++) {
     rows.push([
       '=IF($A' + r + '="","",SUBSTITUTE("' + url3 + '","' + CFG.placeholder + '",ENCODEURL(TRIM($A' + r + '))))',
-      '=IF($C' + r + '="","","รบกวนประเมินดีไซน์รอบแรก (ไม่เกิน 1 นาที): "&$C' + r +
+      '=IF($C' + r + '="","","รบกวนประเมินดีไซน์รอบแรก: "&$C' + r +
         '&IF($E' + r + '="","",CHAR(10)&"ดูดีไซน์รอบแรกได้ที่: "&$E' + r + '))',
-      '=IF($D' + r + '="","","รบกวนประเมินงานออกแบบ (ประมาณ 3 นาที): "&$D' + r +
+      '=IF($D' + r + '="","","รบกวนประเมินงานออกแบบ: "&$D' + r +
         '&IF($E' + r + '="","",CHAR(10)&"ดูงานที่ทีมนำเสนอประกอบได้ที่: "&$E' + r + '))',
     ]);
   }
@@ -827,7 +829,7 @@ function rebuildPart3() {
   organizeFolders(SpreadsheetApp.openById(TEST_SHEET_ID));
 }
 
-// ส่งคำตอบทดสอบตอนที่ 3 (6 คำตอบ ชื่อขึ้นต้นด้วย "ทดสอบ") บริษัท E งานจบที่คอนเซ็ปต์ ไม่ตอบส่วนที่ 2
+// ส่งคำตอบทดสอบตอนที่ 3 (6 คำตอบ ชื่อขึ้นต้นด้วย "ทดสอบ") บริษัท E งานจบที่แนวทางการออกแบบ ไม่ตอบส่วนที่ 2
 function testSubmitPart3() {
   const book = SpreadsheetApp.openById(TEST_SHEET_ID);
   const f = FormApp.openByUrl(book.getSheetByName(CFG.part3Sheet).getFormUrl());
@@ -1139,7 +1141,7 @@ function updateWordingV2() {
   });
 
   const f2 = open(CFG.part2Sheet);
-  f2.setDescription('แบบประเมินนี้ถามหลังคุณได้เห็นดีไซน์รอบแรก ใช้เวลาไม่เกิน 1 นาที');
+  f2.setDescription('แบบประเมินนี้ถามหลังคุณได้เห็นดีไซน์รอบแรก');
   apply(f2, {
     'ข้อมูลผู้ตอบ': { title: 'ข้อมูลของคุณ' },
     'บริษัท': { help: 'กรอกไว้ให้แล้ว' },
@@ -1180,6 +1182,44 @@ function updateWordingV2() {
   const company3 = part3.getItems(FormApp.ItemType.TEXT)[0].asTextItem();
   layoutLinks(book, prefilledUrl(part3, company3));
   Logger.log('ปรับแล้ว ' + log.length + ' ข้อ: ' + log.join(' | '));
+}
+
+// ปรับฟอร์มลูกค้าตอนที่ 1–3 ในฟอร์มเดิม: หัวข้อผู้ตอบ, ชื่อช่องบริษัท, ตัดข้อความเวลาที่ใช้,
+// และเปลี่ยนคำว่า คอนเซ็ปต์ เป็น แนวทาง ในชีต KPI และแท็บงาน (ชีต JD) รันซ้ำได้
+function updateWordingV3() {
+  const book = SpreadsheetApp.openById(TEST_SHEET_ID);
+  const log = [];
+  [CFG.part1Sheet, CFG.part2Sheet, CFG.part3Sheet].forEach(n => {
+    const f = FormApp.openByUrl(book.getSheetByName(n).getFormUrl());
+    const d = f.getDescription(), nd = d.replace(/ ใช้เวลา(ไม่เกิน 1|ประมาณ 3) นาที/g, '');
+    if (nd !== d) { f.setDescription(nd); log.push(n + ': คำอธิบาย'); }
+    f.getItems().forEach(it => {
+      const t = it.getTitle();
+      if (t === 'ข้อมูลของคุณ' || t === 'ข้อมูลผู้ตอบ') { it.setTitle(RESPONDENT[0]).setHelpText(RESPONDENT[1]); log.push(n + ': หัวข้อ'); }
+      if (t === 'บริษัท' && it.getType() === FormApp.ItemType.TEXT) { it.setTitle('ชื่อบริษัท').setHelpText(''); log.push(n + ': ชื่อบริษัท'); }
+    });
+  });
+  book.getSheetByName(CFG.companySheet).getRange('P1').setValue('3.5 ตรงแนวทาง');
+  const k = book.getSheetByName(CFG.kpiSheet);
+  if (String(k.getRange('B37').getValue()).indexOf('คอนเซ็ปต์') !== -1) k.getRange('B37').setValue('แนวทางสะท้อนตัวตนบริษัท (เฉลี่ยจาก 7)');
+  if (String(k.getRange('B41').getValue()).indexOf('คอนเซ็ปต์') !== -1) k.getRange('B41').setValue('เว็บจริงตรงแนวทาง (เฉลี่ยจาก 5)');
+  const part3 = FormApp.openByUrl(book.getSheetByName(CFG.part3Sheet).getFormUrl());
+  layoutLinks(book, prefilledUrl(part3, part3.getItems(FormApp.ItemType.TEXT)[0].asTextItem()));
+  // แท็บงานในชีต JD: ตัวเลือก งานจบที่
+  const jobs = SpreadsheetApp.openByUrl(CHECKLIST_URL).getSheetByName('งาน');
+  if (jobs) {
+    const rule = SpreadsheetApp.newDataValidation().requireValueInList(['แนวทาง', 'เดโม', 'ดีไซน์', 'ให้คำปรึกษา', 'เว็บจริง'], true)
+      .setAllowInvalid(false).build();
+    const rng = jobs.getRange(1, 10, jobs.getMaxRows(), 1);
+    const vals = rng.getValues(), rules = rng.getDataValidations();
+    vals.forEach((r, i) => {
+      const cell = jobs.getRange(i + 1, 10);
+      if (rules[i][0]) cell.setDataValidation(rule);
+      if (r[0] === 'คอนเซ็ปต์') cell.setValue('แนวทาง');
+    });
+    log.push('แท็บงาน: ตัวเลือกงานจบที่');
+  }
+  Logger.log(log.join(' | '));
 }
 
 /* ---------------- จัดโฟลเดอร์ ---------------- */
