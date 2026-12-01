@@ -75,6 +75,7 @@ function setup() {
   addPart3(book);
   addInternal(SpreadsheetApp.openById(ssId));
   organizeFolders(SpreadsheetApp.openById(ssId));
+  addGuide(SpreadsheetApp.openById(ssId));
 
   Logger.log('โฟลเดอร์: ' + folder.getUrl());
   Logger.log('ชีต KPI: ' + book.getUrl());
@@ -265,7 +266,7 @@ function buildKpiSheet(book) {
 
   sh.getRange('A9:J9').setValues([[
     'ข้อ', 'ตัวชี้วัด', 'ค่าที่ได้', 'เป้าหมาย', 'คะแนน (0–100)', 'น้ำหนัก',
-    'คะแนน × น้ำหนัก', 'น้ำหนักที่ใช้', 'ทีมออกแบบ', 'ทีมพัฒนา',
+    'คะแนน × น้ำหนัก', 'น้ำหนักที่ใช้จริง (ข้อที่ยังไม่มีคำตอบ = 0)', 'นับให้ทีมออกแบบ (1 = นับ)', 'นับให้ทีมพัฒนา (1 = นับ)',
   ]]);
   styleHeader(sh.getRange('A9:J9'));
 
@@ -437,7 +438,7 @@ function arrangeSheets(book) {
 
 /* ---------------- ทดสอบ (ใช้ก่อนส่งลูกค้าจริงเท่านั้น) ---------------- */
 
-// ใส่ ID ของชีต KPI ที่ setup สร้าง (อยู่ใน URL ของชีต) ก่อนรัน testSubmit, testSubmitPart3, testSubmitInternal, mergePart3, rebuildPart3, updateWordingV2, updateWordingV3, rebuildInternal, upgradeAddInternal, organizeFolders, deleteTestRows หรือ clearTestData
+// ใส่ ID ของชีต KPI ที่ setup สร้าง (อยู่ใน URL ของชีต) ก่อนรัน testSubmit, testSubmitPart3, testSubmitInternal, mergePart3, rebuildPart3, updateWordingV2, updateWordingV3, rebuildInternal, addGuide, upgradeAddInternal, organizeFolders, deleteTestRows หรือ clearTestData
 const TEST_SHEET_ID = '';
 
 function testForms() {
@@ -620,13 +621,13 @@ function addPart3(book) {
   const k = book.getSheetByName(CFG.kpiSheet);
   const coRef = "'" + CFG.companySheet + "'!";
   k.getRange('A32:J53').clear();
-  k.getRange('A32').setValue('KPI ของ Art Director (ตอนที่ 3 ส่งครั้งเดียวหลังเว็บขึ้นจริง)')
+  k.getRange('A32').setValue('ส่วน B · เกรด Art Director (ตอนที่ 3)')
     .setFontSize(14).setFontWeight('bold');
   k.getRange('A33').setValue('บริษัทที่ตอบตอนที่ 3').setFontWeight('bold');
   k.getRange('B33').setFormula('=COUNTIF(' + coRef + 'K2:K' + last + ',">0")');
   k.getRange('A36:I36').setValues([[
     'ข้อ', 'ตัวชี้วัด', 'ค่าที่ได้', 'เป้าหมาย', 'คะแนน (0–100)', 'น้ำหนัก',
-    'คะแนน × น้ำหนัก', 'น้ำหนักที่ใช้', 'ทีมพัฒนา',
+    'คะแนน × น้ำหนัก', 'น้ำหนักที่ใช้จริง (ข้อที่ยังไม่มีคำตอบ = 0)', 'นับให้ทีมพัฒนา (1 = นับ)',
   ]]);
   styleHeader(k.getRange('A36:I36'));
   const avgFmt = '0.00', intFmt = '0', npsFmt = '+0;-0;0';
@@ -1220,6 +1221,86 @@ function updateWordingV3() {
     log.push('แท็บงาน: ตัวเลือกงานจบที่');
   }
   Logger.log(log.join(' | '));
+}
+
+/* ---------------- แท็บวิธีใช้ และกล่องสรุปในแท็บ KPI ---------------- */
+
+const OVERVIEW_URL = 'https://claude.ai/artifact/Uwog4dmbNdSne5ZhJa5Bqb';
+
+// สร้างแท็บ "วิธีใช้" เป็นแท็บแรก เพิ่มกล่องสรุปผล 3 ชุดในแท็บ KPI และหัวข้อส่วน A/B/C รันซ้ำได้ (ไม่เปลี่ยนวิธีคำนวณ)
+function addGuide(book) {
+  book = (book && book.getId) ? book : SpreadsheetApp.openById(TEST_SHEET_ID);
+  const old = book.getSheetByName('วิธีใช้');
+  if (old) book.deleteSheet(old);
+  const g = book.insertSheet('วิธีใช้', 0);
+  g.getRange('A1').setValue('วิธีใช้ชีตนี้').setFontSize(16).setFontWeight('bold');
+  g.getRange('A2').setFormula('=HYPERLINK("' + OVERVIEW_URL + '","ภาพรวมทั้งระบบ: เปิดเอกสารภาพรวมการประเมินผล")');
+  const head = (r, vals) => { g.getRange(r, 1, 1, vals.length).setValues([vals]); styleHeader(g.getRange(r, 1, 1, vals.length)); };
+  g.getRange('A4').setValue('ส่งแบบประเมิน').setFontSize(13).setFontWeight('bold');
+  head(5, ['ขั้น', 'ทำอะไร', 'ที่ไหน']);
+  g.getRange(6, 1, 6, 3).setValues([
+    ['1', 'พิมพ์ชื่อบริษัทลูกค้า ระบบสร้างลิงก์ตอนที่ 1–3 ที่กรอกชื่อบริษัทไว้ให้', 'แท็บ ส่งลิงก์ · คอลัมน์ A'],
+    ['2', 'วางลิงก์ดีไซน์ เว็บเดโม หรือไฟล์นำเสนอของบริษัทนั้น (ใช้กับตอนที่ 2 และ 3)', 'แท็บ ส่งลิงก์ · คอลัมน์ E'],
+    ['3', 'คัดลอกลิงก์หรือข้อความพร้อมส่งไปให้ลูกค้าทาง LINE หรืออีเมล\nตอนที่ 1: หลังลูกค้ากดส่งความต้องการ\nตอนที่ 2: 2–3 วันทำการหลังเห็นดีไซน์รอบแรก\nตอนที่ 3: 3–5 วันทำการหลังจบงาน', 'แท็บ ส่งลิงก์ · คอลัมน์ B (ตอนที่ 1), F (ตอนที่ 2), G (ตอนที่ 3)'],
+    ['4', 'หลังจบงาน ส่งฟอร์มภายในให้ Sales, PM, Dev, หัวหน้างาน และผู้ออกแบบ (ห้ามส่งลูกค้า)', 'แท็บ ส่งลิงก์ · ตารางไฟล์ คอลัมน์ I–J'],
+    ['5', 'ตั้งช่วงวันที่ที่ต้องการดูผล เช่น รายไตรมาส', 'แท็บ KPI · ช่อง B4–B5'],
+    ['6', 'ดูผล: กล่องสรุปมุมขวาบน แล้วดูรายข้อในส่วน A, B, C', 'แท็บ KPI'],
+  ]);
+  g.getRange('A13').setValue('แท็บในชีตนี้').setFontSize(13).setFontWeight('bold');
+  head(14, ['แท็บ', 'มีอะไร', 'แก้ได้ไหม']);
+  g.getRange(15, 1, 6, 3).setValues([
+    ['KPI', 'กล่องสรุปผล 3 ชุด และรายข้อ: ส่วน A เกรดระบบและทีม (ตอนที่ 1–2), ส่วน B เกรด Art Director (ตอนที่ 3), ส่วน C คะแนนจากภายใน', 'แก้ได้เฉพาะช่องสีเหลือง (ช่วงวันที่ เป้าหมาย น้ำหนัก และช่องนับให้ทีม)'],
+    ['ส่งลิงก์', 'ลิงก์ฟอร์มรายบริษัท ข้อความพร้อมส่ง และลิงก์ฟอร์มทั้งหมด', 'แก้ได้คอลัมน์ A และ E'],
+    ['ประเมินภายใน', 'คะแนนรายข้อจากทีมภายใน และความเห็น', 'แก้ได้เฉพาะช่องสีเหลือง (เป้าหมาย)'],
+    ['ข้อเสนอแนะ', 'ความเห็นลูกค้า และจำนวนคำตอบของข้อที่ไม่คิดคะแนน', 'ห้ามแก้'],
+    ['รายบริษัท', 'ค่าเฉลี่ยของแต่ละบริษัท ใช้คำนวณแท็บ KPI', 'ห้ามแก้'],
+    ['คำตอบตอน1–3, คำตอบภายใน', 'คำตอบดิบจากฟอร์ม', 'ห้ามแก้ ถ้าแก้หัวคอลัมน์หรือลำดับคอลัมน์ สูตรจะเพี้ยน'],
+  ]);
+  g.getRange('A22').setValue('อ่านเกรด').setFontSize(13).setFontWeight('bold');
+  head(23, ['คะแนน', 'เกรด', 'หมายความว่า']);
+  g.getRange(24, 1, 4, 3).setValues([
+    ['85 ขึ้นไป', 'A', 'ได้ผลตามเป้า'], ['70–84', 'B', 'ดี มีจุดต้องปรับ'],
+    ['55–69', 'C', 'ต่ำกว่าเป้า ต้องมีแผนแก้'], ['ต่ำกว่า 55', 'D', 'ต้องทบทวนแนวทางใหม่'],
+  ]);
+  g.getRange('A28').setValue('เกรดขึ้นเมื่อมีลูกค้าตอบอย่างน้อย ' + CFG.minCompanies + ' บริษัทในช่วงวันที่ที่เลือก · ' +
+    'คะแนนแต่ละข้อ = ค่าที่ได้ ÷ เป้าหมาย × 100 (สูงสุด 100) แล้วรวมตามน้ำหนัก').setFontColor('#5F6B7A');
+  g.getRange('A6:C27').setVerticalAlignment('top').setWrap(true);
+  g.getRange('A6:A11').setHorizontalAlignment('center');
+  g.getRange('B24:B27').setHorizontalAlignment('center');
+  g.setColumnWidth(1, 150);
+  g.setColumnWidth(2, 460);
+  g.setColumnWidth(3, 320);
+  g.setTabColor(CFG.navy);
+
+  // แท็บ KPI: หัวข้อส่วน, หัวคอลัมน์ที่อ่านง่าย, กล่องสรุป
+  const k = book.getSheetByName(CFG.kpiSheet);
+  k.getRange('A2').setValue('อ่านวิธีใช้ในแท็บ "วิธีใช้" · คำนวณจากคำตอบลูกค้า เฉลี่ยรายบริษัทก่อน แล้วเฉลี่ยรวม · แก้ได้เฉพาะช่องสีเหลือง');
+  k.getRange('A8').setValue('ส่วน A · เกรดระบบและทีม (ตอนที่ 1–2)').setFontSize(14).setFontWeight('bold');
+  k.getRange('A32').setValue('ส่วน B · เกรด Art Director (ตอนที่ 3)').setFontSize(14).setFontWeight('bold');
+  k.getRange('A54').setValue('ส่วน C · คะแนนจากภายใน (ไม่นับเกรด)').setFontSize(14).setFontWeight('bold');
+  k.getRange('H9:J9').setValues([['น้ำหนักที่ใช้จริง (ข้อที่ยังไม่มีคำตอบ = 0)', 'นับให้ทีมออกแบบ (1 = นับ)', 'นับให้ทีมพัฒนา (1 = นับ)']]);
+  k.getRange('H36:I36').setValues([['น้ำหนักที่ใช้จริง (ข้อที่ยังไม่มีคำตอบ = 0)', 'นับให้ทีมพัฒนา (1 = นับ)']]);
+  k.getRange('A30').setValue('ให้เกรดเมื่อมีบริษัทตอบตอนที่ 1 อย่างน้อย ' + CFG.minCompanies + ' บริษัท').setFontColor('#5F6B7A');
+  k.getRange('L3:N10').clear();
+  k.getRange('L3').setValue('สรุปผล (ตามช่วงวันที่ B4–B5)').setFontSize(14).setFontWeight('bold');
+  k.getRange('L4:N4').setValues([['ผลลัพธ์', 'คะแนน', 'เกรด']]);
+  styleHeader(k.getRange('L4:N4'));
+  k.getRange('L5:L9').setValues([['เกรดระบบและทีม'], ['  ทีมออกแบบ'], ['  ทีมพัฒนา'], ['เกรด Art Director'], ['คะแนนจากภายใน']]);
+  k.getRange('M5:N9').setFormulas([['=B20', '=C20'], ['=B21', '=C21'], ['=B22', '=C22'], ['=B52', '=C52'], ['=B55', '="ไม่นับเกรด"']]);
+  k.getRange('M5:M9').setNumberFormat('0.00');
+  k.getRange('L5').setFontWeight('bold');
+  k.getRange('L8').setFontWeight('bold');
+  k.getRange('N5:N9').setHorizontalAlignment('center');
+  k.getRange('L10').setValue('ส่วน A อยู่แถว 8 · ส่วน B แถว 32 · ส่วน C แถว 54').setFontColor('#5F6B7A');
+  k.getRange('L4:N9').setBorder(true, true, true, true, true, true, '#C9D3DE', SpreadsheetApp.BorderStyle.SOLID);
+  const rules = k.getConditionalFormatRules().filter(r => r.getRanges().every(x => x.getColumn() < 12));
+  [['A', '#D9EAD3'], ['B', '#DDEBF7'], ['C', '#FFF2CC'], ['D', '#F4CCCC']].forEach(x => rules.push(
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(x[0]).setBackground(x[1]).setRanges([k.getRange('N5:N8')]).build()));
+  k.setConditionalFormatRules(rules);
+  k.setColumnWidth(11, 24);
+  k.setColumnWidth(12, 200);
+  k.setColumnWidth(13, 90);
+  k.setColumnWidth(14, 250);
 }
 
 /* ---------------- จัดโฟลเดอร์ ---------------- */
