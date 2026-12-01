@@ -878,7 +878,7 @@ function buildInternalForm() {
     'สำหรับทีมภายในเท่านั้น ห้ามส่งให้ลูกค้า\nผลใช้ประกอบการพัฒนางาน ไม่นับในเกรดทางการ');
   f.setConfirmationMessage('บันทึกแล้ว ขอบคุณครับ');
   f.addTextItem().setTitle('ชื่อโปรเจกต์ (ชื่อบริษัทลูกค้า)').setRequired(true)
-    .setHelpText('เช่น RPC, BTS ให้สะกดตรงกับที่ส่งให้ลูกค้า');
+    .setHelpText('เช่น RPC, BTS (ให้สะกดตรงกับที่ส่งให้ลูกค้า)');
   f.addTextItem().setTitle('ชื่อ-นามสกุล').setRequired(true);
   const role = f.addMultipleChoiceItem().setTitle('บทบาทของคุณ').setRequired(true);
 
