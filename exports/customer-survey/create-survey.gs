@@ -76,6 +76,7 @@ function setup() {
   addInternal(SpreadsheetApp.openById(ssId));
   organizeFolders(SpreadsheetApp.openById(ssId));
   addGuide(SpreadsheetApp.openById(ssId));
+  addLiveLinks(SpreadsheetApp.openById(ssId));
 
   Logger.log('โฟลเดอร์: ' + folder.getUrl());
   Logger.log('ชีต KPI: ' + book.getUrl());
@@ -828,6 +829,7 @@ function rebuildPart3() {
   book.deleteSheet(sh);
   addPart3(SpreadsheetApp.openById(TEST_SHEET_ID));
   organizeFolders(SpreadsheetApp.openById(TEST_SHEET_ID));
+  addLiveLinks(SpreadsheetApp.openById(TEST_SHEET_ID));
 }
 
 // ส่งคำตอบทดสอบตอนที่ 3 (6 คำตอบ ชื่อขึ้นต้นด้วย "ทดสอบ") บริษัท E งานจบที่แนวทางการออกแบบ ไม่ตอบส่วนที่ 2
@@ -1048,6 +1050,7 @@ function rebuildInternal() {
   });
   addInternal(SpreadsheetApp.openById(TEST_SHEET_ID));
   organizeFolders(SpreadsheetApp.openById(TEST_SHEET_ID));
+  addLiveLinks(SpreadsheetApp.openById(TEST_SHEET_ID));
   noteChecklistSelfCheck();
 }
 
@@ -1268,17 +1271,86 @@ function addGuide(book) {
 
 /* ---------------- จัดโฟลเดอร์ ---------------- */
 
-const FOLDERS = { customer: '1. ฟอร์มลูกค้า', internal: '2. ฟอร์มภายใน (ห้ามส่งลูกค้า)', archive: '3. เก็บถาวร (เลิกใช้แล้ว)' };
+const FOLDERS = {
+  live: '0. ลิงก์ทำแบบประเมิน (ใช้งานจริง)',
+  customer: '1. ฟอร์มลูกค้า (ไฟล์แก้ไขคำถาม)',
+  internal: '2. ฟอร์มภายใน (ไฟล์แก้ไขคำถาม · ห้ามส่งลูกค้า)',
+  archive: '3. เก็บถาวร (เลิกใช้แล้ว)',
+};
+// ชื่อโฟลเดอร์รุ่นก่อน เปลี่ยนเป็นชื่อใหม่ให้เองใน renameOldFolders
+const OLD_FOLDERS = { customer: '1. ฟอร์มลูกค้า', internal: '2. ฟอร์มภายใน (ห้ามส่งลูกค้า)' };
 
 function subFolder(parent, name) {
   const found = parent.getFoldersByName(name);
   return found.hasNext() ? found.next() : parent.createFolder(name);
 }
 
+function renameOldFolders(root) {
+  Object.keys(OLD_FOLDERS).forEach(k => {
+    const old = root.getFoldersByName(OLD_FOLDERS[k]);
+    if (old.hasNext() && !root.getFoldersByName(FOLDERS[k]).hasNext()) old.next().setName(FOLDERS[k]);
+  });
+}
+
+// ชีตรายการลิงก์ (สร้างใหม่หรือเขียนทับไฟล์เดิมชื่อเดียวกันในโฟลเดอร์)
+function writeLinkSheet(folder, name, note, rows) {
+  const found = folder.getFilesByName(name);
+  let ss;
+  if (found.hasNext()) ss = SpreadsheetApp.openById(found.next().getId());
+  else {
+    ss = SpreadsheetApp.create(name);
+    DriveApp.getFileById(ss.getId()).moveTo(folder);
+  }
+  const sh = ss.getSheets()[0];
+  sh.clear();
+  sh.setName('ลิงก์');
+  sh.getRange('A1').setValue(name).setFontSize(16).setFontWeight('bold');
+  sh.getRange('A2').setValue(note).setFontColor('#5F6B7A');
+  sh.getRange('A4:C4').setValues([['แบบประเมิน', 'ส่งเมื่อไร', 'ลิงก์ (กดเปิด หรือคัดลอกไปส่ง)']]);
+  styleHeader(sh.getRange('A4:C4'));
+  rows.forEach((r, i) => {
+    sh.getRange(5 + i, 1, 1, 2).setValues([[r[0], r[1]]]);
+    sh.getRange(5 + i, 3).setRichTextValue(SpreadsheetApp.newRichTextValue().setText(r[2]).setLinkUrl(r[2]).build());
+  });
+  sh.getRange(5, 1, rows.length, 3).setVerticalAlignment('top').setWrap(true);
+  sh.setColumnWidth(1, 240);
+  sh.setColumnWidth(2, 280);
+  sh.setColumnWidth(3, 520);
+  sh.setFrozenRows(4);
+  return ss;
+}
+
+// โฟลเดอร์ "0. ลิงก์ทำแบบประเมิน" มีชีตลิงก์สำหรับทำแบบประเมินจริง แยกลูกค้ากับทีมภายใน รันซ้ำได้
+function addLiveLinks(book) {
+  book = (book && book.getId) ? book : SpreadsheetApp.openById(TEST_SHEET_ID);
+  const root = DriveApp.getFileById(book.getId()).getParents().next();
+  renameOldFolders(root);
+  const live = subFolder(root, FOLDERS.live);
+  const url = n => {
+    const sh = book.getSheetByName(n);
+    return sh && sh.getFormUrl() ? FormApp.openByUrl(sh.getFormUrl()).getPublishedUrl() : '';
+  };
+  const linkTab = book.getSheetByName(CFG.linkSheet);
+  writeLinkSheet(live, 'ลิงก์ส่งลูกค้า · ตอนที่ 1–3',
+    'ลิงก์ทำแบบประเมินจริง ส่งให้ลูกค้าทาง LINE หรืออีเมล · ลิงก์นี้ลูกค้าต้องพิมพ์ชื่อบริษัทเอง ' +
+    'ถ้าต้องการลิงก์ที่กรอกชื่อบริษัทไว้ให้แล้ว ใช้แถวสุดท้าย (แท็บ ส่งลิงก์ ในชีต KPI)', [
+      ['ตอนที่ 1', 'หลังลูกค้ากดส่งความต้องการ', url(CFG.part1Sheet)],
+      ['ตอนที่ 2', '2–3 วันทำการหลังลูกค้าเห็นดีไซน์รอบแรก', url(CFG.part2Sheet)],
+      ['ตอนที่ 3 · ประเมินงานออกแบบ', '3–5 วันทำการหลังจบงาน', url(CFG.part3Sheet)],
+      ['ลิงก์รายบริษัท (กรอกชื่อบริษัทให้แล้ว)', 'ใช้แทนลิงก์ด้านบน', book.getUrl() + '#gid=' + linkTab.getSheetId()],
+    ]);
+  writeLinkSheet(live, 'ลิงก์ส่งทีมภายใน (ห้ามส่งลูกค้า)',
+    'ลิงก์ทำแบบประเมินภายในจริง ส่งให้ทีมเท่านั้น ห้ามส่งลูกค้า', [
+      ['ฟอร์มประเมินภายใน', 'หลังจบงาน ส่งให้ IR Plus, Web Designer และหัวหน้างาน', url(CFG.internalSheet)],
+    ]);
+  Logger.log('โฟลเดอร์ลิงก์ใช้งานจริง: ' + live.getUrl());
+}
+
 // แยกฟอร์มลูกค้าและฟอร์มภายในไว้คนละโฟลเดอร์ ชีต KPI อยู่ที่โฟลเดอร์หลัก รันซ้ำได้ ไม่สร้างโฟลเดอร์ซ้ำ
 function organizeFolders(book) {
   book = (book && book.getId) ? book : SpreadsheetApp.openById(TEST_SHEET_ID);
   const root = DriveApp.getFileById(book.getId()).getParents().next();
+  renameOldFolders(root);
   const target = {};
   [CFG.part1Sheet, CFG.part2Sheet, CFG.part3Sheet].forEach(n => { target[n] = FOLDERS.customer; });
   target[CFG.internalSheet] = FOLDERS.internal;
