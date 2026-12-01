@@ -844,44 +844,35 @@ function testSubmitPart3() {
   ].forEach(v => answer(f, v));
 }
 
-/* ---------------- ประเมินภายใน (Sales, PM, Dev, หัวหน้างาน, ผู้ออกแบบ) ---------------- */
+/* ---------------- ประเมินภายใน (IR Plus, Web Designer, หัวหน้างาน) ---------------- */
 // ข้อมูลประกอบ ไม่นับในเกรดทางการ (เกรดทางการมาจากลูกค้าเท่านั้น)
 
-const ROLES = ['Sales', 'PM', 'Dev', 'หัวหน้างาน', 'ผู้ออกแบบ (ประเมินตัวเอง)'];
-// คำถามภายใน: [คำเดิม, คำใหม่] ใช้ตอนปรับฟอร์มเดิมใน updateWordingV2
-const INTERNAL = [
-  ['S.1 AD เข้าใจ brief ที่ Sales ส่งต่อ', 'S.1 Art Director เข้าใจ brief ที่ Sales ส่งต่อ'],
-  ['S.2 คอนเซ็ปต์หรือเดโมช่วยในการขายหรือโน้มน้าวลูกค้า', 'S.2 แนวทางการออกแบบหรือเว็บเดโมช่วยปิดการขายหรือโน้มน้าวลูกค้าได้'],
-  ['S.4 ลูกค้าเดิมกลับมาใช้บริการหรือชมงานดีไซน์', 'S.4 ลูกค้ากลับมาใช้บริการซ้ำ หรือชมงานออกแบบ'],
-  ['S.5 ความเห็น (ไม่บังคับ)', 'S.5 ความเห็นเพิ่มเติม (ไม่บังคับ)'],
-  ['P.1 ส่งงานตาม timeline', 'P.1 ทีมออกแบบส่งงานตาม timeline'],
-  ['P.2 รอบแก้ดีไซน์เทียบกับที่ตกลง', 'P.2 จำนวนรอบที่ลูกค้าขอแก้ดีไซน์'],
-  ['P.3 ประสานงานกับ PC และทีม Content', 'P.3 ประสานงานกับ PC และทีม Content ได้ราบรื่น'],
-  ['P.4 ความเห็น (ไม่บังคับ)', 'P.4 ความเห็นเพิ่มเติม (ไม่บังคับ)'],
-  ['D.1 ไฟล์ handoff ครบและใช้งานได้', 'D.1 ไฟล์ส่งต่อ (handoff) ครบและใช้งานได้'],
-  ['D.3 ตีกลับให้แก้ดีไซน์กี่ครั้ง', 'D.3 Dev ต้องส่งดีไซน์กลับไปให้แก้กี่ครั้ง'],
-  ['D.4 ความเห็น (ไม่บังคับ)', 'D.4 ความเห็นเพิ่มเติม (ไม่บังคับ)'],
-  ['H.1 คุณภาพงานผ่าน checklist รีวิวภายใน', 'H.1 คุณภาพงานตาม Checklist'],
-  ['H.2 มาตรฐาน UX/UI (Responsive, Accessibility, Design System)', 'H.2 มาตรฐาน UX/UI ตาม Checklist'],
-  ['H.3 บริหารเวลาเมื่อมีหลายโปรเจกต์', 'H.3 บริหารเวลาได้ดีเมื่อมีหลายโปรเจกต์พร้อมกัน'],
-  ['H.4 Review, approve และพัฒนางานของน้องในทีม', 'H.4 ตรวจ อนุมัติ และพัฒนางานของน้องในทีม'],
-  ['H.5 งานใช้เป็น portfolio ของบริษัทได้', 'H.5 งานนี้ใช้เป็นผลงาน (portfolio) ของบริษัทได้'],
-  ['H.6 อัปเดตแนวคิด creative ให้ทันเทรนด์', 'H.6 นำแนวคิดและเทรนด์ใหม่มาใช้ในงาน'],
-  ['H.7 ความเห็น (ไม่บังคับ)', 'H.7 ความเห็นเพิ่มเติม (ไม่บังคับ)'],
-];
-const ON_TIME = ['ทันทุกครั้ง', 'ช้าบางครั้ง', 'ช้าบ่อย'];
-const REPEAT = ['มี', 'ไม่มี', 'ยังไม่ทราบ'];
+const ROLES = ['IR Plus', 'Web Designer', 'หัวหน้างาน'];
+const ON_TIME = ['ก่อนนัด', 'ทันนัด', 'ช้ากว่านัด']; // คะแนน 100 / 80 / 0
 const BOUNCE = ['0 ครั้ง', '1–2 ครั้ง', '3 ครั้งขึ้นไป'];
+// ตารางตรวจ ผ่าน/ไม่ผ่าน/ไม่เกี่ยวข้อง แบบเดียวกับ H.1/H.2
+const I1_ROWS = ['ตรงกับกลุ่มเป้าหมายของลูกค้า', 'ใส่ข้อมูลที่ IR Plus ส่งไปครบ', 'โทนและภาพลักษณ์ตามที่ลูกค้าต้องการ',
+  'ไม่ต้องอธิบาย brief ซ้ำ'];
+const I2_ROWS = ['ลูกค้าเข้าใจแนวทางได้ทันทีที่เห็น', 'เห็นจุดเด่นที่ต่างจากเว็บเดิมของลูกค้า', 'ใช้นำเสนอได้โดยไม่ต้องแก้ก่อน',
+  'ลูกค้าตอบรับหรือไปขั้นต่อไป'];
+const W1_ROWS = ['ดีไซน์ครบทุกหน้า', 'มีทั้ง Desktop และมือถือ', 'มี style guide (สี ฟอนต์ ระยะ)', 'รูปและไอคอน export ครบ',
+  'มีสถานะของปุ่มและลิงก์ (เช่น hover)'];
+const W2_ROWS = ['ทำได้ด้วย template หรือระบบที่มีอยู่', 'ไม่มีลูกเล่นที่ทำไม่ได้หรือหนักเกินไป', 'ระยะและขนาดสม่ำเสมอ วัดตามได้',
+  'ใส่ข้อความยาวจริงแล้ว layout ไม่พัง'];
 const CHECKLIST_URL = 'https://docs.google.com/spreadsheets/d/1oNIYwRGCRvEsIYFLmLX3NWo7JMekiU9GbC-qTAM7n0s/edit#gid=1253735978';
 // H.1/H.2 ตรวจทีละข้อในฟอร์ม ย่อจากแท็บ Checklist ในชีต Job Description (H.1 = Q1, Q2, Q3, Q4, Q8 · H.2 = U1, U4–U5, U3, U9–U11, U12)
 const CHECK = ['ผ่าน', 'ไม่ผ่าน', 'ไม่เกี่ยวข้อง'];
 const H1_ROWS = ['ตรงกับ brief และคำตอบใน WRS', 'สีและฟอนต์ตาม CI ของลูกค้า', 'ข้อมูลสำคัญของนักลงทุนเห็นได้ในหน้าจอแรก',
   'จัดวางเป็นระเบียบ สม่ำเสมอทุกหน้า', 'ดูน่าเชื่อถือระดับบริษัทจดทะเบียน'];
 const H2_ROWS = ['มีดีไซน์ทั้ง Desktop และมือถือ', 'ตัวอักษรอ่านง่าย สีตัวอักษรกับพื้นหลังตัดกันชัด', 'ปุ่มและลิงก์กดง่ายบนมือถือ',
-  'ใช้ส่วนประกอบเดิมซ้ำ และมี style guide ให้ Dev', 'หาราคาหุ้น งบการเงิน และติดต่อ IR ได้ภายใน 2 คลิก'];
+  'ใช้ส่วนประกอบเดิมซ้ำ และมี style guide ให้ Web Designer', 'หาราคาหุ้น งบการเงิน และติดต่อ IR ได้ภายใน 2 คลิก'];
 
 // คอลัมน์ในชีตคำตอบภายใน: A เวลา, B โปรเจกต์ (ชื่อบริษัทลูกค้า), C ผู้ประเมิน, D บทบาท,
-// E–I S.1–S.5, J–M P.1–P.4, N–Q D.1–D.4, R–V H.1 (5 ข้อ), W–AA H.2 (5 ข้อ), AB H.3, AC H.4, AD H.5, AE H.6, AF H.7, AG–AH X.1–X.2
+// IR Plus: E–H I.1 (4 ข้อ), I–L I.2 (4 ข้อ), M I.3, N I.4
+// Web Designer: O–S W.1 (5 ข้อ), T–W W.2 (4 ข้อ), X W.3, Y W.4, Z W.5, AA W.6
+// หัวหน้างาน: AB–AF H.1 (5 ข้อ), AG–AK H.2 (5 ข้อ), AL H.3, AM H.4, AN H.5, AO H.6, AP H.7
+const checkGrid = (f, title, rows, help) => f.addGridItem().setTitle(title).setRows(rows).setColumns(CHECK).setRequired(true)
+  .setHelpText(help || 'ตอบทีละข้อ · เลือก "ไม่เกี่ยวข้อง" ถ้าข้อนั้นไม่มีในงานนี้');
 function buildInternalForm() {
   const f = baseForm('แบบประเมินภายใน IR Plus · งาน Art Director',
     'สำหรับทีมภายในเท่านั้น ห้ามส่งให้ลูกค้า\nผลใช้ประกอบการพัฒนางาน ไม่นับในเกรดทางการ');
@@ -891,30 +882,23 @@ function buildInternalForm() {
   f.addTextItem().setTitle('ชื่อ-นามสกุล').setRequired(true);
   const role = f.addMultipleChoiceItem().setTitle('บทบาทของคุณ').setRequired(true);
 
-  const pSales = f.addPageBreakItem().setTitle('Sales');
-  scale(f, 'S.1 Art Director เข้าใจ brief ที่ Sales ส่งต่อ', 1, 5, 'ไม่เข้าใจเลย', 'เข้าใจมาก', true);
-  scale(f, 'S.2 แนวทางการออกแบบหรือเว็บเดโมช่วยปิดการขายหรือโน้มน้าวลูกค้าได้', 1, 5, 'ไม่ช่วยเลย', 'ช่วยมาก', true);
-  f.addMultipleChoiceItem().setTitle('S.3 งานนำเสนอพร้อมทันนัดลูกค้า').setChoiceValues(ON_TIME).setRequired(true);
-  f.addMultipleChoiceItem().setTitle('S.4 ลูกค้ากลับมาใช้บริการซ้ำ หรือชมงานออกแบบ').setChoiceValues(REPEAT).setRequired(true);
-  f.addParagraphTextItem().setTitle('S.5 ความเห็นเพิ่มเติม (ไม่บังคับ)');
+  const pIR = f.addPageBreakItem().setTitle('IR Plus');
+  checkGrid(f, 'I.1 Art Director ตีโจทย์จาก brief ที่ IR Plus ส่งต่อ ได้แม่นยำและครบถ้วนแค่ไหน', I1_ROWS);
+  checkGrid(f, 'I.2 แนวทางการออกแบบหรือเว็บเดโมช่วยปิดการขายหรือโน้มน้าวลูกค้าได้', I2_ROWS);
+  f.addMultipleChoiceItem().setTitle('I.3 งานนำเสนอพร้อมเมื่อเทียบกับวันนัดลูกค้า').setChoiceValues(ON_TIME).setRequired(true);
+  f.addParagraphTextItem().setTitle('I.4 ความเห็นเพิ่มเติม (ไม่บังคับ)');
 
-  const pPM = f.addPageBreakItem().setTitle('PM').setGoToPage(FormApp.PageNavigationType.SUBMIT);
-  f.addMultipleChoiceItem().setTitle('P.1 ทีมออกแบบส่งงานตาม timeline').setChoiceValues(TIMING).setRequired(true);
-  f.addMultipleChoiceItem().setTitle('P.2 จำนวนรอบที่ลูกค้าขอแก้ดีไซน์').setChoiceValues(ROUNDS.slice(0, 2)).setRequired(true);
-  scale(f, 'P.3 ประสานงานกับ PC และทีม Content ได้ราบรื่น', 1, 5, 'ไม่ดีเลย', 'ดีมาก', true);
-  f.addParagraphTextItem().setTitle('P.4 ความเห็นเพิ่มเติม (ไม่บังคับ)');
-
-  const pDev = f.addPageBreakItem().setTitle('Dev').setGoToPage(FormApp.PageNavigationType.SUBMIT);
-  scale(f, 'D.1 ไฟล์ส่งต่อ (handoff) ครบและใช้งานได้', 1, 5, 'ไม่ครบเลย', 'ครบมาก', true);
-  scale(f, 'D.2 ดีไซน์พัฒนาได้จริงโดยไม่ต้องปรับมาก', 1, 5, 'ต้องปรับมาก', 'ทำได้ตามดีไซน์', true);
-  f.addMultipleChoiceItem().setTitle('D.3 Dev ต้องส่งดีไซน์กลับไปให้แก้กี่ครั้ง').setChoiceValues(BOUNCE).setRequired(true);
-  f.addParagraphTextItem().setTitle('D.4 ความเห็นเพิ่มเติม (ไม่บังคับ)');
+  const pWD = f.addPageBreakItem().setTitle('Web Designer').setGoToPage(FormApp.PageNavigationType.SUBMIT);
+  checkGrid(f, 'W.1 ไฟล์ส่งต่อ (handoff) ครบและใช้งานได้', W1_ROWS);
+  checkGrid(f, 'W.2 ดีไซน์พัฒนาได้จริงโดยไม่ต้องปรับมาก', W2_ROWS);
+  f.addMultipleChoiceItem().setTitle('W.3 ต้องส่งดีไซน์กลับไปให้ Art Director แก้กี่ครั้ง').setChoiceValues(BOUNCE).setRequired(true);
+  f.addParagraphTextItem().setTitle('W.4 อุปสรรคหรือสิ่งที่ต้องการความช่วยเหลือ (ไม่บังคับ)');
+  f.addParagraphTextItem().setTitle('W.5 สิ่งที่ทำได้ดีในงานนี้ (ไม่บังคับ)');
+  f.addParagraphTextItem().setTitle('W.6 ความเห็นเพิ่มเติม (ไม่บังคับ)');
 
   const pHead = f.addPageBreakItem().setTitle('หัวหน้างาน').setGoToPage(FormApp.PageNavigationType.SUBMIT);
-  f.addGridItem().setTitle('H.1 คุณภาพงาน').setRows(H1_ROWS).setColumns(CHECK).setRequired(true)
-    .setHelpText('ดูงานของโปรเจกต์นี้แล้วตอบทีละข้อ · เลือก "ไม่เกี่ยวข้อง" ถ้าข้อนั้นไม่มีในงานนี้');
-  f.addGridItem().setTitle('H.2 มาตรฐาน UX/UI').setRows(H2_ROWS).setColumns(CHECK).setRequired(true)
-    .setHelpText('เลือก "ไม่เกี่ยวข้อง" ถ้าข้อนั้นไม่มีในงานนี้ เช่น งานที่จบแค่แนวทางการออกแบบ');
+  checkGrid(f, 'H.1 คุณภาพงาน', H1_ROWS, 'ดูงานของโปรเจกต์นี้แล้วตอบทีละข้อ · เลือก "ไม่เกี่ยวข้อง" ถ้าข้อนั้นไม่มีในงานนี้');
+  checkGrid(f, 'H.2 มาตรฐาน UX/UI', H2_ROWS, 'เลือก "ไม่เกี่ยวข้อง" ถ้าข้อนั้นไม่มีในงานนี้ เช่น งานที่จบแค่แนวทางการออกแบบ');
   scale(f, 'H.3 บริหารเวลาได้ดีเมื่อมีหลายโปรเจกต์พร้อมกัน', 1, 5, 'ไม่ดีเลย', 'ดีมาก', false, 'ไม่บังคับ');
   scale(f, 'H.4 ตรวจงานของผู้ออกแบบคนอื่นในทีมก่อนส่งลูกค้า', 1, 5, 'ไม่ดีเลย', 'ดีมาก', false,
     'ข้ามได้ถ้างานนี้ไม่มีผู้ออกแบบคนอื่นร่วมทำ');
@@ -922,12 +906,7 @@ function buildInternalForm() {
   scale(f, 'H.6 นำแนวคิดและเทรนด์ใหม่มาใช้ในงาน', 1, 5, 'ไม่ทันเลย', 'ทันมาก', false, 'ไม่บังคับ');
   f.addParagraphTextItem().setTitle('H.7 ความเห็นเพิ่มเติม (ไม่บังคับ)');
 
-  const pSelf = f.addPageBreakItem().setTitle('ผู้ออกแบบ (ประเมินตัวเอง)')
-    .setHelpText('ส่วนนี้ไม่มีคะแนน').setGoToPage(FormApp.PageNavigationType.SUBMIT);
-  f.addParagraphTextItem().setTitle('X.1 อุปสรรคหรือสิ่งที่ต้องการความช่วยเหลือ');
-  f.addParagraphTextItem().setTitle('X.2 สิ่งที่ทำได้ดีในงานนี้');
-
-  const pages = [pSales, pPM, pDev, pHead, pSelf];
+  const pages = [pIR, pWD, pHead];
   role.setChoices(ROLES.map((r, i) => role.createChoice(r, pages[i])));
   return f;
 }
@@ -943,8 +922,8 @@ function addInternal(book) {
   const d = inRange(R);
   const cnt = (l, v) => 'COUNTIFS(' + col(R, l) + ',"' + v + '",' + d + ')';
   const avg = l => '=IFERROR(AVERAGEIFS(' + col(R, l) + ',' + d + '),"")';
-  const three = (l, opts) => '=IFERROR((' + cnt(l, opts[0]) + '*100+' + cnt(l, opts[1]) + '*50)/' + cnt(l, '<>') + ',"")';
-  const share = (l, yes, no) => '=IFERROR(' + cnt(l, yes) + '/(' + (no ? cnt(l, yes) + '+' + cnt(l, no) : cnt(l, '<>')) + ')*100,"")';
+  // ตัวเลือก 3 ระดับ: ข้อแรก 100, ข้อกลาง = mid, ข้อสุดท้าย 0
+  const three = (l, opts, mid) => '=IFERROR((' + cnt(l, opts[0]) + '*100+' + cnt(l, opts[1]) + '*' + (mid || 50) + ')/' + cnt(l, '<>') + ',"")';
   // % ผ่านของตารางตรวจ (ไม่นับ "ไม่เกี่ยวข้อง")
   const pass = cols => { const s = v => cols.map(l => cnt(l, v)).join('+'); return '=IFERROR((' + s(CHECK[0]) + ')/(' + s(CHECK[0]) + '+' + s(CHECK[1]) + ')*100,"")'; };
 
@@ -956,22 +935,18 @@ function addInternal(book) {
   styleHeader(sh.getRange('A4:F4'));
   const avgFmt = '0.00', intFmt = '0';
   const metrics = [
-    ['Sales', 'S.1', 'เข้าใจ brief (เฉลี่ยจาก 5)', avg('E'), 4, avgFmt],
-    ['Sales', 'S.2', 'ช่วยการขาย (เฉลี่ยจาก 5)', avg('F'), 4, avgFmt],
-    ['Sales', 'S.3', 'ทันนัดลูกค้า (0–100)', three('G', ON_TIME), 80, intFmt],
-    ['Sales', 'S.4', 'ลูกค้าเดิมกลับมาหรือชม (%)', share('H', REPEAT[0], REPEAT[1]), 50, intFmt],
-    ['PM', 'P.1', 'ตรง timeline (0–100)', three('J', TIMING), 80, intFmt],
-    ['PM', 'P.2', 'รอบแก้ไม่เกินที่ตกลง (%)', share('K', ROUNDS[0], ROUNDS[1]), 80, intFmt],
-    ['PM', 'P.3', 'ประสานงาน PC/Content (เฉลี่ยจาก 5)', avg('L'), 4, avgFmt],
-    ['Dev', 'D.1', 'ไฟล์ handoff (เฉลี่ยจาก 5)', avg('N'), 4, avgFmt],
-    ['Dev', 'D.2', 'พัฒนาได้จริง (เฉลี่ยจาก 5)', avg('O'), 4, avgFmt],
-    ['Dev', 'D.3', 'ไม่ต้องตีกลับ (0–100)', three('P', BOUNCE), 80, intFmt],
-    ['หัวหน้างาน', 'H.1', 'คุณภาพงาน (% ผ่าน จาก 5 ข้อ)', pass(['R', 'S', 'T', 'U', 'V']), 80, intFmt],
-    ['หัวหน้างาน', 'H.2', 'มาตรฐาน UX/UI (% ผ่าน จาก 5 ข้อ)', pass(['W', 'X', 'Y', 'Z', 'AA']), 80, intFmt],
-    ['หัวหน้างาน', 'H.3', 'บริหารเวลา (เฉลี่ยจาก 5)', avg('AB'), 4, avgFmt],
-    ['หัวหน้างาน', 'H.4', 'ตรวจงานผู้ออกแบบคนอื่น (เฉลี่ยจาก 5)', avg('AC'), 4, avgFmt],
-    ['หัวหน้างาน', 'H.5', 'ใช้เป็น portfolio ได้ (เฉลี่ยจาก 5)', avg('AD'), 4, avgFmt],
-    ['หัวหน้างาน', 'H.6', 'ทันเทรนด์ (เฉลี่ยจาก 5)', avg('AE'), 4, avgFmt],
+    ['IR Plus', 'I.1', 'ตีโจทย์จาก brief (% ผ่าน จาก 4 ข้อ)', pass(['E', 'F', 'G', 'H']), 80, intFmt],
+    ['IR Plus', 'I.2', 'ช่วยปิดการขาย (% ผ่าน จาก 4 ข้อ)', pass(['I', 'J', 'K', 'L']), 80, intFmt],
+    ['IR Plus', 'I.3', 'พร้อมก่อนหรือทันนัด (ก่อน 100 · ทัน 80 · ช้า 0)', three('M', ON_TIME, 80), 80, intFmt],
+    ['Web Designer', 'W.1', 'ไฟล์ส่งต่อ (% ผ่าน จาก 5 ข้อ)', pass(['O', 'P', 'Q', 'R', 'S']), 80, intFmt],
+    ['Web Designer', 'W.2', 'พัฒนาได้จริง (% ผ่าน จาก 4 ข้อ)', pass(['T', 'U', 'V', 'W']), 80, intFmt],
+    ['Web Designer', 'W.3', 'ไม่ต้องส่งกลับไปแก้ (0–100)', three('X', BOUNCE), 80, intFmt],
+    ['หัวหน้างาน', 'H.1', 'คุณภาพงาน (% ผ่าน จาก 5 ข้อ)', pass(['AB', 'AC', 'AD', 'AE', 'AF']), 80, intFmt],
+    ['หัวหน้างาน', 'H.2', 'มาตรฐาน UX/UI (% ผ่าน จาก 5 ข้อ)', pass(['AG', 'AH', 'AI', 'AJ', 'AK']), 80, intFmt],
+    ['หัวหน้างาน', 'H.3', 'บริหารเวลา (เฉลี่ยจาก 5)', avg('AL'), 4, avgFmt],
+    ['หัวหน้างาน', 'H.4', 'ตรวจงานผู้ออกแบบคนอื่น (เฉลี่ยจาก 5)', avg('AM'), 4, avgFmt],
+    ['หัวหน้างาน', 'H.5', 'ใช้เป็น portfolio ได้ (เฉลี่ยจาก 5)', avg('AN'), 4, avgFmt],
+    ['หัวหน้างาน', 'H.6', 'ทันเทรนด์ (เฉลี่ยจาก 5)', avg('AO'), 4, avgFmt],
   ];
   metrics.forEach((m, i) => {
     const r = 5 + i;
@@ -984,15 +959,16 @@ function addInternal(book) {
   // สรุปตามบทบาท
   sh.getRange('H4:J4').setValues([['บทบาท', 'จำนวนผู้ประเมิน', 'คะแนน (0–100)']]);
   styleHeader(sh.getRange('H4:J4'));
-  const roleRows = [['F5:F8'], ['F9:F11'], ['F12:F14'], ['F15:F20']];
+  const roleRows = ['F5:F7', 'F8:F10', 'F11:F16'];
   ROLES.forEach((role, i) => {
     const r = 5 + i;
     sh.getRange(r, 8).setValue(role);
     sh.getRange(r, 9).setFormula('=' + cnt('D', role));
-    sh.getRange(r, 10).setFormula(i < 4 ? '=IFERROR(AVERAGE(' + roleRows[i][0] + '),"")' : '="ไม่คิดคะแนน"');
+    sh.getRange(r, 10).setFormula('=IFERROR(AVERAGE(' + roleRows[i] + '),"")');
   });
+  // คะแนนรวมอยู่ที่ J10 เหมือนเดิม (แท็บ KPI ช่อง B55 อ้างถึง)
   sh.getRange('H10:J10').setValues([['คะแนนจากภายใน', '', '']]);
-  sh.getRange('J10').setFormula('=IFERROR(AVERAGE(J5:J8),"")');
+  sh.getRange('J10').setFormula('=IFERROR(AVERAGE(J5:J7),"")');
   sh.getRange('H10:J10').setFontWeight('bold').setBackground(CFG.soft);
   sh.getRange('J5:J10').setNumberFormat('0.00');
   sh.getRange('J10').setFontSize(14);
@@ -1000,7 +976,7 @@ function addInternal(book) {
   // ความเห็น
   sh.getRange('A23:D23').setValues([['โปรเจกต์', 'ผู้ประเมิน', 'บทบาท', 'ความเห็น']]);
   styleHeader(sh.getRange('A23:D23'));
-  const text = 'TRIM(' + ['I', 'M', 'Q', 'AF', 'AG', 'AH'].map(l => col(R, l)).join('&" "&') + ')';
+  const text = 'TRIM(' + ['N', 'Y', 'Z', 'AA', 'AP'].map(l => col(R, l)).join('&" "&') + ')';
   sh.getRange('A24').setFormula('=IFERROR(FILTER({' + col(R, 'B') + ',' + col(R, 'C') + ',' + col(R, 'D') + ',' + text + '},' +
     'LEN(' + text + ')>0,' + col(R, 'A') + '>=' + START + ',' + col(R, 'A') + '<(' + END + '+1)),"ยังไม่มีความเห็น")');
   sh.getRange('D:D').setWrap(true);
@@ -1097,17 +1073,18 @@ function testSubmitInternal() {
   const book = SpreadsheetApp.openById(TEST_SHEET_ID);
   const f = FormApp.openByUrl(book.getSheetByName(CFG.internalSheet).getFormUrl());
   const blank = n => Array(n).fill(null);
-  const row = (company, name, role, s, p, dv, h, x) => [company, name, role]
-    .concat(s || blank(5), p || blank(4), dv || blank(4), h || blank(7), x || blank(2));
+  const row = (company, name, role, ir, wd, h) => [company, name, role]
+    .concat(ir || blank(4), wd || blank(6), h || blank(7));
   [
-    row('ทดสอบ A', 'ผู้ทดสอบ Sales 1', 'Sales', [4, 5, 'ทันทุกครั้ง', 'มี', 'ทดสอบความเห็น Sales']),
-    row('ทดสอบ B', 'ผู้ทดสอบ Sales 2', 'Sales', [3, 4, 'ช้าบางครั้ง', 'ไม่มี', null]),
-    row('ทดสอบ A', 'ผู้ทดสอบ PM 1', 'PM', null, ['ตรงเวลา', ROUNDS[0], 4, null]),
-    row('ทดสอบ C', 'ผู้ทดสอบ PM 2', 'PM', null, ['ช้าเล็กน้อย', ROUNDS[1], 5, null]),
-    row('ทดสอบ A', 'ผู้ทดสอบ Dev', 'Dev', null, null, [4, 3, '1–2 ครั้ง', 'ทดสอบความเห็น Dev']),
-    row('ทดสอบ A', 'ผู้ทดสอบ หัวหน้า', 'หัวหน้างาน', null, null, null,
+    row('ทดสอบ A', 'ผู้ทดสอบ IR Plus 1', 'IR Plus',
+      [['ผ่าน', 'ผ่าน', 'ผ่าน', 'ไม่ผ่าน'], ['ผ่าน', 'ผ่าน', 'ไม่เกี่ยวข้อง', 'ผ่าน'], 'ก่อนนัด', 'ทดสอบความเห็น IR Plus']),
+    row('ทดสอบ B', 'ผู้ทดสอบ IR Plus 2', 'IR Plus',
+      [['ผ่าน', 'ไม่ผ่าน', 'ผ่าน', 'ผ่าน'], ['ไม่ผ่าน', 'ผ่าน', 'ผ่าน', 'ไม่เกี่ยวข้อง'], 'ทันนัด', null]),
+    row('ทดสอบ A', 'ผู้ทดสอบ Web Designer', 'Web Designer', null,
+      [['ผ่าน', 'ผ่าน', 'ไม่ผ่าน', 'ผ่าน', 'ผ่าน'], ['ผ่าน', 'ผ่าน', 'ผ่าน', 'ไม่ผ่าน'], '1–2 ครั้ง',
+        'ทดสอบอุปสรรค', 'ทดสอบจุดดี', 'ทดสอบความเห็น Web Designer']),
+    row('ทดสอบ A', 'ผู้ทดสอบ หัวหน้า', 'หัวหน้างาน', null, null,
       [['ผ่าน', 'ผ่าน', 'ผ่าน', 'ไม่ผ่าน', 'ผ่าน'], ['ผ่าน', 'ไม่เกี่ยวข้อง', 'ผ่าน', 'ไม่ผ่าน', 'ผ่าน'], 4, null, 4, 4, null]),
-    row('ทดสอบ A', 'ผู้ทดสอบ ผู้ออกแบบ', 'ผู้ออกแบบ (ประเมินตัวเอง)', null, null, null, null, ['ทดสอบอุปสรรค', 'ทดสอบจุดดี']),
   ].forEach(v => answer(f, v));
 }
 
@@ -1153,19 +1130,9 @@ function updateWordingV2() {
     '2.4 สิ่งที่อยากให้ปรับปรุง (ไม่บังคับ)': { title: '2.4 อยากให้ทีมปรับปรุงอะไร (ไม่บังคับ)' },
   });
   addPart2Position(f2);
+  // ฟอร์มภายในไม่ปรับที่นี่แล้ว ใช้ rebuildInternal สร้างใหม่ตามคำถามล่าสุด
 
-  const fi = open(CFG.internalSheet);
-  const im = {
-    'ชื่อผู้ประเมิน': { title: 'ชื่อ-นามสกุล' },
-    'บริษัทหรือโปรเจกต์': { help: 'ใช้ชื่อเดียวกับในแท็บส่งลิงก์ · ถ้าประเมินภาพรวมรายไตรมาส พิมพ์ "ภาพรวมไตรมาส"' },
-  };
-  INTERNAL.forEach(([a, b]) => { im[a] = { title: b }; });
-  im['P.2 รอบแก้ดีไซน์เทียบกับที่ตกลง'].choices = ROUNDS.slice(0, 2);
-  im['H.1 คุณภาพงานผ่าน checklist รีวิวภายใน'].help = 'ใช้คะแนน 1–5 จากช่อง F5 ในแท็บ Checklist ' + CHECKLIST_URL;
-  im['H.2 มาตรฐาน UX/UI (Responsive, Accessibility, Design System)'].help = 'ใช้คะแนน 1–5 จากช่อง F6 ในแท็บ Checklist ' + CHECKLIST_URL;
-  apply(fi, im);
-
-  // ชีต: ตารางข้อ 1.5 ตามชื่อหน้าใหม่, สูตร P.2 ในแท็บประเมินภายใน, แท็บส่งลิงก์
+  // ชีต: ตารางข้อ 1.5 ตามชื่อหน้าใหม่, แท็บส่งลิงก์
   const fb = book.getSheetByName(CFG.feedbackSheet);
   const p1 = CFG.part1Sheet;
   fb.getRange('A1:B12').clearContent();
@@ -1175,10 +1142,6 @@ function updateWordingV2() {
     fb.getRange(r, 1).setValue(s);
     fb.getRange(r, 2).setFormula('=COUNTIFS(' + col(p1, 'I') + ',$A' + r + ',' + inRange(p1) + ')');
   });
-  const R = CFG.internalSheet, d = inRange(R);
-  const c = v => 'COUNTIFS(' + col(R, 'K') + ',"' + v + '",' + d + ')';
-  book.getSheetByName(CFG.internalTab).getRange('D10')
-    .setFormula('=IFERROR(' + c(ROUNDS[0]) + '/(' + c(ROUNDS[0]) + '+' + c(ROUNDS[1]) + ')*100,"")');
   const part3 = FormApp.openByUrl(book.getSheetByName(CFG.part3Sheet).getFormUrl());
   const company3 = part3.getItems(FormApp.ItemType.TEXT)[0].asTextItem();
   layoutLinks(book, prefilledUrl(part3, company3));
@@ -1242,7 +1205,7 @@ function addGuide(book) {
     ['1', 'พิมพ์ชื่อบริษัทลูกค้า ระบบสร้างลิงก์ตอนที่ 1–3 ที่กรอกชื่อบริษัทไว้ให้', 'แท็บ ส่งลิงก์ · คอลัมน์ A'],
     ['2', 'วางลิงก์ดีไซน์ เว็บเดโม หรือไฟล์นำเสนอของบริษัทนั้น (ใช้กับตอนที่ 2 และ 3)', 'แท็บ ส่งลิงก์ · คอลัมน์ E'],
     ['3', 'คัดลอกลิงก์หรือข้อความพร้อมส่งไปให้ลูกค้าทาง LINE หรืออีเมล\nตอนที่ 1: หลังลูกค้ากดส่งความต้องการ\nตอนที่ 2: 2–3 วันทำการหลังเห็นดีไซน์รอบแรก\nตอนที่ 3: 3–5 วันทำการหลังจบงาน', 'แท็บ ส่งลิงก์ · คอลัมน์ B (ตอนที่ 1), F (ตอนที่ 2), G (ตอนที่ 3)'],
-    ['4', 'หลังจบงาน ส่งฟอร์มภายในให้ Sales, PM, Dev, หัวหน้างาน และผู้ออกแบบ (ห้ามส่งลูกค้า)', 'แท็บ ส่งลิงก์ · ตารางไฟล์ คอลัมน์ I–J'],
+    ['4', 'หลังจบงาน ส่งฟอร์มภายในให้ IR Plus, Web Designer และหัวหน้างาน (ห้ามส่งลูกค้า)', 'แท็บ ส่งลิงก์ · ตารางไฟล์ คอลัมน์ I–J'],
     ['5', 'ตั้งช่วงวันที่ที่ต้องการดูผล เช่น รายไตรมาส', 'แท็บ KPI · ช่อง B4–B5'],
     ['6', 'ดูผล: กล่องสรุปมุมขวาบน แล้วดูรายข้อในส่วน A, B, C', 'แท็บ KPI'],
   ]);
