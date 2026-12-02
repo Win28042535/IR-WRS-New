@@ -7,7 +7,6 @@ import { IconCheck, IconArrowRight } from "@/components/icons";
 import { BriefFlow, DemoPanel, HeroFragments, Moodboard, StepGallery } from "@/components/HomeShowcase";
 import { useStartFlow } from "@/lib/useStartFlow";
 import { HomeContact } from "@/components/HomeContact";
-import { IrisHeroBuddy } from "@/components/IrisGuide";
 import { FULL_HOME_ENABLED, setHomeMode, useHomeMode, type HomeMode } from "@/lib/useHomeMode";
 
 const balance = { textWrap: "balance" } as CSSProperties;
@@ -97,7 +96,7 @@ export function Landing({ variant = "classic" }: { variant?: "classic" | "demo" 
           style={demo ? { ...balance, fontFamily: "var(--font-noto-sans-thai), 'Noto Sans Thai', sans-serif" } : balance}>
           <span className="whitespace-nowrap">ออกแบบเว็บไซต์</span>{" "}
           <span className="whitespace-nowrap">นักลงทุนสัมพันธ์</span>{" "}
-          <span className="whitespace-nowrap">{!demo && <IrisHeroBuddy />}<span className="ir-grad-text px-[0.02em] py-[0.15em]">ให้ตรงใจองค์กรคุณ</span></span>
+          <span className="ir-grad-text whitespace-nowrap px-[0.02em] py-[0.15em]">ให้ตรงใจองค์กรคุณ</span>
         </h1>
         <p className={`mx-auto mt-3 sm:mt-5 max-w-[38rem] text-lead sm:text-title leading-relaxed text-ir-t2 ${demo ? "lg:mx-0" : ""}`} style={balance}>
           ตอบคำถาม {FLOW_STEPS.length} ขั้นจากภาพ ไม่ต้องรู้เรื่องดีไซน์ ทีม IR Plus นำไปออกแบบ และติดต่อกลับภายใน {CONTACT_DAYS}

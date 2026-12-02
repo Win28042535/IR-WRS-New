@@ -12,7 +12,7 @@ import { useStore } from "@/lib/store";
 // two can never disagree. Same layout at every width; the pill truncates the name on very
 // narrow screens. The draft persists to localStorage on every change, hence the static
 // "บันทึกอัตโนมัติ" note. Sticky so it stays in view while the step content scrolls.
-export function StepIndicator({ steps, stepsEn, current, aside }: { steps: string[]; stepsEn?: string[]; current: number; aside?: ReactNode }) {
+export function StepIndicator({ steps, stepsEn, current }: { steps: string[]; stepsEn?: string[]; current: number }) {
   const { n: saved, recent } = useSavedPulse();
   return (
     <div className="sticky top-14 md:top-0 z-30 bg-ir-bg/85 backdrop-blur-md">
@@ -30,9 +30,7 @@ export function StepIndicator({ steps, stepsEn, current, aside }: { steps: strin
               {current}/{steps.length}
             </span>
           </div>
-          {/* aside (the IRis help button) sits top right; the save note moves to the left then */}
-          {aside && <div className="absolute right-0">{aside}</div>}
-          <span className={`absolute hidden items-center gap-1.5 text-small font-medium text-ir-t3 sm:flex ${aside ? "left-0" : "right-0"}`} aria-live="polite">
+          <span className="absolute right-0 hidden items-center gap-1.5 text-small font-medium text-ir-t3 sm:flex" aria-live="polite">
             {recent ? (
               <span key={saved} className="save-note inline-flex items-center gap-1.5 text-ir-accent-text">
                 <IconCheck width={14} height={14} aria-hidden="true" />บันทึกแล้ว
@@ -490,7 +488,7 @@ export function StepNav({
       <div className="mt-auto">
       {nextHint && <p className="mt-8 -mb-6 text-right text-body text-ir-t3 sm:hidden">{nextHint}</p>}
       {/* no bottom padding here: the page reserves room for the phone bar below the card */}
-      <div ref={sentinelRef} data-iris="next" className="flex items-center justify-between gap-1.5 mt-8 pt-5">
+      <div ref={sentinelRef} className="flex items-center justify-between gap-1.5 mt-8 pt-5">
         <BackButton onClick={onBack}>{backLabel}</BackButton>
         <div className="flex shrink-0 items-center gap-4">
           {nextHint && <span className="hidden text-body text-ir-t3 sm:inline">{nextHint}</span>}

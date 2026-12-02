@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AIMascot } from "./AIMascot";
 
 // Floating card position: top-left below the nav from md up; on phones it sits at the
 // bottom, above the sticky step nav, so it never covers the step indicator at the top.
@@ -160,7 +159,6 @@ function FloatingCard({
     >
       {/* Header */}
       <div className="flex items-start gap-3 px-3.5 py-3">
-        <AIMascot mood={liveMode} size={30} className="mt-0.5 shrink-0" />
         <div className="flex-1 min-w-0">
           <p className={["text-small text-ir-t1 leading-snug ai-hint-msg [word-break:keep-all] [overflow-wrap:anywhere]", fading ? "fading" : "visible"].join(" ")}>
             {live}

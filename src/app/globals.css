@@ -626,17 +626,7 @@ input:focus, textarea:focus, select:focus {
   .ai-hint-out,
   .ai-hint-content-in,
   .ai-guide-popover-in,
-  .mascot-svg,
-  .mascot-float-wrap,
-  .mascot-halo,
-  .mascot-spark,
-  .luma-dot,
-  .luma-loader-sq { animation: none; }
-  /* only the loader squares sit dimmed when still (was on every class above, which left
-     every step card at 70% for reduced-motion users — audit 19 Nov 2026) */
-  .luma-loader-sq { opacity: 0.7; }
   .luma-dot { animation: none; }
-  .mascot-eye, .mascot-hl { transition: none; }
   .ai-hint-msg { transition: opacity var(--motion-instant) ease; }
 }
 
@@ -662,100 +652,6 @@ input:focus, textarea:focus, select:focus {
   transform-origin: top center;
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   AI MASCOT — Motion Language
-   Two-layer animation: float (wrapper) × breathe (svg) run out-of-phase
-   so their combined effect feels organic rather than mechanical.
-   All amplitudes are intentionally small — presence, not performance.
-   ══════════════════════════════════════════════════════════════════════ */
-
-/* ── Layer 1: Float — vertical oscillation on the wrapper div ── */
-@keyframes mascot-float {
-  0%, 100% { transform: translateY(0);      }
-  50%       { transform: translateY(-1.5px); }
-}
-@keyframes mascot-float-celebrate {
-  0%, 100% { transform: translateY(0);    }
-  50%       { transform: translateY(-3px); }
-}
-
-.mascot-float-wrap {
-  animation: mascot-float 3.2s ease-in-out infinite;
-  display: block;
-}
-/* Mood-contextual float speed — faster = more attentive/excited */
-[data-mood="tip"]       .mascot-float-wrap,
-.mascot-float-wrap[data-mood="tip"]       { animation-duration: 3.8s; }
-[data-mood="insight"]   .mascot-float-wrap,
-.mascot-float-wrap[data-mood="insight"]   { animation-duration: 3.0s; }
-[data-mood="recommend"] .mascot-float-wrap,
-.mascot-float-wrap[data-mood="recommend"] { animation-duration: 2.8s; }
-[data-mood="celebrate"] .mascot-float-wrap,
-.mascot-float-wrap[data-mood="celebrate"] {
-  animation-name:     mascot-float-celebrate;
-  animation-duration: 2.2s;
-}
-
-/* ── Layer 2: Breathe — subtle scale on the svg, ~4.5 s period ── */
-@keyframes mascot-breathe {
-  0%, 100% { transform: scale(1);      }
-  50%       { transform: scale(1.028); }
-}
-.mascot-svg {
-  animation: mascot-breathe 4.5s ease-in-out infinite;
-  transform-origin: center;
-  display: block;
-}
-[data-mood="celebrate"] .mascot-svg,
-.mascot-float-wrap[data-mood="celebrate"] .mascot-svg {
-  animation-duration: 2.6s;
-}
-
-/* ── Eye geometry: mood transitions (cy/ry) + gaze glances (cx) ── */
-.mascot-eye, .mascot-hl {
-  transform-box:    fill-box;
-  transform-origin: center;
-  transition: cy 0.32s var(--motion-ease-spring),
-    ry 0.32s var(--motion-ease-spring),
-    cx 0.45s var(--motion-ease-out);
-}
-
-/* ── LUMA celebrate halo — ring expands and fades from the squircle border ── */
-@keyframes mascot-halo {
-  0%   { transform: scale(1);    opacity: 0.8; }
-  100% { transform: scale(1.55); opacity: 0;   }
-}
-.mascot-halo {
-  transform-box:    fill-box;
-  transform-origin: center;
-  animation: mascot-halo 0.9s ease-out infinite;
-}
-
-/* ── LUMA corner sparkle dots (twinkling) ── */
-@keyframes mascot-spark {
-  0%, 100% { transform: scale(0.2); opacity: 0;   }
-  50%       { transform: scale(1.5); opacity: 0.9; }
-}
-.mascot-spark {
-  transform-box:    fill-box;
-  transform-origin: center;
-  animation: mascot-spark 1.2s ease-in-out infinite;
-}
-.mascot-spark-a { animation-delay: 0ms;   }
-.mascot-spark-b { animation-delay: 300ms; }
-.mascot-spark-c { animation-delay: 600ms; }
-.mascot-spark-d { animation-delay: 900ms; }
-
-/* ── LUMA loader squircle — breathe animation for page loading states ── */
-@keyframes luma-breathe {
-  0%, 100% { transform: scale(0.92); opacity: 0.45; }
-  50%       { transform: scale(1);    opacity: 0.9;  }
-}
-.luma-loader-sq {
-  transform-origin: center;
-  animation: luma-breathe 1.6s ease-in-out infinite;
-}
-
 /* ── LUMA thinking dots — visible during message crossfade ── */
 @keyframes luma-dot-bounce {
   0%, 80%, 100% { transform: translateY(0);    opacity: 0.3; }
@@ -768,33 +664,6 @@ input:focus, textarea:focus, select:focus {
   border-radius: 50%;
   background: #D7E027;
   animation: luma-dot-bounce 0.8s ease-in-out infinite;
-}
-
-/* ── IRis typing mouth (SVG dots): opacity pulse only, a bounce would be huge at 28 units ── */
-@keyframes iris-dot-pulse {
-  0%, 80%, 100% { opacity: 0.25; }
-  40%           { opacity: 1;    }
-}
-.iris-dot { animation: iris-dot-pulse 0.9s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .iris-dot { animation: none; } }
-
-/* ── IRis guide: welcome dialog / tip card pop-in, spotlight glide, hero speech bubble ── */
-@keyframes iris-pop {
-  from { opacity: 0; transform: translateY(8px) scale(0.97); }
-  to   { opacity: 1; transform: none; }
-}
-.iris-pop { animation: iris-pop 0.28s var(--motion-ease-out, ease-out) both; }
-.iris-spot { transition: top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease; }
-@keyframes iris-bubble {
-  0%   { opacity: 0; transform: translateY(4px) scale(0.9); }
-  12%  { opacity: 1; transform: none; }
-  85%  { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-2px); }
-}
-.iris-bubble { animation: iris-bubble 2.8s ease both; transform-origin: top right; }
-@media (prefers-reduced-motion: reduce) {
-  .iris-pop, .iris-bubble { animation: none; }
-  .iris-spot { transition: none; }
 }
 
 /* ── Guide card — mode-aware top accent stripe + ambient glow ── */
@@ -1091,7 +960,7 @@ input:focus, textarea:focus, select:focus {
 .ir-scroll-dark { --sb-thumb: rgba(255,255,255,0.35); }
 
 /* ── Reduced motion: safety net (motion audit) ──
-   Several looping or entrance animations (mascot float/breathe, live dot, toasts, row
+   Several looping or entrance animations (live dot, toasts, row
    landings, the home hero's drift) had no reduce rule of their own. With "reduce motion" on,
    everything finishes at once and loops stop after one pass; state still changes, it just
    isn't animated. Specific reduce rules above stay as they are. */
