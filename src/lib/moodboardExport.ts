@@ -21,6 +21,11 @@ export type SheetData = {
   answers: { n: number; question: string; choice: string }[];
   /** true → the team takes colours from the client's site / logo; no swatches shown */
   ownPending: boolean;
+  /** true → keep-CI and no font was read from the site; the font card says the team takes it */
+  fontPending: boolean;
+  /** keep-CI and read from the site: the line under the swatches / font in place of "…ตัวอย่าง…" */
+  foundColorNote?: string;
+  foundFontNote?: string;
   ciSite?: string;
   logo?: string;        // company logo (data URL), top-right of the cover
   fontInterest?: string; // a font the client liked; the team decides
@@ -429,7 +434,7 @@ function drawBoard(ctx: CanvasRenderingContext2D, d: SheetData, top: number, img
     });
     font(400, 21); text("ใช้กับตัวอักษร พื้นหลัง และเส้นแบ่ง", M, ny + 52, MUTED);
     y = ny + 52;
-    muted("สีตัวอย่างที่เข้ากับแนวทาง · สรุปอีกครั้งเมื่อคุยรายละเอียด", 2);
+    muted(d.foundColorNote ?? "สีตัวอย่างที่เข้ากับแนวทาง · สรุปอีกครั้งเมื่อคุยรายละเอียด", 2);
   }
   if (d.ciAssets) muted(`CI ที่แนบ · ${d.ciAssets} · ส่วนที่ไม่ได้แนบ ทีมเสนอให้`, 2);
   if (d.ciNote) muted(`หมายเหตุ · ${d.ciNote}`, 3);
@@ -437,7 +442,7 @@ function drawBoard(ctx: CanvasRenderingContext2D, d: SheetData, top: number, img
   // ── 02 type: one card, the heading font leading on the left (3:2), the body font beside
   // it, the source once at the foot
   section("02", "ตัวอักษร");
-  if (d.ciSite) y += fromSite(CI_FROM_SITE.fontTitle, CI_FROM_SITE.fontBody(d.ciSite), M, CW);
+  if (d.fontPending) y += fromSite(CI_FROM_SITE.fontTitle, CI_FROM_SITE.fontBody(d.ciSite), M, CW);
   else {
     const H = 250, hf = 54, lw = Math.round((CW - 56) * 0.6), x1 = M + 28, x2 = x1 + lw + 32;
     card(M, y, CW, H);
@@ -451,7 +456,7 @@ function drawBoard(ctx: CanvasRenderingContext2D, d: SheetData, top: number, img
     ctx.fillStyle = "rgba(0,0,0,0.07)"; ctx.fillRect(x1, y + H - hf, CW - 56, 2);
     font(400, 20); text(d.fontSource === "Google Fonts · ฟรี" ? "ทั้งสองฟอนต์จาก Google Fonts · ฟรี" : `หัวข้อ · ${d.fontSource} · เนื้อหา · Google Fonts · ฟรี`, x1, y + H - hf + 36, MUTED);
     y += H;
-    muted("ฟอนต์ตัวอย่างที่เข้ากับแนวทาง · สรุปอีกครั้งเมื่อคุยรายละเอียด", 2);
+    muted(d.foundFontNote ?? "ฟอนต์ตัวอย่างที่เข้ากับแนวทาง · สรุปอีกครั้งเมื่อคุยรายละเอียด", 2);
   }
   if (d.fontInterest) { y += 40; font(500, 26); text(`ลูกค้าสนใจฟอนต์ · ${d.fontInterest}`, M, y); }
 
@@ -725,7 +730,7 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
 
   // 03 font
   chapter("03", "ตัวอักษร");
-  if (d.ciSite) {
+  if (d.fontPending) {
     y += 70; font(600, 42); text(CI_FROM_SITE.fontTitle, M, y);
     font(400, 36); wrap(ctx, CI_FROM_SITE.fontBody(d.ciSite), CW, 3).forEach((ln) => { y += 56; text(ln, M, y, "#6F6A5E"); });
   } else {
@@ -734,7 +739,7 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
     y += 44; font(600, 26);
     { const tw = ctx.measureText("ตัวอย่างฟอนต์").width; ctx.fillStyle = "rgba(0,0,0,0.06)"; ctx.beginPath(); ctx.roundRect(M, y, tw + 36, 46, 23); ctx.fill(); text("ตัวอย่างฟอนต์", M + 18, y + 32, "#6F6A5E"); y += 46; }
     font(400, 50, head); wrap(ctx, "นักลงทุนสัมพันธ์ · ข้อมูลสำคัญทางการเงิน", CW, 2).forEach((ln) => { y += 76; text(ln, M, y, "#4A473F"); });
-    const fnote = "ฟอนต์ตัวอย่างที่เข้ากับแนวทาง · สรุปอีกครั้งเมื่อคุยรายละเอียด"; // no font description (user test CBG)
+    const fnote = d.foundFontNote ?? "ฟอนต์ตัวอย่างที่เข้ากับแนวทาง · สรุปอีกครั้งเมื่อคุยรายละเอียด"; // no font description (user test CBG)
     font(400, 32); wrap(ctx, fnote, CW, 2).forEach((ln, i) => { y += i ? 46 : 64; text(ln, M, y, MUTED); });
     if (d.fontInterest) { y += 56; font(500, 34); text(`ลูกค้าสนใจ · ${d.fontInterest}`, M, y); }
   }

@@ -31,6 +31,14 @@ export type RequirementStatus =
   | "change_request"  // reopened for changes
   | "archived";       // closed / parked
 
+/** Colours and font read from the client's current website (see Requirement.ciFound). */
+export interface CiFound {
+  /** hex, main colour first; up to three are used (main, accent, background) */
+  colors: string[];
+  /** heading font family, when one could be read */
+  font?: string;
+}
+
 export interface ReferenceItem {
   id: string;
   category: "industry" | "competitor" | "trend" | "favorite";
@@ -232,6 +240,10 @@ export interface Requirement {
   ciAssets?: ReferenceItem[];
   /** "yes" (keep the CI from the website): anything to change from it, free text. */
   ciKeepNote?: string;
+  /** "yes": what could be read from their website, when it could (colours as hex, main first;
+   *  the heading font's family name). Absent = not read → the summary says the team takes
+   *  them from the site later. Nothing fills it yet except the ?ci=found preview (ciPreview). */
+  ciFound?: CiFound;
   /** Links pasted into a note box, kept apart from its text, by box:
    *  ciKeep · ci (step 2) · structure (step 6) · inspiration (step 7). */
   noteLinks?: Partial<Record<"ciKeep" | "ci" | "structure" | "inspiration", string[]>>;

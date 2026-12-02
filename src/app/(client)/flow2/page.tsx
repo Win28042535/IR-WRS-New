@@ -4,7 +4,7 @@ import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, typ
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { useStore } from "@/lib/store";
-import { BUSINESS_GOALS, QUIZ, REFERENCE_LIKES, RULES, REQUIRED_SECTION_IDS, IR_AUDIENCES, FLOW_STEPS, FLOW_STEPS_EN, CONTACT_DAYS, STEP_SCHEME, SUGGESTED_AUDIENCES, SUGGESTED_GOALS, audienceIsSuggested, goalsAreSuggested, flowStepOf, siteHostOf, audienceById, directionById, sectionById } from "@/lib/data";
+import { BUSINESS_GOALS, QUIZ, REFERENCE_LIKES, RULES, REQUIRED_SECTION_IDS, IR_AUDIENCES, FLOW_STEPS, FLOW_STEPS_EN, CONTACT_DAYS, STEP_SCHEME, SUGGESTED_AUDIENCES, SUGGESTED_GOALS, audienceIsSuggested, goalsAreSuggested, flowStepOf, keepsCi, siteHostOf, audienceById, directionById, sectionById } from "@/lib/data";
 import { ThaiWords } from "@/components/ThaiWords";
 import { rankDirections, buildProfile, profileToDirection, rankProfileDirections } from "@/lib/recommend";
 import { StepIndicator, SectionLabel, SectionDivider, RequiredMark, StepNav, NextButton, BackButton, OptionCard, OptionTag, SelectDot, FieldError, useNudge } from "@/components/ui";
@@ -23,6 +23,8 @@ import type { DesignProfile, QuizOption } from "@/lib/types";
 import { SaveSheetButton } from "@/components/SaveSheetButton";
 import type { SheetView } from "@/lib/moodboardExport";
 import { ProjectOverview } from "@/components/ProjectOverview";
+import { CI_FROM_SITE } from "@/lib/ciCopy";
+import { withCiCase, type CiCase } from "@/lib/ciPreview";
 import { PageLoader, Spinner } from "@/components/Loader";
 import AIJourneyGuide from "@/components/AIJourneyGuide";
 import { useGuide } from "@/hooks/useGuide";
@@ -597,7 +599,7 @@ function SBrand({ go, draft, updateDraft }: any) {
         {keepCi && (
           <p className="mt-3 flex items-start gap-2 text-small text-ir-t2">
             <IconCheck className="mt-0.5 h-4 w-4 shrink-0 text-ir-accent-text" aria-hidden="true" />
-            <span>รับลิงก์แล้ว · ทีมจะเก็บสี ฟอนต์ และโลโก้จาก {siteHost} ให้เอง ไม่ต้องเตรียมไฟล์เพิ่ม</span>
+            <span>{draft.ciFound ? CI_FROM_SITE.linkFound(siteHost) : CI_FROM_SITE.linkPending(siteHost)}</span>
           </p>
         )}
         {keepCi && (
@@ -1315,6 +1317,28 @@ function ItemSheet({ title, preview, children, footer, onClose }: { title: strin
       </div>
     </div>,
     document.body,
+  );
+}
+
+// On the summary, "ใช้ CI เดิม" only: flips the sheet between the two outcomes of reading
+// colours + font from their website, so both can be reviewed from one link.
+function CiCaseSwitch({ value, onChange }: { value: CiCase; onChange: (v: CiCase) => void }) {
+  const opts: { v: CiCase; label: string }[] = [
+    { v: "found", label: "ดึงข้อมูลได้" },
+    { v: "pending", label: "ดึงข้อมูลไม่ได้" },
+  ];
+  return (
+    <div className="no-print mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-1 sm:mb-5">
+      <span className="text-small text-white/65">ตัวอย่างการแสดงผล CI</span>
+      <div role="radiogroup" aria-label="ตัวอย่างการแสดงผล CI" className="inline-flex rounded-full bg-white/10 p-1">
+        {opts.map((o) => (
+          <button key={o.v} type="button" role="radio" aria-checked={value === o.v} onClick={() => onChange(o.v)}
+            className={`rounded-full px-3.5 py-1.5 text-small font-semibold transition-colors ${value === o.v ? "bg-ir-accent text-ir-on-accent" : "text-white/80 hover:bg-white/10"}`}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -2549,7 +2573,12 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
   const g = useGuide("analyst");
   // which view of the summary is on screen (and in the saved file)
   const [contactOpen, setContactOpen] = useState(false);
-  const [sheetView, setSheetView] = useState<SheetView>("board"); // Moodboard first (23 Nov 2026)
+  const [sheetView, setSheetView] = useState<SheetView>("doc"); // document first (2 Dec 2026; was Moodboard)
+  // "ใช้ CI เดิม": preview the summary as if their site's colours + font were / weren't read
+  // (ciPreview). Starts on what is true — nothing is read yet, so "ไม่ได้".
+  const keepCi = keepsCi(draft);
+  const [ciCase, setCiCase] = useState<CiCase>(draft.ciFound ? "found" : "pending");
+  const shown = useMemo(() => (keepCi ? withCiCase(draft, ciCase) : draft), [draft, keepCi, ciCase]);
 
   // Long hesitation nudge if contact fields still empty after 15 s
   const shownHesitation = useRef(false);
@@ -2575,8 +2604,8 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
           {/* keep a copy before sending — a one-page moodboard sheet, downloaded straight
               away (no print dialog, nothing to set up) */}
           <div className="no-print flex shrink-0 items-center gap-2">
-            <SaveSheetButton source={draft} kind="pdf" view={sheetView} />
-            <SaveSheetButton source={draft} kind="png" view={sheetView} />
+            <SaveSheetButton source={shown} kind="pdf" view={sheetView} />
+            <SaveSheetButton source={shown} kind="png" view={sheetView} />
           </div>
         </div>
       </div>
@@ -2598,12 +2627,13 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
                                 <p className="mt-0.5 text-small text-white/65">รวบรวมจากคำตอบทั้ง {FLOW_STEPS.length - 1} ขั้นก่อนหน้า</p>
               </div>
             </div>
+            {keepCi && <CiCaseSwitch value={ciCase} onChange={setCiCase} />}
             {/* two ways to see the same summary (switch floats at the bottom of the screen);
                 the PDF / PNG saves the one on screen */}
             <SheetViewSwitch value={sheetView} onChange={setSheetView} targetId="deliver-summary" />
             {/* faint light outline so a dark cover colour still separates from the backdrop */}
             <div id="deliver-summary" className="rounded-sm shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] ring-1 ring-white/15 print:shadow-none print:ring-0">
-              <ProjectOverview draft={draft} view={sheetView} />
+              <ProjectOverview draft={shown} view={sheetView} />
             </div>
           </div>
         </div>

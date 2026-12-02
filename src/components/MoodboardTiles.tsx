@@ -76,17 +76,6 @@ const FromSite = ({ title, body }: { title: string; body: string }) => (
   </div>
 );
 
-/** on the neutral cover while their own colours are pending: reads as a draft, not a gap.
- *  Its own line under the kicker — inline, it pushed the kicker's last word onto a line alone. */
-export const DraftTag = () => (
-  <p className="mt-1.5">
-    <span className="inline-block rounded-full px-2 py-0.5 text-caption font-medium opacity-80"
-      style={{ boxShadow: "inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent)" }}>
-      {CI_FROM_SITE.draftTag}
-    </span>
-  </p>
-);
-
 // The direction + mood banner: the headline tile in the main colour (with the rising-line
 // watermark), then the moods in one neutral card under it (23 Nov 2026). The direction's
 // colours show only here in the headline tile and in "สีและตัวอักษร" — mood cards in the
@@ -106,7 +95,6 @@ function Banner({ d, headline, watermark, glow }: { d: SheetData; headline: Reac
           </span>
         )}
         <p className="text-small font-medium text-balance opacity-75">แนวทางเว็บไซต์ของคุณ</p>
-        {d.ownPending && <DraftTag />}
         {headline}
         {d.taglineDetail && <p className="mt-2 max-w-[40rem] text-body leading-relaxed opacity-85">{d.taglineDetail}</p>}
         {/* a note, set apart from the headline block: more space, a short faint rule,
@@ -172,7 +160,7 @@ export function MoodboardTiles({ d, headline, watermark, glow }: { d: SheetData;
             </div>
             {/* what the greys are for — "สีกลาง" alone left testers asking */}
             <p className={`mt-2 text-caption leading-snug ${MUTED}`}>ใช้กับตัวอักษร พื้นหลัง และเส้นแบ่ง</p>
-            <Note>สีตัวอย่างที่เข้ากับแนวทาง · สรุปอีกครั้งเมื่อคุยรายละเอียด</Note>
+            <Note>{d.foundColorNote ?? "สีตัวอย่างที่เข้ากับแนวทาง · สรุปอีกครั้งเมื่อคุยรายละเอียด"}</Note>
           </>
         )}
         {d.ciAssets && <Note>CI ที่แนบ · {d.ciAssets} · ส่วนที่ไม่ได้แนบ ทีมเสนอให้</Note>}
@@ -180,7 +168,7 @@ export function MoodboardTiles({ d, headline, watermark, glow }: { d: SheetData;
       </Section>
 
       <Section n="02" title="ตัวอักษร">
-        {d.ciSite ? <FromSite title={CI_FROM_SITE.fontTitle} body={CI_FROM_SITE.fontBody(d.ciSite)} /> : (
+        {d.fontPending ? <FromSite title={CI_FROM_SITE.fontTitle} body={CI_FROM_SITE.fontBody(d.ciSite)} /> : (
           <>
             {/* the heading font leads (wider, larger), the body font beside it, quieter; a
                 row each on a narrow sheet. The source is said once, at the foot. */}
@@ -199,7 +187,7 @@ export function MoodboardTiles({ d, headline, watermark, glow }: { d: SheetData;
               </div>
               <p className={`border-t border-black/[0.07] py-3 text-caption ${MUTED}`}>{fontSourceLine}</p>
             </div>
-            <Note>ฟอนต์ตัวอย่างที่เข้ากับแนวทาง · สรุปอีกครั้งเมื่อคุยรายละเอียด</Note>
+            <Note>{d.foundFontNote ?? "ฟอนต์ตัวอย่างที่เข้ากับแนวทาง · สรุปอีกครั้งเมื่อคุยรายละเอียด"}</Note>
           </>
         )}
         {d.fontInterest && <p className="mt-3 text-small"><span className={MUTED}>ลูกค้าสนใจฟอนต์ · </span><span className="font-semibold">{d.fontInterest}</span></p>}

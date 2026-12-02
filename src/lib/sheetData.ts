@@ -9,6 +9,7 @@ import { chosenThaiFont, familyStack, fontByFamily } from "@/lib/fontCatalog";
 import type { DesignProfile } from "@/lib/types";
 import type { SheetData } from "@/lib/moodboardExport";
 import { FEEL_LABEL, TELLING_LABEL, directionMappingFor } from "@/lib/directionMapping";
+import { CI_FROM_SITE } from "@/lib/ciCopy";
 
 /** "2 ลิงก์ · 1 ไฟล์" for a list of attached links/files ("" when none). */
 export function refCounts(items?: { type: string }[]): string {
@@ -54,21 +55,27 @@ export function conceptData(draft: any) {
     ? { ...basePairing, thai: thaiPick.family, note: `ฟอนต์ภาษาไทยที่เลือกเอง คู่กับ ${basePairing.heading}` }
     : basePairing;
   // a picked catalog font (incl. an IR Plus face drawn by its preview) vs a pairing var font
-  const thaiStack = thaiPick.source === "selected" ? familyStack(pairing.thai) : fontStack(pairing.thai);
-  const mainFont = pairing.thai;
+  // keep-CI with a font read from their site (ciFound): that font leads instead
+  const foundFont: string | undefined = keepsCi(draft) ? draft.ciFound?.font : undefined;
+  const thaiStack = foundFont ? fontStack(foundFont) : thaiPick.source === "selected" ? familyStack(pairing.thai) : fontStack(pairing.thai);
+  const mainFont = foundFont ?? pairing.thai;
   const mainFontNote = fontByFamily(mainFont)?.note ?? basePairing.note;
 
   const p: DesignProfile | undefined = draft.designProfile;
   const dataDriven = p?.densityData ?? 0;
-  // "ใช้ CI เดิม" = colours and font come from the current website, which this system doesn't
-  // read: the board says so instead of passing the Direction's palette off as theirs (user
-  // test #1: BTS is red, the board showed navy & gold). "ให้ทีมเสนอใหม่" shows the
+  // "ใช้ CI เดิม" = colours and font come from the current website. When they could be read
+  // (draft.ciFound) the board shows them, marked as checked later; when not, it says the
+  // team takes them from the site instead of passing the Direction's palette off as theirs
+  // (user test #1: BTS is red, the board showed navy & gold). "ให้ทีมเสนอใหม่" shows the
   // Direction's palette as the team's proposal. No typed colour codes any more.
   const keepOwn = keepsCi(draft);
   const siteUrl = siteHostOf(draft.website);
-  const own: string[] = [];
-  const ownPending = keepOwn;
-  const swatches = namedPalette(dir);
+  const own: string[] = keepOwn ? ((draft.ciFound?.colors ?? []) as string[]).filter((h) => /^#[0-9a-f]{6}$/i.test(h)).slice(0, 3) : [];
+  const ownPending = keepOwn && !own.length;
+  const fontPending = keepOwn && !foundFont;
+  const swatches = own.length
+    ? own.map((hex, i) => ({ hex: hex.toUpperCase(), name: ["Primary", "Accent", "Surface"][i], main: i === 0 }))
+    : namedPalette(dir);
   const primary = swatches[0]?.hex ?? "#151823";
   const accent = own.length ? (own[1] ?? own[0]).toUpperCase() : swatches[1]?.hex ?? "#BCC416";
   const surface = own.length ? (own[2] && isLightHex(own[2]) ? own[2].toUpperCase() : "#FFFFFF") : swatches[2]?.hex ?? "#FFFFFF";
@@ -99,7 +106,7 @@ export function conceptData(draft: any) {
   const homepageSections = ((draft.selectedSections as string[] | undefined) ?? [])
     .filter((id) => !RETIRED_SECTION_IDS.includes(id))
     .map((id) => ({ id, name: sectionById(id)?.name ?? id }));
-  return { dir, thaiPick, pairing, thaiStack, mainFont, mainFontNote, p, dataDriven, keepOwn, siteUrl, own, ownPending, swatches, primary, accent, surface, moodBg, moodInk, ink, muted, paletteRoles, onPrimary, onAccent, moods, mainMood, supportMoods, homepageSections };
+  return { dir, thaiPick, pairing, thaiStack, mainFont, mainFontNote, p, dataDriven, keepOwn, siteUrl, own, ownPending, fontPending, foundFont, swatches, primary, accent, surface, moodBg, moodInk, ink, muted, paletteRoles, onPrimary, onAccent, moods, mainMood, supportMoods, homepageSections };
 }
 
 // ── Save the summary as a one-page moodboard sheet (PDF or PNG) ──
@@ -135,7 +142,11 @@ export function sheetData(draft: any): SheetData {
       return q ? [{ n: QUIZ.indexOf(q) + 1, question: q.question, choice: (p.letter === "A" ? q.optionA : q.optionB).label }] : [];
     }),
     ownPending: c.ownPending,
-    colorSource: c.keepOwn ? "ชุดสีเดิมของแบรนด์" : "ชุดสีตัวอย่างที่เข้ากับแนวทาง · สรุปอีกครั้งเมื่อคุยรายละเอียด",
+    fontPending: c.fontPending,
+    // read from their site: says so (and that the team checks it) in place of "สีตัวอย่าง…"
+    foundColorNote: c.own.length ? CI_FROM_SITE.colorFound(c.siteUrl) : undefined,
+    foundFontNote: c.foundFont ? CI_FROM_SITE.fontFound(c.siteUrl) : undefined,
+    colorSource: c.own.length ? CI_FROM_SITE.colorFound(c.siteUrl) : c.keepOwn ? "ชุดสีเดิมของแบรนด์" : "ชุดสีตัวอย่างที่เข้ากับแนวทาง · สรุปอีกครั้งเมื่อคุยรายละเอียด",
     ciNote: c.keepOwn ? noteWithLinkNames(draft.ciKeepNote, draft.noteLinks?.ciKeep) : noteWithLinkNames(draft.ciNote, draft.noteLinks?.ci),
     // what CI they attached on "ใช้ CI ใหม่"; whatever is missing, the team proposes
     ciAssets: c.keepOwn ? "" : refCounts(draft.ciAssets),
@@ -154,7 +165,7 @@ export function sheetData(draft: any): SheetData {
     },
     fontName: c.mainFont,
     fontStack: c.thaiStack,
-    fontSource: fontByFamily(c.mainFont)?.collection === "irplus" ? "ชุดฟอนต์ของ IR Plus" : "Google Fonts · ฟรี",
+    fontSource: c.foundFont ? CI_FROM_SITE.fontFoundSource : fontByFamily(c.mainFont)?.collection === "irplus" ? "ชุดฟอนต์ของ IR Plus" : "Google Fonts · ฟรี",
     // the body example is Sarabun (Thai + Latin, 23 Nov 2026): the pairing's Inter has no
     // Thai, so the Thai sample line drew in a fallback face
     bodyFont: BODY_FONT,
