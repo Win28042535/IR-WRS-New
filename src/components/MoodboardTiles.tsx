@@ -21,6 +21,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { ThaiWords } from "@/components/ThaiWords";
 import { BODY_FONT, isLightHex } from "@/lib/sheetData";
 import { useGoogleFont } from "@/lib/useGoogleFont";
+import { CI_FROM_SITE } from "@/lib/ciCopy";
 import { BOARD_SAMPLE, NEUTRALS, SHOW_MOODS, SHOW_SAMPLE_PAGE, tintSteps, type SheetData } from "@/lib/moodboardExport";
 
 // solid, no outline: an outlined white box is what the form uses for "fill this in"
@@ -66,12 +67,24 @@ function Swatch({ s }: { s: SheetData["swatches"][number] }) {
   );
 }
 
-/** "ใช้สี / ฟอนต์จากเว็บไซต์เดิม" — one compact card in place of the swatches and/or fonts */
-const FromSite = ({ what, site }: { what: string; site?: string }) => (
+/** colours / font from their own website — one compact card in place of the swatches and/or
+ *  fonts; says what the team will do with it, not that it is missing (ciCopy) */
+const FromSite = ({ title, body }: { title: string; body: string }) => (
   <div className={`${CARD} p-4 @2xl:p-5`}>
-    <p className="text-body font-semibold">ใช้{what}จากเว็บไซต์เดิม</p>
-    <p className="mt-0.5 text-small text-[#6F6A5E]">ทีมจะใช้{what}จาก {site ?? "เว็บไซต์ปัจจุบันของคุณ"}</p>
+    <p className="text-body font-semibold">{title}</p>
+    <p className="mt-0.5 text-small leading-snug text-[#6F6A5E]">{body}</p>
   </div>
+);
+
+/** on the neutral cover while their own colours are pending: reads as a draft, not a gap.
+ *  Its own line under the kicker — inline, it pushed the kicker's last word onto a line alone. */
+export const DraftTag = () => (
+  <p className="mt-1.5">
+    <span className="inline-block rounded-full px-2 py-0.5 text-caption font-medium opacity-80"
+      style={{ boxShadow: "inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent)" }}>
+      {CI_FROM_SITE.draftTag}
+    </span>
+  </p>
 );
 
 // The direction + mood banner: the headline tile in the main colour (with the rising-line
@@ -93,6 +106,7 @@ function Banner({ d, headline, watermark, glow }: { d: SheetData; headline: Reac
           </span>
         )}
         <p className="text-small font-medium text-balance opacity-75">แนวทางเว็บไซต์ของคุณ</p>
+        {d.ownPending && <DraftTag />}
         {headline}
         {d.taglineDetail && <p className="mt-2 max-w-[40rem] text-body leading-relaxed opacity-85">{d.taglineDetail}</p>}
         {/* a note, set apart from the headline block: more space, a short faint rule,
@@ -147,7 +161,7 @@ export function MoodboardTiles({ d, headline, watermark, glow }: { d: SheetData;
       {/* colours and type as two full-width sections (24 Nov 2026): side by side their
           heights never matched and the gap kept needing filling */}
       <Section n="01" title="สี">
-        {d.ownPending ? <FromSite what="สี" site={d.ciSite} /> : (
+        {d.ownPending ? <FromSite title={CI_FROM_SITE.colorTitle} body={CI_FROM_SITE.colorBody(d.ciSite)} /> : (
           <>
             <div className="grid grid-cols-3 gap-2 @2xl:gap-3">{d.swatches.map((s) => <Swatch key={s.role} s={s} />)}</div>
             <div className="mt-4 flex items-center gap-3">
@@ -166,7 +180,7 @@ export function MoodboardTiles({ d, headline, watermark, glow }: { d: SheetData;
       </Section>
 
       <Section n="02" title="ตัวอักษร">
-        {d.ciSite ? <FromSite what="ฟอนต์" site={d.ciSite} /> : (
+        {d.ciSite ? <FromSite title={CI_FROM_SITE.fontTitle} body={CI_FROM_SITE.fontBody(d.ciSite)} /> : (
           <>
             {/* the heading font leads (wider, larger), the body font beside it, quieter; a
                 row each on a narrow sheet. The source is said once, at the foot. */}

@@ -615,6 +615,14 @@ function SBrand({ go, draft, updateDraft }: any) {
         </div>
         {/* keep the CI: logo, colours and font all come from the linked website, so only a
             note (19 Nov 2026: the logo upload went — the team takes it from the site) */}
+        {/* a calm "received" line instead of a live colour preview: the colours and font are
+            not read from the site here, so say what the team does with the link (2 Dec 2026) */}
+        {keepCi && (
+          <p className="mt-3 flex items-start gap-2 text-small text-ir-t2">
+            <IconCheck className="mt-0.5 h-4 w-4 shrink-0 text-ir-accent-text" aria-hidden="true" />
+            <span>รับลิงก์แล้ว · ทีมจะเก็บสี ฟอนต์ และโลโก้จาก {siteHost} ให้เอง ไม่ต้องเตรียมไฟล์เพิ่ม</span>
+          </p>
+        )}
         {keepCi && (
           <NoteField className="mt-4" label="หมายเหตุเพิ่มเติม" hint="หากมีส่วนที่อยากปรับจาก CI เดิม หรือรายละเอียดที่อยากให้ทีมออกแบบทราบ สามารถระบุไว้ได้เลย"
             value={draft.ciKeepNote ?? ""} onChange={(v) => updateDraft({ ciKeepNote: v })}

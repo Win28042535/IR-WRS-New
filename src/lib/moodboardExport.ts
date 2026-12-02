@@ -5,6 +5,7 @@
 // a one-page PDF written by hand below. No libraries: the PDF is just a JPEG on a page.
 
 import { thaiUnits } from "./thaiUnits";
+import { CI_FROM_SITE } from "./ciCopy";
 
 export type SheetData = {
   company: string;
@@ -391,17 +392,20 @@ function drawBoard(ctx: CanvasRenderingContext2D, d: SheetData, top: number, img
     if (chip) pill(chip, M + CW, y - 12);
     y += 38;
   };
-  const fromSite = (what: string, x: number, w: number) => {
-    card(x, y, w, 130);
-    font(600, 34); text(`ใช้${what}จากเว็บไซต์เดิม`, x + 30, y + 58);
-    font(400, 26); text(`ทีมจะใช้${what}จาก ${d.ciSite ?? "เว็บไซต์ปัจจุบันของคุณ"}`, x + 30, y + 100, "#6F6A5E");
-    return 130;
+  // the card grows with the body, which wraps (ciCopy's lines run longer than one row)
+  const fromSite = (title: string, body: string, x: number, w: number) => {
+    font(400, 26); const lines = wrap(ctx, body, w - 60, 3);
+    const h = 130 + (lines.length - 1) * 38;
+    card(x, y, w, h);
+    font(600, 34); text(title, x + 30, y + 58);
+    font(400, 26); lines.forEach((ln, k) => text(ln, x + 30, y + 100 + k * 38, "#6F6A5E"));
+    return h;
   };
 
   // ── 01 colours: three tiles across the sheet, the greys as a strip (24 Nov 2026: colours
   // and type are two full-width sections, as on screen)
   section("01", "สี");
-  if (d.ownPending) y += fromSite("สี", M, CW);
+  if (d.ownPending) y += fromSite(CI_FROM_SITE.colorTitle, CI_FROM_SITE.colorBody(d.ciSite), M, CW);
   else {
     const tw = (CW - 2 * 20) / 3, th = 190;
     d.swatches.slice(0, 3).forEach((s, i) => {
@@ -433,7 +437,7 @@ function drawBoard(ctx: CanvasRenderingContext2D, d: SheetData, top: number, img
   // ── 02 type: one card, the heading font leading on the left (3:2), the body font beside
   // it, the source once at the foot
   section("02", "ตัวอักษร");
-  if (d.ciSite) y += fromSite("ฟอนต์", M, CW);
+  if (d.ciSite) y += fromSite(CI_FROM_SITE.fontTitle, CI_FROM_SITE.fontBody(d.ciSite), M, CW);
   else {
     const H = 250, hf = 54, lw = Math.round((CW - 56) * 0.6), x1 = M + 28, x2 = x1 + lw + 32;
     card(M, y, CW, H);
@@ -701,8 +705,8 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   // 02 colours — three flat fields
   chapter("02", "สี");
   if (d.ownPending) {
-    y += 70; font(600, 42); text("ใช้สีจากเว็บไซต์เดิม", M, y);
-    font(400, 36); wrap(ctx, d.ciSite ? `ทีมจะใช้สีจาก ${d.ciSite}` : "ทีมจะใช้สีจากเว็บไซต์ปัจจุบันของคุณ", CW, 2).forEach((ln) => { y += 56; text(ln, M, y, "#6F6A5E"); });
+    y += 70; font(600, 42); text(CI_FROM_SITE.colorTitle, M, y);
+    font(400, 36); wrap(ctx, CI_FROM_SITE.colorBody(d.ciSite), CW, 3).forEach((ln) => { y += 56; text(ln, M, y, "#6F6A5E"); });
   } else {
     y += 40;
     const gap = 24, sw = (CW - gap * 2) / 3, fh = 240;
@@ -722,8 +726,8 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   // 03 font
   chapter("03", "ตัวอักษร");
   if (d.ciSite) {
-    y += 70; font(600, 42); text("ใช้ฟอนต์จากเว็บไซต์เดิม", M, y);
-    font(400, 36); wrap(ctx, `ทีมจะใช้ฟอนต์จาก ${d.ciSite}`, CW, 2).forEach((ln) => { y += 56; text(ln, M, y, "#6F6A5E"); });
+    y += 70; font(600, 42); text(CI_FROM_SITE.fontTitle, M, y);
+    font(400, 36); wrap(ctx, CI_FROM_SITE.fontBody(d.ciSite), CW, 3).forEach((ln) => { y += 56; text(ln, M, y, "#6F6A5E"); });
   } else {
     y += 120; font(700, 110, head); text(d.fontName, M, y);
     // "ตัวอย่างฟอนต์" chip above the sample sentence

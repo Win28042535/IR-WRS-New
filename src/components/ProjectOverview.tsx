@@ -10,7 +10,8 @@ import { ThaiWords } from "@/components/ThaiWords";
 import { COVER_LINE, SHOW_MOODS, headlineChunks, headlineIsLong, headlinePhrases, keepPhraseWhole } from "@/lib/moodboardExport";
 import { chosenThaiFont, previewFamily } from "@/lib/fontCatalog";
 import { useGoogleFont } from "@/lib/useGoogleFont";
-import { MoodboardTiles } from "@/components/MoodboardTiles";
+import { DraftTag, MoodboardTiles } from "@/components/MoodboardTiles";
+import { CI_FROM_SITE } from "@/lib/ciCopy";
 import type { SheetView } from "@/lib/moodboardExport";
 
 // Faint grid + rising line on the right half of the cover (same shape as the PDF / PNG).
@@ -104,6 +105,7 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
         {/* Mood leads, no style name (19 Nov 2026): a name like "Premium Corporate" read as
             more specific and settled than the answers really are. */}
         <p className="text-small font-medium opacity-75">แนวทางเว็บไซต์ของคุณ</p>
+        {d.ownPending && <DraftTag />}
         {headline(titleLong ? "clamp(28px, 5.4vw, 44px)" : "clamp(34px, 7vw, 56px)", "mt-2 max-w-[36rem]")}
         {d.taglineDetail && <p className="mt-3 max-w-[40rem] text-lead leading-relaxed opacity-85">{d.taglineDetail}</p>}
         {d.taglineSource && (
@@ -149,7 +151,7 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
 
         <Chapter n="02" title="สี">
           {d.ownPending ? (
-            <p className="text-lead leading-relaxed"><span className="font-semibold">ใช้สีจากเว็บไซต์เดิม</span> <span className="text-[#6F6A5E]">· ทีมจะใช้สีจาก {d.ciSite ?? "เว็บไซต์ปัจจุบันของคุณ"}</span></p>
+            <p className="text-lead leading-relaxed"><span className="font-semibold">{CI_FROM_SITE.colorTitle}</span> <span className="text-[#6F6A5E]">· {CI_FROM_SITE.colorBody(d.ciSite)}</span></p>
           ) : (
             <>
               <div className="grid grid-cols-3">
@@ -170,7 +172,7 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
 
         <Chapter n="03" title="ตัวอักษร">
           {d.ciSite ? (
-            <p className="text-lead leading-relaxed"><span className="font-semibold">ใช้ฟอนต์จากเว็บไซต์เดิม</span> <span className="text-[#6F6A5E]">· ทีมจะใช้ฟอนต์จาก {d.ciSite}</span></p>
+            <p className="text-lead leading-relaxed"><span className="font-semibold">{CI_FROM_SITE.fontTitle}</span> <span className="text-[#6F6A5E]">· {CI_FROM_SITE.fontBody(d.ciSite)}</span></p>
           ) : (
             <>
               <p className="font-bold leading-tight" style={{ ...head, fontSize: "clamp(32px, 6vw, 48px)" }}>{d.fontName}</p>
