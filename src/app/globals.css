@@ -778,6 +778,25 @@ input:focus, textarea:focus, select:focus {
 .iris-dot { animation: iris-dot-pulse 0.9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .iris-dot { animation: none; } }
 
+/* ── IRis guide: welcome dialog / tip card pop-in, spotlight glide, hero speech bubble ── */
+@keyframes iris-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+.iris-pop { animation: iris-pop 0.28s var(--motion-ease-out, ease-out) both; }
+.iris-spot { transition: top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease; }
+@keyframes iris-bubble {
+  0%   { opacity: 0; transform: translateY(4px) scale(0.9); }
+  12%  { opacity: 1; transform: none; }
+  85%  { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-2px); }
+}
+.iris-bubble { animation: iris-bubble 2.8s ease both; transform-origin: top right; }
+@media (prefers-reduced-motion: reduce) {
+  .iris-pop, .iris-bubble { animation: none; }
+  .iris-spot { transition: none; }
+}
+
 /* ── Guide card — mode-aware top accent stripe + ambient glow ── */
 .ai-guide-card {
   transition: box-shadow var(--motion-slow) ease;

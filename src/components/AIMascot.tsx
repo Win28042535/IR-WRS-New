@@ -137,10 +137,13 @@ export function AIMascot({
   mood    = "tip",
   size    = 28,
   className = "",
+  fluid   = false,
 }: {
   mood?:      MascotMood;
   size?:      number;
   className?: string;
+  /** 1em square: scales with the surrounding text (the landing headline) */
+  fluid?:     boolean;
 }) {
   const uid    = useId().replace(/:/g, "");
   const gradId = `mg-${uid}`;
@@ -183,7 +186,8 @@ export function AIMascot({
   const isArc  = f.arcEyes;
   const isCel  = live === "celebrate";
   const gx     = gazeX * 0.6 + f.lookX; // smaller face than the old squircle, so a smaller glance
-  const small  = size < 24;             // below this the "+" on the shell is noise
+  const small  = !fluid && size < 24;   // below this the "+" on the shell is noise
+  const dim    = fluid ? "1em" : size;
 
   return (
     <div
@@ -191,11 +195,11 @@ export function AIMascot({
       data-mood={live}
       data-mascot="iris"
       className={["mascot-float-wrap shrink-0", className].filter(Boolean).join(" ")}
-      style={{ width: size, height: size }}
+      style={{ width: dim, height: dim }}
     >
       <svg
-        width={size}
-        height={size}
+        width={dim}
+        height={dim}
         viewBox="0 0 28 28"
         fill="none"
         overflow="visible"

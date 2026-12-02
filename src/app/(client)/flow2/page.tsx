@@ -25,6 +25,7 @@ import type { SheetView } from "@/lib/moodboardExport";
 import { ProjectOverview } from "@/components/ProjectOverview";
 import { PageLoader, Spinner } from "@/components/Loader";
 import AIJourneyGuide from "@/components/AIJourneyGuide";
+import { IrisFlowGuide, IrisHelpButton } from "@/components/IrisGuide";
 import { useGuide } from "@/hooks/useGuide";
 import { useHesitation } from "@/hooks/useHesitation";
 import { ProjectContextProvider } from "@/components/ProjectContextProvider";
@@ -222,7 +223,8 @@ export default function Flow2() {
       <GhostFlightLayer />
       <FloatingPreviewToast />
       {summarizing && <SummaryLoader onSkip={finishSummary} />}
-      <div className="no-print"><StepIndicator steps={STEPS} stepsEn={STEPS_EN} current={step} /></div>
+      <div className="no-print"><StepIndicator steps={STEPS} stepsEn={STEPS_EN} current={step} aside={<IrisHelpButton step={step} />} /></div>
+      {!summarizing && <IrisFlowGuide step={step} sub={step === 5 ? quizIdx : 0} />}
 
       {/* ── Full-width split workspace ── */}
       <BackToTop scrollRef={leftPanelRef} threshold={600} />
@@ -592,7 +594,7 @@ function SBrand({ go, draft, updateDraft }: any) {
           </div>
         )}
         <SectionLabel>ต้องการใช้สีและฟอนต์แบบไหน</SectionLabel>
-        <div className="mt-3 grid gap-2.5 md:grid-cols-2">
+        <div data-iris="ci-choice" className="mt-3 grid gap-2.5 md:grid-cols-2">
           <OptionCard
             alignTop
             icon={IconPalette}
@@ -705,7 +707,7 @@ function SuggestedBar({ suggested, onUse, count, max, unit, what, nextLabel }: {
   const sub = suggested ? `เรียงตามที่เว็บ IR ส่วนใหญ่ใช้ เห็นด้วยกด “${nextLabel}” ได้เลย`
     : count === 0 ? `เลือกอย่างน้อย 1 ${unit}` : "ปรับจากที่ AI แนะนำ · กดการ์ดเพื่อเพิ่มหรือเอาออก";
   return (
-    <div className="mb-4">
+    <div data-iris="suggested" className="mb-4">
       <div className="flex items-start gap-3">
         <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ir-accent text-body text-ir-on-accent shadow-[0_0_0_6px_rgba(215,224,39,0.18)]">✦</span>
         <div key={String(suggested) + String(count === 0)} role="status" className="swap-in min-w-0 flex-1">
@@ -1331,9 +1333,18 @@ function ItemSheet({ title, preview, children, footer, onClose }: { title: strin
   );
 }
 
-// Full-screen pause between Inspiration and the summary: three ticks, then the summary.
+// Full-screen pause between Inspiration and the summary: a big IRis "typing", then at 1.2 s
+// it celebrates "สรุปเสร็จแล้ว" until the page moves on at 2 s (IRis placement, 2 Dec 2026).
 function SummaryLoader({ onSkip }: { onSkip: () => void }) {
-  return <PageLoader overlay onSkip={onSkip} title="กำลังสรุปคำตอบของคุณ" message="รวบรวมคำตอบทั้งหมด เป็นสรุปแนวทางเว็บไซต์ในหน้าเดียว" />;
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setDone(true), 1200);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <PageLoader overlay big onSkip={onSkip} title="กำลังสรุปคำตอบของคุณ" done={done ? "สรุปเสร็จแล้ว" : undefined}
+      message={done ? "กำลังเปิดหน้าสรุปแนวทางเว็บไซต์ของคุณ" : "รวบรวมคำตอบทั้งหมด เป็นสรุปแนวทางเว็บไซต์ในหน้าเดียว"} />
+  );
 }
 
 function FloatingPreviewToast() {
@@ -2406,7 +2417,7 @@ function S5DesignBlueprint({ go, draft, updateDraft }: any) {
       {mode === "custom" && (
         <>
           {SHOW_CURATED_REFERENCES && <SectionDivider />}
-          <ReferenceEditor draft={draft} updateDraft={updateDraft} />
+          <div data-iris="inspiration"><ReferenceEditor draft={draft} updateDraft={updateDraft} /></div>
         </>
       )}
 

@@ -24,6 +24,8 @@ export function PageLoader({
   message,
   overlay = false,
   onSkip,
+  big = false,
+  done,
 }: {
   title: string;
   message?: string;
@@ -31,6 +33,10 @@ export function PageLoader({
   overlay?: boolean;
   /** overlay only: a tap / click / Enter / Esc ends it early */
   onSkip?: () => void;
+  /** large IRis (112 px) instead of the small one, for the summary moment */
+  big?: boolean;
+  /** finished: IRis celebrates and this line replaces the title (no dots, no ring) */
+  done?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { if (overlay) ref.current?.focus(); }, [overlay]);
@@ -39,12 +45,12 @@ export function PageLoader({
   };
   const body = (
     <div className="flex max-w-[320px] flex-col items-center gap-3 px-6 text-center">
-      <AIMascot mood="typing" size={44} />
-      <p className="mt-1 text-title font-semibold text-ir-t1">
-        {title}<span className="loading-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
+      <AIMascot mood={done ? "celebrate" : "typing"} size={big ? 112 : 44} />
+      <p key={done ? "done" : "busy"} className={`mt-1 font-semibold text-ir-t1 ${big ? "text-heading swap-in" : "text-title"}`}>
+        {done ?? <>{title}<span className="loading-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></>}
       </p>
       {message && <p className="text-body leading-relaxed text-ir-t2">{message}</p>}
-      <Spinner size={28} className="mt-2 text-ir-accent-text" />
+      {!done && !big && <Spinner size={28} className="mt-2 text-ir-accent-text" />}
     </div>
   );
   if (!overlay) {
