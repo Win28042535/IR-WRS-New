@@ -770,6 +770,14 @@ input:focus, textarea:focus, select:focus {
   animation: luma-dot-bounce 0.8s ease-in-out infinite;
 }
 
+/* ── IRis typing mouth (SVG dots): opacity pulse only, a bounce would be huge at 28 units ── */
+@keyframes iris-dot-pulse {
+  0%, 80%, 100% { opacity: 0.25; }
+  40%           { opacity: 1;    }
+}
+.iris-dot { animation: iris-dot-pulse 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .iris-dot { animation: none; } }
+
 /* ── Guide card — mode-aware top accent stripe + ambient glow ── */
 .ai-guide-card {
   transition: box-shadow var(--motion-slow) ease;

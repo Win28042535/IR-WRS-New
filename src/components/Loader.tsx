@@ -39,7 +39,7 @@ export function PageLoader({
   };
   const body = (
     <div className="flex max-w-[320px] flex-col items-center gap-3 px-6 text-center">
-      <AIMascot mood="insight" size={44} />
+      <AIMascot mood="typing" size={44} />
       <p className="mt-1 text-title font-semibold text-ir-t1">
         {title}<span className="loading-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
       </p>

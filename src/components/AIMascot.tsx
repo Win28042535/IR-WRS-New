@@ -2,73 +2,91 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { GuideMode } from "./AIJourneyGuide";
 
-// ── Face spec per mood (28×28 SVG viewBox) ──────────────────────────────
-// Squircle body: rect x=1.5 y=1.5 w=25 h=25 rx=6.5
-// Eye centres: cx=9.5 and cx=18.5, cy varies per mood
-// Mouth: y≈19–21
+// ── IRis, style C "Abstract Symbol" (28×28 SVG viewBox) ──────────────────
+// A round white face sitting in a yellow-green shell that wraps the lower
+// half, a leaf on top and a "+" on the shell. Colours are the IR Plus CI
+// yellow-green (primary-500/600/700), not the dark green of the concept art.
+// Face circle: cx 14, cy 14.6, r 11.2 · eye centres cx 10.9 / 16.7 · mouth y≈17
+
+export type MascotMood = GuideMode | "typing";
 
 interface FaceSpec {
   eyeRy:   number;   // eye vertical radius; collapses to 0.08 on blink
   eyeCy:   number;   // eye centre Y
   eyeRx:   number;   // eye horizontal radius
-  hlY:     number;   // specular highlight Y (above eye)
-  arcEyes: boolean;  // celebrate uses happy-arc eyes instead of ellipses
-  mouth:   "smile" | "open" | "think" | "grin";
+  lookX:   number;   // resting gaze offset (thinking looks up and aside)
+  arcEyes: boolean;  // celebrate uses happy-arc eyes instead of ovals
+  mouth:   "none" | "smile" | "open" | "grin" | "dots";
 }
 
-const FACE: Record<GuideMode, FaceSpec> = {
-  tip:       { eyeRy: 2.2,  eyeCy: 12.8, eyeRx: 2.4, hlY: 11.3, arcEyes: false, mouth: "smile" },
-  insight:   { eyeRy: 2.85, eyeCy: 12.4, eyeRx: 2.8, hlY: 10.9, arcEyes: false, mouth: "open"  },
-  recommend: { eyeRy: 1.55, eyeCy: 13.1, eyeRx: 2.4, hlY: 11.7, arcEyes: false, mouth: "think" },
-  celebrate: { eyeRy: 0,    eyeCy: 13.6, eyeRx: 2.5, hlY: 12.1, arcEyes: true,  mouth: "grin"  },
+const FACE: Record<MascotMood, FaceSpec> = {
+  tip:       { eyeRy: 2.15, eyeCy: 13.0, eyeRx: 1.45, lookX: 0,   arcEyes: false, mouth: "smile" },
+  insight:   { eyeRy: 2.15, eyeCy: 12.2, eyeRx: 1.45, lookX: 0.9, arcEyes: false, mouth: "open"  },
+  recommend: { eyeRy: 1.5,  eyeCy: 13.2, eyeRx: 1.55, lookX: 0,   arcEyes: false, mouth: "smile" },
+  celebrate: { eyeRy: 0,    eyeCy: 13.4, eyeRx: 1.6,  lookX: 0,   arcEyes: true,  mouth: "grin"  },
+  typing:    { eyeRy: 2.15, eyeCy: 12.8, eyeRx: 1.45, lookX: 0,   arcEyes: false, mouth: "dots"  },
 };
+
+const INK = "#151823";
+const EYE_L = 10.9;
+const EYE_R = 16.7;
 
 // ── Mouth renderer ────────────────────────────────────────────────────────
 
 function Mouth({ kind, dx = 0 }: { kind: FaceSpec["mouth"]; dx?: number }) {
-  const s = dx * 0.22; // slight mouth follow on gaze
+  const s = dx * 0.3; // slight mouth follow on gaze
   switch (kind) {
     case "smile":
       return (
-        <path
-          d={`M${10.2 + s} 19.8 Q${14 + s} 22 ${17.8 + s} 19.8`}
-          stroke="#151823" strokeWidth="1.65" fill="none" strokeLinecap="round"
-        />
+        <path d={`M${12.4 + s} 16.9 Q${13.8 + s} 18.1 ${15.2 + s} 16.9`}
+          stroke={INK} strokeWidth="1.1" fill="none" strokeLinecap="round" />
       );
     case "open":
-      // Small open "o" surprised/curious
-      return (
-        <ellipse
-          cx={14 + s} cy={20.0} rx={1.85} ry={1.55}
-          fill="#151823" opacity={0.72}
-        />
-      );
-    case "think":
-      // Slightly pursed thinking, asymmetric
-      return (
-        <path
-          d={`M${11.5 + s} 20.2 Q${14 + s} 19.3 ${16.5 + s} 20.2`}
-          stroke="#151823" strokeWidth="1.45" fill="none" strokeLinecap="round"
-        />
-      );
+      return <ellipse cx={14.3 + s} cy={17.3} rx={0.85} ry={0.75} fill={INK} opacity={0.8} />;
     case "grin":
-      // Wide smile with a white fill hint (teeth)
       return (
-        <>
-          <path
-            d={`M${8.2 + s} 17.8 Q${14 + s} 24.2 ${19.8 + s} 17.8`}
-            stroke="#151823" strokeWidth="1.85" fill="none" strokeLinecap="round"
-          />
-          {/* subtle teeth fill */}
-          <path
-            d={`M${9.8 + s} 18.9 Q${14 + s} 23 ${18.2 + s} 18.9`}
-            fill="white" fillOpacity={0.38} stroke="none"
-          />
-        </>
+        <path d={`M${11.8 + s} 16.5 Q${13.8 + s} 19.2 ${15.8 + s} 16.5 Z`}
+          fill={INK} stroke={INK} strokeWidth="0.6" strokeLinejoin="round" />
+      );
+    case "dots":
+      // "…" typing: three dots that pulse in turn (iris-dot in globals.css)
+      return (
+        <g>
+          {[12.3, 13.8, 15.3].map((x, i) => (
+            <circle key={x} cx={x + s} cy={17.3} r={0.62} fill={INK}
+              className="iris-dot" style={{ animationDelay: `${i * 0.18}s` }} />
+          ))}
+        </g>
       );
     default:
       return null;
   }
+}
+
+// ── Shared body parts (shell, leaf, plus) ─────────────────────────────────
+
+const SHELL = "M3.5 9.2 C2.3 19.6 8.2 26.7 14.6 26.7 C21.2 26.7 25.9 22.1 25.6 16.4 C21.4 20.2 14.4 21 9.8 18.8 C6.6 17.2 4.5 13.8 3.5 9.2 Z";
+const LEAF  = "M14.6 4.6 C15.8 1.4 20.6 0.3 25.2 1.5 C24.1 5.4 19.6 7.3 14.6 4.6 Z";
+
+function BodyDefs({ id }: { id: string }) {
+  return (
+    <defs>
+      <radialGradient id={`${id}-face`} cx="38%" cy="30%" r="75%">
+        <stop offset="0%"   stopColor="#FFFFFF" />
+        <stop offset="70%"  stopColor="#F7F8F1" />
+        <stop offset="100%" stopColor="#E4E7D6" />
+      </radialGradient>
+      <linearGradient id={`${id}-shell`} x1="0.15" y1="0.1" x2="0.8" y2="1">
+        <stop offset="0%"   stopColor="#E3EB3C" />
+        <stop offset="55%"  stopColor="#BCC416" />
+        <stop offset="100%" stopColor="#8F9705" />
+      </linearGradient>
+      <linearGradient id={`${id}-leaf`} x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0%"   stopColor="#BCC416" />
+        <stop offset="100%" stopColor="#E3EB3C" />
+      </linearGradient>
+    </defs>
+  );
 }
 
 // ── LUMA Design Language shared type system ────────────────────────────
@@ -84,7 +102,8 @@ const LUMA_COLOR: Record<LumaType, string> = {
   celebrate:      "#34C759",
 };
 
-// Tiny squircle chip LUMA's shape language as an inline AI-origin marker
+// Tiny IRis mark (round body + leaf, no face) as an inline AI-origin marker.
+// At 14–20 px the full face and "+" turn to mush, so the chip keeps only the silhouette.
 export function LumaChip({
   type  = "insight",
   size  = 14,
@@ -93,30 +112,20 @@ export function LumaChip({
   size?: number;
 }) {
   const color = LUMA_COLOR[type];
-  const pad   = Math.round(size * 0.07);
-  const inner = size - pad * 2;
-  const rx    = inner * 0.23; // matches LUMA body proportion (rx 6.5/28 ≈ 23%)
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none" aria-hidden className="shrink-0">
-      <rect x={pad} y={pad} width={inner} height={inner} rx={rx} fill={color} />
+    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden className="shrink-0">
+      <circle cx="13.6" cy="15.4" r="11.2" fill={color} />
+      <path d={LEAF} fill={color} />
+      <path d="M6.5 11.5 A7.5 7.5 0 0 1 12.5 7.2" stroke="white" strokeOpacity="0.45" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   );
 }
 
-// Squircle loading state replaces bare loading text on AI-flow pages
+// IRis loading state replaces bare loading text on AI-flow pages
 export function LumaLoader({ label = "กำลังเตรียมข้อมูล..." }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-20 px-6" role="status" aria-label={label}>
-      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" className="luma-loader-sq" aria-hidden>
-        <defs>
-          <radialGradient id="luma-loader-grad" cx="33%" cy="27%" r="65%">
-            <stop offset="0%"   stopColor="white" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="white" stopOpacity="0"    />
-          </radialGradient>
-        </defs>
-        <rect x="2" y="2" width="32" height="32" rx="7.4" fill="#BCC416" />
-        <rect x="2" y="2" width="32" height="32" rx="7.4" fill="url(#luma-loader-grad)" />
-      </svg>
+      <AIMascot mood="typing" size={40} />
       <p className="text-caption text-ir-t3" aria-hidden>{label}</p>
     </div>
   );
@@ -129,14 +138,14 @@ export function AIMascot({
   size    = 28,
   className = "",
 }: {
-  mood?:      GuideMode;
+  mood?:      MascotMood;
   size?:      number;
   className?: string;
 }) {
   const uid    = useId().replace(/:/g, "");
   const gradId = `mg-${uid}`;
 
-  const [live,     setLive]   = useState<GuideMode>(mood);
+  const [live,     setLive]   = useState<MascotMood>(mood);
   const [blinking, setBlink]  = useState(false);
   const [gazeX,    setGazeX]  = useState(0);
   const blinkRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -173,12 +182,14 @@ export function AIMascot({
   const eyeRy  = blinking ? 0.08 : f.eyeRy;
   const isArc  = f.arcEyes;
   const isCel  = live === "celebrate";
+  const gx     = gazeX * 0.6 + f.lookX; // smaller face than the old squircle, so a smaller glance
+  const small  = size < 24;             // below this the "+" on the shell is noise
 
   return (
     <div
       aria-hidden
       data-mood={live}
-      data-mascot="luma"
+      data-mascot="iris"
       className={["mascot-float-wrap shrink-0", className].filter(Boolean).join(" ")}
       style={{ width: size, height: size }}
     >
@@ -187,80 +198,67 @@ export function AIMascot({
         height={size}
         viewBox="0 0 28 28"
         fill="none"
+        overflow="visible"
         className="mascot-svg"
       >
-        <defs>
-          <radialGradient id={gradId} cx="34%" cy="25%" r="70%">
-            <stop offset="0%"   stopColor="white" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="white" stopOpacity="0"    />
-          </radialGradient>
-        </defs>
-
-        {/* ── Body: squircle (rounded square) the LUMA signature ── */}
-        <rect x="1.5" y="1.5" width="25" height="25" rx="6.5" fill="#BCC416" />
-        <rect x="1.5" y="1.5" width="25" height="25" rx="6.5" fill={`url(#${gradId})`} />
+        <BodyDefs id={gradId} />
 
         {/* ── Celebrate ring halo expands and fades on repeat ── */}
         {isCel && (
-          <rect
-            x="1.5" y="1.5" width="25" height="25" rx="6.5"
-            fill="none" stroke="#BCC416" strokeWidth="1.5"
-            className="mascot-halo"
-          />
+          <circle cx="14" cy="14.6" r="11.2" fill="none" stroke="#BCC416" strokeWidth="1.4" className="mascot-halo" />
+        )}
+
+        {/* ── Leaf (behind the head), face, shell, "+" ── */}
+        <path d={LEAF} fill={`url(#${gradId}-leaf)`} />
+        <path d="M15.6 4.4 C18.4 3.4 21.4 2.6 24.4 2" stroke="#8F9705" strokeOpacity="0.45" strokeWidth="0.55" strokeLinecap="round" />
+        <circle cx="14" cy="14.6" r="11.2" fill={`url(#${gradId}-face)`} stroke="#D9DCC8" strokeWidth="0.5" />
+        <ellipse cx="9.2" cy="8.6" rx="3" ry="1.6" transform="rotate(-28 9.2 8.6)" fill="white" opacity="0.9" />
+        <path d={SHELL} fill={`url(#${gradId}-shell)`} />
+        <path d="M5.2 18.6 C7.8 22.4 11.4 24.4 15.2 24.7" stroke="white" strokeOpacity="0.35" strokeWidth="0.9" strokeLinecap="round" fill="none" />
+        {!small && (
+          <g fill="white">
+            <rect x="18.15" y="20.1" width="1.5" height="5" rx="0.6" />
+            <rect x="16.4"  y="21.85" width="5" height="1.5" rx="0.6" />
+          </g>
         )}
 
         {/* ── Eyes ── */}
         {isArc ? (
-          // Happy arc eyes (^_^) for celebrate
-          <g transform={`translate(${gazeX}, 0)`}>
+          // Happy arc eyes (^ ^) for celebrate
+          <g transform={`translate(${gx}, 0)`}>
             {blinking ? (
               <>
-                <line x1={7} y1={13.5} x2={12} y2={13.5}
-                  stroke="#151823" strokeWidth="1.9" strokeLinecap="round" />
-                <line x1={16} y1={13.5} x2={21} y2={13.5}
-                  stroke="#151823" strokeWidth="1.9" strokeLinecap="round" />
+                <line x1={EYE_L - 1.5} y1={13.4} x2={EYE_L + 1.5} y2={13.4} stroke={INK} strokeWidth="1.3" strokeLinecap="round" />
+                <line x1={EYE_R - 1.5} y1={13.4} x2={EYE_R + 1.5} y2={13.4} stroke={INK} strokeWidth="1.3" strokeLinecap="round" />
               </>
             ) : (
               <>
-                {/* Upper-arc happy eyes: M start A rx ry 0 0 1 end */}
-                <path d="M 7 14 A 2.5 2.5 0 0 1 12 14"
-                  stroke="#151823" strokeWidth="2.1" fill="none" strokeLinecap="round" />
-                <path d="M 16 14 A 2.5 2.5 0 0 1 21 14"
-                  stroke="#151823" strokeWidth="2.1" fill="none" strokeLinecap="round" />
+                <path d={`M ${EYE_L - 1.6} 13.9 A 1.6 1.6 0 0 1 ${EYE_L + 1.6} 13.9`} stroke={INK} strokeWidth="1.4" fill="none" strokeLinecap="round" />
+                <path d={`M ${EYE_R - 1.6} 13.9 A 1.6 1.6 0 0 1 ${EYE_R + 1.6} 13.9`} stroke={INK} strokeWidth="1.4" fill="none" strokeLinecap="round" />
               </>
             )}
           </g>
         ) : (
-          // Ellipse eyes for tip / insight / recommend
+          // Tall oval eyes for tip / insight / recommend / typing
           <>
-            <ellipse
-              cx={9.5 + gazeX}  rx={f.eyeRx}
-              cy={f.eyeCy}      ry={eyeRy}
-              fill="#151823"
-              className="mascot-eye"
-            />
-            <ellipse
-              cx={18.5 + gazeX} rx={f.eyeRx}
-              cy={f.eyeCy}      ry={eyeRy}
-              fill="#151823"
-              className="mascot-eye"
-            />
+            <ellipse cx={EYE_L + gx} cy={f.eyeCy} rx={f.eyeRx} ry={eyeRy} fill={INK} className="mascot-eye" />
+            <ellipse cx={EYE_R + gx} cy={f.eyeCy} rx={f.eyeRx} ry={eyeRy} fill={INK} className="mascot-eye" />
             {/* Specular highlights */}
-            <circle cx={10.6 + gazeX} cy={f.hlY} r="0.82" fill="white" opacity="0.55" className="mascot-hl" />
-            <circle cx={19.6 + gazeX} cy={f.hlY} r="0.82" fill="white" opacity="0.55" className="mascot-hl" />
+            <circle cx={EYE_L + 0.5 + gx} cy={f.eyeCy - 0.9} r="0.5" fill="white" opacity="0.8" className="mascot-hl" />
+            <circle cx={EYE_R + 0.5 + gx} cy={f.eyeCy - 0.9} r="0.5" fill="white" opacity="0.8" className="mascot-hl" />
           </>
         )}
 
         {/* ── Mouth ── */}
-        <Mouth kind={f.mouth} dx={gazeX} />
+        <Mouth kind={f.mouth} dx={gx} />
 
-        {/* ── Celebrate corner sparkles twinkling dots on squircle face ── */}
+        {/* ── Celebrate sparkles twinkling around the head ── */}
         {isCel && (
           <>
-            <circle cx="5"  cy="5"  r="1.6" fill="white" fillOpacity="0.8" className="mascot-spark mascot-spark-a" />
-            <circle cx="23" cy="5"  r="1.6" fill="white" fillOpacity="0.8" className="mascot-spark mascot-spark-b" />
-            <circle cx="5"  cy="23" r="1.6" fill="white" fillOpacity="0.8" className="mascot-spark mascot-spark-c" />
-            <circle cx="23" cy="23" r="1.6" fill="white" fillOpacity="0.8" className="mascot-spark mascot-spark-d" />
+            <circle cx="3.2"  cy="6"    r="1.2" fill="#D7E027" className="mascot-spark mascot-spark-a" />
+            <circle cx="26"   cy="9.5"  r="1.1" fill="#D7E027" className="mascot-spark mascot-spark-b" />
+            <circle cx="2.4"  cy="20.5" r="1"   fill="#BCC416" className="mascot-spark mascot-spark-c" />
+            <circle cx="26.4" cy="23.5" r="1"   fill="#BCC416" className="mascot-spark mascot-spark-d" />
           </>
         )}
       </svg>
