@@ -1,20 +1,20 @@
 /**
- * แบบประเมินลูกค้า IR Plus WRS
+ * แบบประเมินลูกค้า IR Plus Website
  * สร้าง Google Form ลูกค้า 3 ตอน + ฟอร์มภายใน + Google Sheet ที่คำนวณ KPI และเกรดให้อัตโนมัติ
  *
  * วิธีใช้ (ทำครั้งเดียว):
  *   1. เปิด https://script.google.com แล้วกด "โปรเจ็กต์ใหม่"
  *   2. ลบโค้ดเดิม วางไฟล์นี้ทั้งไฟล์ แล้วกดบันทึก
  *   3. เลือกฟังก์ชัน setup ด้านบน แล้วกด "เรียกใช้" (Run) และกดอนุญาตสิทธิ์
- *   4. เปิดโฟลเดอร์ "IR Plus WRS · แบบประเมินลูกค้า" ใน Google Drive
+ *   4. เปิดโฟลเดอร์ "IR Plus Website · แบบประเมินลูกค้า" ใน Google Drive
  *
  * ตัวเลขทุกตัว (เป้าหมาย น้ำหนัก เกณฑ์เกรด) ตรงกับเอกสาร
- * "แนวทางประเมินผลและ KPI จากลูกค้า IR Plus WRS"
+ * "แนวทางประเมินผลและ KPI จากลูกค้า IR Plus Website"
  */
 
 const CFG = {
-  folderName: 'IR Plus WRS · แบบประเมินลูกค้า',
-  sheetTitle: 'KPI แบบประเมินลูกค้า IR Plus WRS',
+  folderName: 'IR Plus Website · แบบประเมินลูกค้า',
+  sheetTitle: 'KPI แบบประเมินลูกค้า IR Plus Website',
   part1Sheet: 'คำตอบตอน1',
   part2Sheet: 'คำตอบตอน2',
   part3Sheet: 'คำตอบตอน3',
@@ -104,7 +104,7 @@ function scale(f, title, lo, hi, loLabel, hiLabel, required, help) {
 }
 
 function buildPart1() {
-  const f = baseForm('แบบประเมินลูกค้า IR Plus · ตอนที่ 1',
+  const f = baseForm('แบบประเมินลูกค้า IR Plus Website · ตอนที่ 1',
     'ขอบคุณที่ใช้ระบบวางแผนเว็บไซต์กับ IR Plus\n' +
     'คำตอบของคุณช่วยให้ทีมปรับปรุงระบบและงานออกแบบให้ดีขึ้น');
 
@@ -128,7 +128,7 @@ function buildPart1() {
 
 // ตอน 2 ช่องตำแหน่งเพิ่มหลังผูกฟอร์มกับชีต คอลัมน์ในชีตจึงต่อท้าย (H) และสูตรเดิม (B, D–G) ไม่เลื่อน
 function buildPart2() {
-  const f = baseForm('แบบประเมินลูกค้า IR Plus · ตอนที่ 2',
+  const f = baseForm('แบบประเมินลูกค้า IR Plus Website · ตอนที่ 2',
     'แบบประเมินนี้ถามหลังคุณได้เห็นดีไซน์รอบแรก');
 
   f.addSectionHeaderItem().setTitle(RESPONDENT[0]).setHelpText(RESPONDENT[1]);
@@ -247,7 +247,7 @@ function buildKpiSheet(book) {
   const co = "'" + CFG.companySheet + "'!";
   const last = CFG.rows + 1;
 
-  sh.getRange('A1').setValue('KPI จากแบบประเมินลูกค้า IR Plus WRS').setFontSize(16).setFontWeight('bold');
+  sh.getRange('A1').setValue('KPI จากแบบประเมินลูกค้า IR Plus Website').setFontSize(16).setFontWeight('bold');
   sh.getRange('A2').setValue('คำนวณจากคำตอบลูกค้าเท่านั้น · เฉลี่ยรายบริษัทก่อน แล้วเฉลี่ยรวม · แก้ได้เฉพาะช่องสีเหลือง')
     .setFontColor('#5F6B7A');
 
@@ -528,7 +528,7 @@ const DEMO_HEADER = 'ลิงก์เว็บเดโมหรือไฟ�
 // ส่วนที่ 2 เว็บไซต์ที่เปิดใช้งานแล้ว: J 3.5, K 3.6, L 3.7, M 3.8
 // ส่วนที่ 3 การทำงานร่วมกับทีม: N 3.9, O 3.10, P 3.11, Q 3.12 (ข้อเสนอแนะ)
 function buildPart3() {
-  const f = baseForm('แบบประเมินลูกค้า IR Plus · ตอนที่ 3 ประเมินงานออกแบบ',
+  const f = baseForm('แบบประเมินลูกค้า IR Plus Website · ตอนที่ 3 ประเมินงานออกแบบ',
     'ขอบคุณที่ทำเว็บไซต์กับ IR Plus\n' +
     'แบบประเมินนี้มี 3 ส่วน ส่วนที่ 1 ถามถึงตอนที่ทีมนำเสนอแนวทางการออกแบบ ' +
     'ส่วนที่ 2 ถามถึงเว็บไซต์ที่เปิดใช้งานแล้ว และส่วนที่ 3 ถามถึงการทำงานร่วมกับทีม\n' +
@@ -881,7 +881,7 @@ const H2_ROWS = ['มีดีไซน์ทั้ง Desktop และมื�
 const checkGrid = (f, title, rows, help) => f.addGridItem().setTitle(title).setRows(rows).setColumns(CHECK).setRequired(true)
   .setHelpText(help || 'ตอบทีละข้อ · เลือก "ไม่เกี่ยวข้อง" ถ้าข้อนั้นไม่มีในงานนี้');
 function buildInternalForm() {
-  const f = baseForm('แบบประเมินภายใน IR Plus · งาน Art Director',
+  const f = baseForm('แบบประเมินภายใน IR Plus Website · งาน Art Director',
     'สำหรับทีมภายในเท่านั้น ห้ามส่งให้ลูกค้า\nผลใช้ประกอบการพัฒนางาน ไม่นับในเกรดทางการ');
   f.setConfirmationMessage('บันทึกแล้ว ขอบคุณครับ');
   f.addTextItem().setTitle('ชื่อโปรเจกต์ (ชื่อบริษัทลูกค้า)').setRequired(true)
@@ -1250,7 +1250,7 @@ function addGuide(book) {
   g.getRange('A13').setValue('แท็บในชีตนี้').setFontSize(13).setFontWeight('bold');
   head(14, ['แท็บ', 'มีอะไร', 'แก้ได้ไหม']);
   g.getRange(15, 1, 6, 3).setValues([
-    ['KPI', 'กล่องสรุปผล 3 ชุด และรายข้อ: ส่วน A เกรดระบบและทีม (ตอนที่ 1–2), ส่วน B เกรด Art Director (ตอนที่ 3), ส่วน C คะแนนจากภายใน', 'แก้ได้เฉพาะช่องสีเหลือง (ช่วงวันที่ เป้าหมาย น้ำหนัก และช่องนับให้ทีม)'],
+    ['KPI', 'กล่องสรุปผล 3 ชุด และรายข้อ: ส่วน A เกรดระบบ WRS และทีม (ตอนที่ 1–2), ส่วน B เกรด Art Director (ตอนที่ 3), ส่วน C คะแนนจากภายใน', 'แก้ได้เฉพาะช่องสีเหลือง (ช่วงวันที่ เป้าหมาย น้ำหนัก และช่องนับให้ทีม)'],
     ['ส่งลิงก์', 'ลิงก์ฟอร์มรายบริษัท ข้อความพร้อมส่ง และลิงก์ฟอร์มทั้งหมด', 'แก้ได้คอลัมน์ A และ E'],
     ['ประเมินภายใน', 'คะแนนรายข้อจากทีมภายใน และความเห็น', 'แก้ได้เฉพาะช่องสีเหลือง (เป้าหมาย)'],
     ['ข้อเสนอแนะ', 'ความเห็นลูกค้า และจำนวนคำตอบของข้อที่ไม่คิดคะแนน', 'ห้ามแก้'],
@@ -1276,7 +1276,7 @@ function addGuide(book) {
   // แท็บ KPI: หัวข้อส่วน, หัวคอลัมน์ที่อ่านง่าย, กล่องสรุป
   const k = book.getSheetByName(CFG.kpiSheet);
   k.getRange('A2').setValue('อ่านวิธีใช้ในแท็บ "วิธีใช้" · คำนวณจากคำตอบลูกค้า เฉลี่ยรายบริษัทก่อน แล้วเฉลี่ยรวม · แก้ได้เฉพาะช่องสีเหลือง');
-  k.getRange('A8').setValue('ส่วน A · เกรดระบบและทีม (ตอนที่ 1–2)').setFontSize(14).setFontWeight('bold');
+  k.getRange('A8').setValue('ส่วน A · เกรดระบบ WRS และทีม (ตอนที่ 1–2)').setFontSize(14).setFontWeight('bold');
   k.getRange('A32').setValue('ส่วน B · เกรด Art Director (ตอนที่ 3)').setFontSize(14).setFontWeight('bold');
   k.getRange('A54').setValue('ส่วน C · คะแนนจากภายใน (ไม่นับเกรด)').setFontSize(14).setFontWeight('bold');
   k.getRange('H9:J9').setValues([['น้ำหนักที่ใช้จริง (ข้อที่ยังไม่มีคำตอบ = 0)', 'นับให้ทีมออกแบบ (1 = นับ)', 'นับให้ทีมพัฒนา (1 = นับ)']]);
@@ -1286,7 +1286,7 @@ function addGuide(book) {
   k.getRange('L3').setValue('สรุปผล (ตามช่วงวันที่ B4–B5)').setFontSize(14).setFontWeight('bold');
   k.getRange('L4:N4').setValues([['ผลลัพธ์', 'คะแนน', 'เกรด']]);
   styleHeader(k.getRange('L4:N4'));
-  k.getRange('L5:L9').setValues([['เกรดระบบและทีม'], ['  ทีมออกแบบ'], ['  ทีมพัฒนา'], ['เกรด Art Director'], ['คะแนนจากภายใน']]);
+  k.getRange('L5:L9').setValues([['เกรดระบบ WRS และทีม'], ['  ทีมออกแบบ'], ['  ทีมพัฒนา'], ['เกรด Art Director'], ['คะแนนจากภายใน']]);
   k.getRange('M5:N9').setFormulas([['=B20', '=C20'], ['=B21', '=C21'], ['=B22', '=C22'], ['=B52', '=C52'], ['=B55', '="ไม่นับเกรด"']]);
   k.getRange('M5:M9').setNumberFormat('0.00');
   k.getRange('L5').setFontWeight('bold');
@@ -1426,4 +1426,27 @@ function deleteTestRows() {
     }
   });
   Logger.log('ลบแถวในชีต ' + sheetRows + ' แถว, ลบคำตอบในฟอร์ม ' + formResponses + ' รายการ');
+}
+
+// เปลี่ยนชื่อชุดแบบประเมินเป็น "IR Plus Website" (WRS เป็นแค่ระบบกรอกความต้องการ ไม่ใช่ชื่อทั้งโปรเจกต์)
+// เปลี่ยนเฉพาะชื่อและข้อความ ลิงก์และคำตอบเดิมไม่เปลี่ยน รันซ้ำได้
+function renameToWebsite() {
+  const book = SpreadsheetApp.openById(TEST_SHEET_ID);
+  const fix = t => t.replace('IR Plus WRS', 'IR Plus Website').replace(/IR Plus ·/, 'IR Plus Website ·');
+  const log = [];
+  const root = DriveApp.getFileById(book.getId()).getParents().next();
+  if (root.getName() !== CFG.folderName) { log.push('โฟลเดอร์: ' + root.getName() + ' → ' + CFG.folderName); root.setName(CFG.folderName); }
+  if (book.getName() !== CFG.sheetTitle) { log.push('ชีต: ' + book.getName() + ' → ' + CFG.sheetTitle); book.rename(CFG.sheetTitle); }
+  book.getSheetByName(CFG.kpiSheet).getRange('A1').setValue('KPI จากแบบประเมินลูกค้า IR Plus Website');
+  [CFG.part1Sheet, CFG.part2Sheet, CFG.part3Sheet, CFG.internalSheet].forEach(n => {
+    const sh = book.getSheetByName(n);
+    if (!sh || !sh.getFormUrl()) return;
+    const form = FormApp.openByUrl(sh.getFormUrl());
+    const file = DriveApp.getFileById(form.getId());
+    const title = fix(form.getTitle()), name = fix(file.getName());
+    if (title !== form.getTitle()) { log.push('ฟอร์ม: ' + form.getTitle() + ' → ' + title); form.setTitle(title); }
+    if (name !== file.getName()) file.setName(name);
+  });
+  addGuide(book); // หัวข้อ "เกรดระบบ WRS และทีม" ในแท็บ KPI และแท็บวิธีใช้
+  Logger.log(log.length ? log.join('\n') : 'ชื่อเป็นชุดใหม่อยู่แล้ว');
 }
