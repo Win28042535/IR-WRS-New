@@ -242,6 +242,10 @@ function buildCompanySheet(book) {
 
 /* ---------------- ชีต KPI ---------------- */
 
+// เกรดคิดจากงานของทีมออกแบบและ IR Plus เท่านั้น ไม่รวมงานฝั่ง IT (ระบบ AI)
+const LABEL_14 = 'คำแนะนำจาก AI (ไม่คิดคะแนน · ดูเป็นข้อมูล)';
+const NOTE_14 = 'ข้อ 1.4 ไม่คิดคะแนน (งานฝั่ง IT) น้ำหนักที่เหลือปรับให้รวมเป็น 100% เอง';
+
 function buildKpiSheet(book) {
   const sh = book.getSheetByName(CFG.kpiSheet);
   const co = "'" + CFG.companySheet + "'!";
@@ -265,20 +269,21 @@ function buildKpiSheet(book) {
   sh.getRange('B7').setFormula('=COUNTIF(' + co + 'G2:G' + last + ',">0")');
   sh.getRange('A4:A7').setFontWeight('bold');
 
-  sh.getRange('A9:J9').setValues([[
+  sh.getRange('A9:H9').setValues([[
     'ข้อ', 'ตัวชี้วัด', 'ค่าที่ได้', 'เป้าหมาย', 'คะแนน (0–100)', 'น้ำหนัก',
-    'คะแนน × น้ำหนัก', 'น้ำหนักที่ใช้จริง (ข้อที่ยังไม่มีคำตอบ = 0)', 'นับให้ทีมออกแบบ (1 = นับ)', 'นับให้ทีมพัฒนา (1 = นับ)',
+    'คะแนน × น้ำหนัก', 'น้ำหนักที่ใช้จริง (ข้อที่ยังไม่มีคำตอบ = 0)',
   ]]);
-  styleHeader(sh.getRange('A9:J9'));
+  styleHeader(sh.getRange('A9:H9'));
 
   const metrics = [
-    ['1.1', 'ความพอใจ (CSAT สัดส่วนที่ตอบ 4–5)', 'C', 0.8, 0.15, 1, 1],
-    ['1.2', 'ความง่าย (CES เฉลี่ยจาก 7)', 'D', 5.5, 0.15, 1, 1],
-    ['1.3', 'ความมั่นใจในสิ่งที่เลือก (เฉลี่ยจาก 7)', 'E', 5.5, 0.15, 1, 0],
-    ['1.4', 'คำแนะนำในระบบ (เฉลี่ยจาก 5)', 'F', 4, 0.05, 0, 1],
-    ['2.1', 'ดีไซน์ตรงกับที่เลือก (เฉลี่ยจาก 5)', 'H', 4, 0.20, 1, 0],
-    ['2.2', 'ไม่ต้องอธิบายซ้ำ (0–100)', 'I', 70, 0.15, 1, 1],
-    ['2.3', 'การแนะนำต่อ (NPS)', 'J', 30, 0.15, 1, 1],
+    ['1.1', 'ความพอใจ (CSAT สัดส่วนที่ตอบ 4–5)', 'C', 0.8, 0.15],
+    ['1.2', 'ความง่าย (CES เฉลี่ยจาก 7)', 'D', 5.5, 0.15],
+    ['1.3', 'ความมั่นใจในสิ่งที่เลือก (เฉลี่ยจาก 7)', 'E', 5.5, 0.15],
+    // 1.4 คำแนะนำจาก AI เป็นงานฝั่ง IT ไม่คิดคะแนน (น้ำหนัก 0) แสดงไว้ดูเป็นข้อมูล
+    ['1.4', LABEL_14, 'F', 4, 0],
+    ['2.1', 'ดีไซน์ตรงกับที่เลือก (เฉลี่ยจาก 5)', 'H', 4, 0.20],
+    ['2.2', 'ไม่ต้องอธิบายซ้ำ (0–100)', 'I', 70, 0.15],
+    ['2.3', 'การแนะนำต่อ (NPS)', 'J', 30, 0.15],
   ];
   metrics.forEach((m, i) => {
     const r = 10 + i;
@@ -289,11 +294,10 @@ function buildKpiSheet(book) {
     sh.getRange(r, 6).setValue(m[4]);
     sh.getRange(r, 7).setFormula('=IF(E' + r + '="",0,E' + r + '*F' + r + ')');
     sh.getRange(r, 8).setFormula('=IF(E' + r + '="",0,F' + r + ')');
-    sh.getRange(r, 9, 1, 2).setValues([[m[5], m[6]]]);
   });
   sh.getRange('A17:B17').setValues([['', 'รวมน้ำหนัก']]);
   sh.getRange('F17').setFormula('=SUM(F10:F16)');
-  sh.getRange('A17:J17').setFontWeight('bold').setBackground(CFG.soft);
+  sh.getRange('A17:H17').setFontWeight('bold').setBackground(CFG.soft);
 
   sh.getRange('C10:D10').setNumberFormat('0%');
   sh.getRange('C11:D14').setNumberFormat('0.00');
@@ -304,22 +308,17 @@ function buildKpiSheet(book) {
   sh.getRange('G10:H16').setNumberFormat('0.00');
   sh.getRange('D10:D16').setBackground(CFG.input);
   sh.getRange('F10:F16').setBackground(CFG.input);
-  sh.getRange('I10:J16').setBackground(CFG.input).setHorizontalAlignment('center');
   sh.getRange('A10:A16').setHorizontalAlignment('center');
 
   // ผลรวม: ถ้าข้อไหนยังไม่มีคำตอบ น้ำหนักที่เหลือจะถูกปรับให้รวมเป็น 100% เอง
   sh.getRange('A19:C19').setValues([['ผลลัพธ์', 'คะแนน', 'เกรด']]);
   styleHeader(sh.getRange('A19:C19'));
-  sh.getRange('A20:A22').setValues([['KPI รวม'], ['ทีมออกแบบ'], ['ทีมพัฒนา']]).setFontWeight('bold');
+  sh.getRange('A20').setValue('KPI รวม').setFontWeight('bold');
   sh.getRange('B20').setFormula('=IF(SUM(H10:H16)=0,"",SUM(G10:G16)/SUM(H10:H16))');
-  sh.getRange('B21').setFormula('=IF(SUMPRODUCT(H10:H16,I10:I16)=0,"",SUMPRODUCT(G10:G16,I10:I16)/SUMPRODUCT(H10:H16,I10:I16))');
-  sh.getRange('B22').setFormula('=IF(SUMPRODUCT(H10:H16,J10:J16)=0,"",SUMPRODUCT(G10:G16,J10:J16)/SUMPRODUCT(H10:H16,J10:J16))');
-  ['B20', 'B21', 'B22'].forEach(cell => {
-    sh.getRange('C' + cell.slice(1)).setFormula(gradeFormula(cell));
-  });
-  sh.getRange('B20:B22').setNumberFormat('0.00');
+  sh.getRange('C20').setFormula(gradeFormula('B20'));
+  sh.getRange('B20').setNumberFormat('0.00');
   sh.getRange('B20:C20').setFontSize(14).setFontWeight('bold');
-  sh.getRange('C20:C22').setHorizontalAlignment('center').setFontWeight('bold');
+  sh.getRange('C20').setHorizontalAlignment('center').setFontWeight('bold');
 
   sh.getRange('A24:C24').setValues([['คะแนน', 'เกรด', 'ความหมาย']]);
   styleHeader(sh.getRange('A24:C24'));
@@ -331,9 +330,9 @@ function buildKpiSheet(book) {
   ]);
   sh.getRange('B25:B28').setHorizontalAlignment('center');
   sh.getRange('A30').setValue('ให้เกรดเมื่อมีบริษัทตอบตอนที่ 1 อย่างน้อย ' + CFG.minCompanies +
-    ' บริษัท · ช่องสีเหลืองคอลัมน์ I–J: 1 = นับในเกรดของทีมนั้น').setFontColor('#5F6B7A');
+    ' บริษัท · ' + NOTE_14).setFontColor('#5F6B7A');
 
-  const grades = sh.getRange('C20:C22');
+  const grades = sh.getRange('C20');
   const rules = [['A', '#D9EAD3'], ['B', '#DDEBF7'], ['C', '#FFF2CC'], ['D', '#F4CCCC']].map(g =>
     SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(g[0]).setBackground(g[1]).setRanges([grades]).build());
   sh.setConditionalFormatRules(rules);
@@ -626,24 +625,24 @@ function addPart3(book) {
     .setFontSize(14).setFontWeight('bold');
   k.getRange('A33').setValue('บริษัทที่ตอบตอนที่ 3').setFontWeight('bold');
   k.getRange('B33').setFormula('=COUNTIF(' + coRef + 'K2:K' + last + ',">0")');
-  k.getRange('A36:I36').setValues([[
+  k.getRange('A36:H36').setValues([[
     'ข้อ', 'ตัวชี้วัด', 'ค่าที่ได้', 'เป้าหมาย', 'คะแนน (0–100)', 'น้ำหนัก',
-    'คะแนน × น้ำหนัก', 'น้ำหนักที่ใช้จริง (ข้อที่ยังไม่มีคำตอบ = 0)', 'นับให้ทีมพัฒนา (1 = นับ)',
+    'คะแนน × น้ำหนัก', 'น้ำหนักที่ใช้จริง (ข้อที่ยังไม่มีคำตอบ = 0)',
   ]]);
-  styleHeader(k.getRange('A36:I36'));
+  styleHeader(k.getRange('A36:H36'));
   const avgFmt = '0.00', intFmt = '0', npsFmt = '+0;-0;0';
   const metrics = [
-    ['3.1', 'แนวทางสะท้อนตัวตนบริษัท (เฉลี่ยจาก 7)', 'L', 5.5, 0.15, 0, avgFmt],
-    ['3.2', 'ความน่าเชื่อถือ (เฉลี่ยจาก 5)', 'M', 4, 0.10, 0, avgFmt],
-    ['3.3', 'เข้าใจโจทย์ (เฉลี่ยจาก 5)', 'N', 4, 0.075, 0, avgFmt],
-    ['3.4', 'การนำเสนอและคำแนะนำ (เฉลี่ยจาก 5)', 'O', 4, 0.10, 0, avgFmt],
-    ['3.5', 'เว็บจริงตรงแนวทาง (เฉลี่ยจาก 5)', 'P', 4, 0.10, 1, avgFmt],
-    ['3.6', 'ใช้งานบนมือถือ (เฉลี่ยจาก 5)', 'Q', 4, 0.075, 0, avgFmt],
-    ['3.7', 'นักลงทุนหาข้อมูลง่าย (เฉลี่ยจาก 5)', 'R', 4, 0.075, 0, avgFmt],
-    ['3.8', 'ความภูมิใจ (แบบ NPS)', 'S', 30, 0.10, 0, npsFmt],
-    ['3.9', 'ปรับตาม feedback (เฉลี่ยจาก 5)', 'T', 4, 0.05, 0, avgFmt],
-    ['3.10', 'ตรงเวลาตลอดโปรเจกต์ (0–100)', 'U', 80, 0.075, 0, intFmt],
-    ['3.11', 'รอบแก้ไม่เกินที่ตกลง (% ของบริษัท ไม่นับ "ไม่แน่ใจ")', 'V', 80, 0.10, 0, intFmt],
+    ['3.1', 'แนวทางสะท้อนตัวตนบริษัท (เฉลี่ยจาก 7)', 'L', 5.5, 0.15, avgFmt],
+    ['3.2', 'ความน่าเชื่อถือ (เฉลี่ยจาก 5)', 'M', 4, 0.10, avgFmt],
+    ['3.3', 'เข้าใจโจทย์ (เฉลี่ยจาก 5)', 'N', 4, 0.075, avgFmt],
+    ['3.4', 'การนำเสนอและคำแนะนำ (เฉลี่ยจาก 5)', 'O', 4, 0.10, avgFmt],
+    ['3.5', 'เว็บจริงตรงแนวทาง (เฉลี่ยจาก 5)', 'P', 4, 0.10, avgFmt],
+    ['3.6', 'ใช้งานบนมือถือ (เฉลี่ยจาก 5)', 'Q', 4, 0.075, avgFmt],
+    ['3.7', 'นักลงทุนหาข้อมูลง่าย (เฉลี่ยจาก 5)', 'R', 4, 0.075, avgFmt],
+    ['3.8', 'ความภูมิใจ (แบบ NPS)', 'S', 30, 0.10, npsFmt],
+    ['3.9', 'ปรับตาม feedback (เฉลี่ยจาก 5)', 'T', 4, 0.05, avgFmt],
+    ['3.10', 'ตรงเวลาตลอดโปรเจกต์ (0–100)', 'U', 80, 0.075, intFmt],
+    ['3.11', 'รอบแก้ไม่เกินที่ตกลง (% ของบริษัท ไม่นับ "ไม่แน่ใจ")', 'V', 80, 0.10, intFmt],
   ];
   k.getRange(37, 1, metrics.length, 1).setNumberFormat('@'); // กัน "3.10" กลายเป็นตัวเลข 3.1
   metrics.forEach((m, i) => {
@@ -655,20 +654,18 @@ function addPart3(book) {
     k.getRange(r, 6).setValue(m[4]);
     k.getRange(r, 7).setFormula('=IF(E' + r + '="",0,E' + r + '*F' + r + ')');
     k.getRange(r, 8).setFormula('=IF(E' + r + '="",0,F' + r + ')');
-    k.getRange(r, 9).setValue(m[5]);
-    k.getRange(r, 3, 1, 2).setNumberFormat(m[6]);
+    k.getRange(r, 3, 1, 2).setNumberFormat(m[5]);
   });
   const lastM = 36 + metrics.length; // แถว 47 (แถว 48 ว่างไว้)
   k.getRange('B49').setValue('รวมน้ำหนัก');
   k.getRange('F49').setFormula('=SUM(F37:F48)');
-  k.getRange('A49:I49').setFontWeight('bold').setBackground(CFG.soft);
+  k.getRange('A49:H49').setFontWeight('bold').setBackground(CFG.soft);
   k.getRange('E37:E' + lastM).setNumberFormat('0.0');
   k.getRange('F37:F49').setNumberFormat('0.0%');
   k.getRange('G37:G' + lastM).setNumberFormat('0.00');
   k.getRange('H37:H' + lastM).setNumberFormat('0.0%');
   k.getRange('D37:D' + lastM).setBackground(CFG.input);
   k.getRange('F37:F' + lastM).setBackground(CFG.input);
-  k.getRange('I37:I' + lastM).setBackground(CFG.input).setHorizontalAlignment('center');
   k.getRange('A37:A' + lastM).setHorizontalAlignment('center');
 
   k.getRange('A51:C51').setValues([['ผลลัพธ์', 'คะแนน', 'เกรด']]);
@@ -678,13 +675,7 @@ function addPart3(book) {
   k.getRange('C52').setFormula(gradeFormula('B52', '$B$33'));
   k.getRange('B52:C52').setFontSize(14).setFontWeight('bold');
   k.getRange('C52').setHorizontalAlignment('center');
-  k.getRange('A53').setValue('ข้อ 3.5 นับในเกรดทีมพัฒนาด้วย (คอลัมน์ I = 1) · ' +
-    'ข้อ 3.12 ไม่คิดคะแนน ดูในแท็บข้อเสนอแนะ').setFontColor('#5F6B7A');
-
-  // เกรดทีมพัฒนา: รวมข้อ 3.5 เข้าไปด้วย
-  const devW = 'SUMPRODUCT(H10:H16,J10:J16)+SUMPRODUCT(H37:H48,I37:I48)';
-  const devS = 'SUMPRODUCT(G10:G16,J10:J16)+SUMPRODUCT(G37:G48,I37:I48)';
-  k.getRange('B22').setFormula('=IF(' + devW + '=0,"",(' + devS + ')/(' + devW + '))');
+  k.getRange('A53').setValue('ข้อ 3.12 ไม่คิดคะแนน ดูในแท็บข้อเสนอแนะ').setFontColor('#5F6B7A');
 
   const rules = k.getConditionalFormatRules().filter(rule => rule.getRanges().every(g => g.getRow() < 32));
   [['A', '#D9EAD3'], ['B', '#DDEBF7'], ['C', '#FFF2CC'], ['D', '#F4CCCC']].forEach(g => rules.push(
@@ -1250,7 +1241,7 @@ function addGuide(book) {
   g.getRange('A13').setValue('แท็บในชีตนี้').setFontSize(13).setFontWeight('bold');
   head(14, ['แท็บ', 'มีอะไร', 'แก้ได้ไหม']);
   g.getRange(15, 1, 6, 3).setValues([
-    ['KPI', 'กล่องสรุปผล 3 ชุด และรายข้อ: ส่วน A เกรดระบบ WRS และทีม (ตอนที่ 1–2), ส่วน B เกรด Art Director (ตอนที่ 3), ส่วน C คะแนนจากภายใน', 'แก้ได้เฉพาะช่องสีเหลือง (ช่วงวันที่ เป้าหมาย น้ำหนัก และช่องนับให้ทีม)'],
+    ['KPI', 'กล่องสรุปผล 3 ชุด และรายข้อ: ส่วน A เกรดระบบ WRS และทีม (ตอนที่ 1–2), ส่วน B เกรด Art Director (ตอนที่ 3), ส่วน C คะแนนจากภายใน', 'แก้ได้เฉพาะช่องสีเหลือง (ช่วงวันที่ เป้าหมาย และน้ำหนัก)'],
     ['ส่งลิงก์', 'ลิงก์ฟอร์มรายบริษัท ข้อความพร้อมส่ง และลิงก์ฟอร์มทั้งหมด', 'แก้ได้คอลัมน์ A และ E'],
     ['ประเมินภายใน', 'คะแนนรายข้อจากทีมภายใน และความเห็น', 'แก้ได้เฉพาะช่องสีเหลือง (เป้าหมาย)'],
     ['ข้อเสนอแนะ', 'ความเห็นลูกค้า และจำนวนคำตอบของข้อที่ไม่คิดคะแนน', 'ห้ามแก้'],
@@ -1279,24 +1270,23 @@ function addGuide(book) {
   k.getRange('A8').setValue('ส่วน A · เกรดระบบ WRS และทีม (ตอนที่ 1–2)').setFontSize(14).setFontWeight('bold');
   k.getRange('A32').setValue('ส่วน B · เกรด Art Director (ตอนที่ 3)').setFontSize(14).setFontWeight('bold');
   k.getRange('A54').setValue('ส่วน C · คะแนนจากภายใน (ไม่นับเกรด)').setFontSize(14).setFontWeight('bold');
-  k.getRange('H9:J9').setValues([['น้ำหนักที่ใช้จริง (ข้อที่ยังไม่มีคำตอบ = 0)', 'นับให้ทีมออกแบบ (1 = นับ)', 'นับให้ทีมพัฒนา (1 = นับ)']]);
-  k.getRange('H36:I36').setValues([['น้ำหนักที่ใช้จริง (ข้อที่ยังไม่มีคำตอบ = 0)', 'นับให้ทีมพัฒนา (1 = นับ)']]);
-  k.getRange('A30').setValue('ให้เกรดเมื่อมีบริษัทตอบตอนที่ 1 อย่างน้อย ' + CFG.minCompanies + ' บริษัท').setFontColor('#5F6B7A');
+  k.getRange('H9').setValue('น้ำหนักที่ใช้จริง (ข้อที่ยังไม่มีคำตอบ = 0)');
+  k.getRange('H36').setValue('น้ำหนักที่ใช้จริง (ข้อที่ยังไม่มีคำตอบ = 0)');
+  k.getRange('A30').setValue('ให้เกรดเมื่อมีบริษัทตอบตอนที่ 1 อย่างน้อย ' + CFG.minCompanies + ' บริษัท · ' + NOTE_14).setFontColor('#5F6B7A');
   k.getRange('L3:N10').clear();
   k.getRange('L3').setValue('สรุปผล (ตามช่วงวันที่ B4–B5)').setFontSize(14).setFontWeight('bold');
   k.getRange('L4:N4').setValues([['ผลลัพธ์', 'คะแนน', 'เกรด']]);
   styleHeader(k.getRange('L4:N4'));
-  k.getRange('L5:L9').setValues([['เกรดระบบ WRS และทีม'], ['  ทีมออกแบบ'], ['  ทีมพัฒนา'], ['เกรด Art Director'], ['คะแนนจากภายใน']]);
-  k.getRange('M5:N9').setFormulas([['=B20', '=C20'], ['=B21', '=C21'], ['=B22', '=C22'], ['=B52', '=C52'], ['=B55', '="ไม่นับเกรด"']]);
-  k.getRange('M5:M9').setNumberFormat('0.00');
-  k.getRange('L5').setFontWeight('bold');
-  k.getRange('L8').setFontWeight('bold');
-  k.getRange('N5:N9').setHorizontalAlignment('center');
-  k.getRange('L10').setValue('ส่วน A อยู่แถว 8 · ส่วน B แถว 32 · ส่วน C แถว 54').setFontColor('#5F6B7A');
-  k.getRange('L4:N9').setBorder(true, true, true, true, true, true, '#C9D3DE', SpreadsheetApp.BorderStyle.SOLID);
+  k.getRange('L5:L7').setValues([['เกรดระบบ WRS และทีม'], ['เกรด Art Director'], ['คะแนนจากภายใน']]);
+  k.getRange('M5:N7').setFormulas([['=B20', '=C20'], ['=B52', '=C52'], ['=B55', '="ไม่นับเกรด"']]);
+  k.getRange('M5:M7').setNumberFormat('0.00');
+  k.getRange('L5:L6').setFontWeight('bold');
+  k.getRange('N5:N7').setHorizontalAlignment('center');
+  k.getRange('L8').setValue('ส่วน A อยู่แถว 8 · ส่วน B แถว 32 · ส่วน C แถว 54').setFontColor('#5F6B7A');
+  k.getRange('L4:N7').setBorder(true, true, true, true, true, true, '#C9D3DE', SpreadsheetApp.BorderStyle.SOLID);
   const rules = k.getConditionalFormatRules().filter(r => r.getRanges().every(x => x.getColumn() < 12));
   [['A', '#D9EAD3'], ['B', '#DDEBF7'], ['C', '#FFF2CC'], ['D', '#F4CCCC']].forEach(x => rules.push(
-    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(x[0]).setBackground(x[1]).setRanges([k.getRange('N5:N8')]).build()));
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(x[0]).setBackground(x[1]).setRanges([k.getRange('N5:N6')]).build()));
   k.setConditionalFormatRules(rules);
   k.setColumnWidth(11, 24);
   k.setColumnWidth(12, 200);
@@ -1449,4 +1439,21 @@ function renameToWebsite() {
   });
   addGuide(book); // หัวข้อ "เกรดระบบ WRS และทีม" ในแท็บ KPI และแท็บวิธีใช้
   Logger.log(log.length ? log.join('\n') : 'ชื่อเป็นชุดใหม่อยู่แล้ว');
+}
+
+// ตัดเกรดทีมพัฒนา (IT) ออกจากชีตที่ใช้งานอยู่ และเลิกคิดคะแนนข้อ 1.4
+// ไม่แตะฟอร์ม ลิงก์ หรือคำตอบ รันซ้ำได้
+function removeDevTeam() {
+  const book = SpreadsheetApp.openById(TEST_SHEET_ID);
+  const k = book.getSheetByName(CFG.kpiSheet);
+  k.getRange('I9:J17').clear();
+  k.getRange('B13').setValue(LABEL_14);
+  k.getRange('F13').setValue(0);
+  k.getRange('A21:C22').clear();
+  k.getRange('I36:I49').clear();
+  k.getRange('A53').setValue('ข้อ 3.12 ไม่คิดคะแนน ดูในแท็บข้อเสนอแนะ');
+  addGuide(book);
+  Logger.log('ส่วน A: ' + k.getRange('B20').getDisplayValue() + ' ' + k.getRange('C20').getDisplayValue() +
+    ' · รวมน้ำหนัก ' + k.getRange('F17').getDisplayValue() + ' · กล่องสรุป ' +
+    JSON.stringify(k.getRange('L5:N7').getDisplayValues()));
 }
