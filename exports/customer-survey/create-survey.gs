@@ -1457,3 +1457,48 @@ function removeDevTeam() {
     ' · รวมน้ำหนัก ' + k.getRange('F17').getDisplayValue() + ' · กล่องสรุป ' +
     JSON.stringify(k.getRange('L5:N7').getDisplayValues()));
 }
+
+// ชื่อบริษัทที่พิมพ์เองอาจมีช่องว่างหน้า/หลัง (เช่น " CBG ") ทำให้จับคู่ข้ามตอนไม่ได้
+// ตัวนี้ทำงานเองทุกครั้งที่มีคนส่งฟอร์ม (ติดตั้งด้วย cleanupResponses)
+function trimCompanyOnSubmit(e) {
+  const cell = e.range.getSheet().getRange(e.range.getRow(), 2);
+  const v = cell.getValue();
+  if (typeof v === 'string' && v !== v.trim()) cell.setValue(v.trim());
+}
+
+// คำตอบที่ทีมทดลองกรอกเองก่อนมีลูกค้าจริง (ไม่ได้ขึ้นต้นด้วย "ทดสอบ" deleteTestRows จึงไม่ลบ)
+const SELF_TEST_COMPANIES = ['ออนไลน์แอสเซ็ท'];
+
+// ลบคำตอบทดลองของทีม (SELF_TEST_COMPANIES) ทั้งในฟอร์มและชีต, ตัดช่องว่างหน้า/หลังชื่อบริษัททุกแถว
+// และติดตั้งตัวตัดช่องว่างอัตโนมัติตอนส่งฟอร์ม รันซ้ำได้
+function cleanupResponses() {
+  const book = SpreadsheetApp.openById(TEST_SHEET_ID);
+  const isSelfTest = v => SELF_TEST_COMPANIES.indexOf(String(v).trim()) >= 0;
+  const log = [];
+  [CFG.part1Sheet, CFG.part2Sheet, CFG.part3Sheet, CFG.internalSheet].forEach(n => {
+    const sh = book.getSheetByName(n);
+    if (!sh || !sh.getFormUrl()) return;
+    const form = FormApp.openByUrl(sh.getFormUrl());
+    const companyItem = form.getItems(FormApp.ItemType.TEXT)[0];
+    form.getResponses().forEach(r => {
+      const ir = r.getResponseForItem(companyItem);
+      if (ir && isSelfTest(ir.getResponse())) { form.deleteResponse(r.getId()); log.push(n + ': ลบคำตอบในฟอร์ม ' + ir.getResponse()); }
+    });
+    if (sh.getMaxRows() <= sh.getLastRow()) sh.insertRowAfter(sh.getMaxRows());
+    const values = sh.getRange(1, 2, sh.getLastRow(), 1).getValues();
+    for (let i = values.length - 1; i >= 1; i--) {
+      const v = values[i][0];
+      if (isSelfTest(v)) { sh.deleteRow(i + 1); log.push(n + ': ลบแถว ' + v); }
+      else if (typeof v === 'string' && v !== v.trim()) {
+        sh.getRange(i + 1, 2).setValue(v.trim());
+        log.push(n + ': ตัดช่องว่าง "' + v + '" → "' + v.trim() + '"');
+      }
+    }
+  });
+  const has = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'trimCompanyOnSubmit');
+  if (!has) {
+    ScriptApp.newTrigger('trimCompanyOnSubmit').forSpreadsheet(book).onFormSubmit().create();
+    log.push('ติดตั้งตัวตัดช่องว่างตอนส่งฟอร์มแล้ว');
+  }
+  Logger.log(log.length ? log.join('\n') : 'ไม่มีอะไรต้องแก้');
+}
