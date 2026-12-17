@@ -250,13 +250,11 @@ function SentDialog({ req, frozen, onClose }: { req: any; frozen: boolean; onClo
             <span className="text-ir-t3">เลขอ้างอิง</span>
             <RefPill id={req.id} />
           </p>
-          <p className="mt-1 text-small text-ir-t3">ใช้อ้างอิงเวลาติดต่อทีมเรื่อง Requirement นี้</p>
         </div>
 
         {/* share / download kept quiet; "เสร็จสิ้น" is the one main button */}
-        <div className="rise-in no-print mt-4 flex items-center justify-center gap-1" style={rise(420)}>
+        <div className="rise-in no-print mt-4 flex items-center justify-center gap-2" style={rise(420)}>
           <ShareSheetButton source={req} refNo={req.id} quiet />
-          <span aria-hidden="true" className="text-ir-border-hi">·</span>
           <SaveSheetButton source={req} kind="pdf" refNo={req.id} view="doc" text="ดาวน์โหลด" quiet />
         </div>
         <div className="rise-in no-print mt-5 flex justify-center" style={rise(500)}>

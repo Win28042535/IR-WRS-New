@@ -12,8 +12,8 @@ import { useGoogleFont } from "@/lib/useGoogleFont";
 import type { SheetView } from "@/lib/moodboardExport";
 
 // `view` = which summary view the file draws (the one on screen): document or moodboard
-/** quiet: a small text button with an icon, no border (page after sending) */
-const QUIET = "inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-small font-semibold text-ir-t2 transition-colors hover:bg-ir-sunken hover:text-ir-t1 focus-ring";
+/** quiet: small, a soft grey fill, no border (page after sending) */
+const QUIET = "inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-ir-sunken px-3.5 text-small font-semibold text-ir-t2 transition-colors hover:bg-ir-border-soft hover:text-ir-t1 focus-ring";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function SaveSheetButton({ source, kind, refNo, view = "doc", className = "", text, quiet = false }: { source: any; kind: "pdf" | "png"; refNo?: string; view?: SheetView; className?: string; text?: string; quiet?: boolean }) {
