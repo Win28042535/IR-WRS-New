@@ -175,12 +175,13 @@ export function RankPicker({
       setDrag(null);
       return;
     }
-    if (!p.touchGrip) toggle(p.id);
+    if (!p.touchGrip && !selected.includes(p.id)) toggle(p.id);
   };
   const onCancel = () => { press.current = null; auto.stop(); setDrag(null); };
   const onKey = (e: KeyboardEvent<HTMLElement>, id: string) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(id); return; }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!selected.includes(id)) toggle(id); return; }
     if (!selected.includes(id)) return;
+    if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); toggle(id); return; }
     if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); shift(id, -1); }
     if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); shift(id, 1); }
   };
@@ -199,8 +200,10 @@ export function RankPicker({
         {!hideCount && <span className="ml-auto"><PickCount count={selected.length} max={max} unit={unit} /></span>}
       </div>}
 
-      <div className={`${hideCount && !title && !hint ? "" : "mt-3 "}grid gap-2.5 ${cols}`}>
-        {items.map((it, i) => {
+      {/* As on the live site (17 Dec 2026): picked cards first, in rank order, then the rest.
+          A picked card has its number, the #1 pill, ⋮⋮ and ×; an open card its icon and +. */}
+      <div className={`${hideCount && !title && !hint ? "" : "mt-3 "}grid gap-3 ${cols}`}>
+        {[...selected.map((id) => items.find((it) => it.id === id)!), ...items.filter((it) => !selected.includes(it.id))].map((it, i) => {
           const order = drag?.over ? moveTo(selected, drag.id, drag.over) : selected;
           const rank = order.indexOf(it.id) + 1;
           const on = rank > 0;
@@ -208,65 +211,80 @@ export function RankPicker({
           const dragging = drag?.id === it.id;
           const target = drag?.over === it.id;
           const resting = !!drag && on && !dragging && !target;
+          const canDrag = on && selected.length > 1;
           const Icon = it.icon;
           return (
             // The slot: while its card is lifted it shows where the card came from.
-            <div key={it.id} className={`relative flex min-w-0 rounded-xl ${dragging ? "border-2 border-dashed border-ir-select/70 bg-primary-50/50" : ""} ${itemClassName?.(it.id, i) ?? ""}`}>
+            <div key={it.id} className={`relative flex min-w-0 rounded-[18px] ${dragging ? "border-[1.5px] border-dashed border-[#cfd2c9] bg-[#eeefea] shadow-[inset_0_2px_6px_rgba(23,25,22,0.07)]" : ""} ${itemClassName?.(it.id, i) ?? ""}`}>
             <div
               ref={(el) => { cardRefs.current[it.id] = el; }}
               role="button"
               data-rank-id={it.id}
+              data-rank-card
+              data-selected={on}
               tabIndex={dim ? -1 : 0}
               aria-pressed={on}
               aria-disabled={dim || undefined}
-              aria-label={`${it.label}${on ? ` ลำดับที่ ${rank}` : ""}`}
-              onPointerDown={(e) => !dim && onDown(e, it.id)}
+              aria-label={on ? `${it.label} ลำดับที่ ${rank} จาก ${selected.length} กดลูกศรเพื่อย้ายลำดับ Delete เพื่อเอาออก` : `เลือก ${it.label}`}
+              onPointerDown={(e) => { if (!dim && !(e.target as HTMLElement).closest("button")) onDown(e, it.id); }}
               onPointerMove={onMove}
               onPointerUp={onUp}
               onPointerCancel={onCancel}
               onKeyDown={(e) => !dim && onKey(e, it.id)}
-              style={dragging ? { transform: `translate(${drag.dx}px, ${drag.dy}px) scale(1.04) rotate(1.5deg)` } : undefined}
+              style={dragging ? { transform: `translate(${drag.dx}px, ${drag.dy}px) scale(1.03)` } : undefined}
               className={[
-                "rk-card group relative flex min-h-[80px] w-full select-none items-center gap-3 rounded-xl border px-3.5 py-3 text-left outline-none max-[359px]:gap-2 max-[359px]:px-3",
-                "focus-ring",
-                dragging ? "z-30 cursor-grabbing shadow-e4 ring-2 ring-ir-select" : "transition-[background-color,border-color,box-shadow,opacity,transform] duration-fast",
-                resting ? "opacity-70" : "",
+                "rk-card group relative flex min-h-[92px] w-full select-none items-center gap-3 rounded-[18px] border px-4 py-3.5 text-left outline-none",
+                "focus-visible:ring-2 focus-visible:ring-[#b9e604] focus-visible:ring-offset-2",
+                dragging ? "z-30 cursor-grabbing shadow-[0_18px_40px_rgba(23,25,22,0.16)]" : "transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
+                resting ? "opacity-80" : "",
                 flash === it.id ? "rk-landed" : "",
                 on
-                  ? `cursor-grab border-ir-select bg-primary-50 shadow-selected ${e2(dragging)}`
+                  ? `border-[#a7be42] bg-[#f8fce9] ${dragging ? "" : "shadow-[0_0_0_2px_rgba(185,230,4,0.12)]"} ${canDrag ? "cursor-grab" : ""}`
                   : dim
-                    ? "cursor-not-allowed border-ir-border-soft bg-ir-card-idle opacity-45"
-                    : "cursor-pointer border-ir-border-soft bg-ir-card-idle hover:border-ir-select-soft hover:bg-white active:scale-[0.99]",
-                target ? "outline-2 outline-dashed outline-offset-2 outline-ir-select" : "",
+                    ? "cursor-not-allowed border-[#ececea] bg-[#fcfcfb] opacity-40"
+                    : "cursor-pointer border-[#ececea] bg-[#fcfcfb] hover:border-[#c8d58e] hover:bg-white",
+                target ? "outline-2 outline-dashed outline-offset-2 outline-[#a7be42]" : "",
               ].join(" ")}
             >
-              {target && <span className="rk-drop-hint pointer-events-none absolute -top-3 left-4 z-10 rounded-full bg-ir-dark px-2.5 py-0.5 text-caption font-semibold text-ir-accent">วางที่นี่</span>}
-              {/* Drag handle on the leading edge, before the number (same as the homepage
-                  step); every screen size; on touch this is where a drag starts. Unpicked
-                  cards keep the same space empty so the titles line up. */}
+              {target && <span className="rk-drop-hint pointer-events-none absolute -top-3 left-4 z-10 rounded-full bg-[#171916] px-2.5 py-0.5 text-[11px] font-semibold text-[#b9e604]">วางเป็นลำดับที่ {order.indexOf(drag!.id) + 1}</span>}
+              <span className="relative grid size-10 shrink-0 place-items-center">
+                {on ? (
+                  <span key={rank} className="rk-no grid size-10 place-items-center rounded-full bg-[#171916] font-mono text-sm font-bold text-white">{rank}</span>
+                ) : (
+                  <span className={`transition-opacity duration-200 ${dim ? "opacity-60" : "opacity-60 group-hover:opacity-100"}`}>{Icon && <Icon width={24} height={24} className="text-[#171916]" />}</span>
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className={`text-sm font-semibold leading-5 transition-colors duration-200 ${on ? "text-[#171916]" : `text-[#6b7066] ${dim ? "" : "group-hover:text-[#171916]"}`}`}>{thaiUnits(it.label).map((u, k) => <Fragment key={k}>{k ? <wbr /> : null}<span className="whitespace-nowrap">{u}</span></Fragment>)}</span>
+                  {rank === 1 && (
+                    <span className="rk-first pointer-events-none inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#b9e604] px-2.5 py-0.5 text-[10px] font-semibold leading-4 text-[#171916]">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-2.5 fill-current"><path d="M11.5 2.3a.55.55 0 0 1 1 0l2.6 5.3 5.8.8a.55.55 0 0 1 .3.95l-4.2 4.1 1 5.8a.55.55 0 0 1-.8.6L12 17.1l-5.2 2.75a.55.55 0 0 1-.8-.6l1-5.8L2.8 9.35a.55.55 0 0 1 .3-.95l5.8-.8Z" /></svg>
+                      {topLabel}
+                    </span>
+                  )}
+                </span>
+                {it.desc && <span className={`mt-1 block text-[11px] leading-4 transition-colors duration-200 ${on ? "text-[#777c73]" : `text-[#a3a79f] ${dim ? "" : "group-hover:text-[#777c73]"}`}`}>{thaiUnits(it.desc).map((u, k) => <Fragment key={k}>{k ? <wbr /> : null}<span className="whitespace-nowrap">{u}</span></Fragment>)}</span>}
+              </span>
               {on ? (
-                <span
-                  aria-hidden="true"
-                  onPointerDown={(e) => { e.stopPropagation(); onDown(e, it.id, true); }}
-                  className="-ml-1.5 -mr-1.5 grid h-12 w-8 max-[359px]:w-6 shrink-0 cursor-grab touch-none place-items-center rounded-md text-ir-t2 transition-colors hover:bg-black/[0.05] active:bg-black/[0.07]"
-                >
-                  <svg width={12} height={18} viewBox="0 0 14 20" fill="currentColor"><circle cx="4" cy="4" r="1.6" /><circle cx="10" cy="4" r="1.6" /><circle cx="4" cy="10" r="1.6" /><circle cx="10" cy="10" r="1.6" /><circle cx="4" cy="16" r="1.6" /><circle cx="10" cy="16" r="1.6" /></svg>
+                <span className="-my-3.5 flex shrink-0 items-center gap-0.5 self-stretch">
+                  {canDrag && (
+                    <span data-drag-handle aria-hidden="true" onPointerDown={(e) => { e.stopPropagation(); onDown(e, it.id, true); }}
+                      className="grid size-8 cursor-grab touch-none place-items-center rounded-full text-[#a3a79f] transition-colors group-hover:text-[#697066] pointer-coarse:size-11 pointer-coarse:text-[#697066]">
+                      <svg width={16} height={16} viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="5" r="1.6" /><circle cx="15" cy="5" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="19" r="1.6" /><circle cx="15" cy="19" r="1.6" /></svg>
+                    </span>
+                  )}
+                  <span className="-mr-4 flex items-center self-stretch pl-1 pr-2.5">
+                    <button type="button" aria-label={`นำ ${it.label} ออก`} onClick={() => toggle(it.id)}
+                      className="grid size-9 cursor-pointer place-items-center rounded-full text-[#8e938a] transition-colors hover:bg-white hover:text-[#b42318]">
+                      <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                    </button>
+                  </span>
                 </span>
               ) : (
-                <span aria-hidden="true" className="-ml-1.5 -mr-1.5 w-8 max-[359px]:w-6 shrink-0" />
-              )}
-              {on ? (
-                <span key={rank} className="rk-no grid h-10 w-10 max-[359px]:h-8 max-[359px]:w-8 max-[359px]:text-small shrink-0 place-items-center rounded-full bg-ir-dark font-mono text-body font-bold text-white">{rank}</span>
-              ) : (
-                <span className="grid h-10 w-10 max-[359px]:h-8 max-[359px]:w-8 shrink-0 place-items-center opacity-60">{Icon && <Icon width={24} height={24} className="text-ir-t1" />}</span>
-              )}
-              {/* phones: the #1 badge sits over the title's line, so drop the text below it */}
-              <span className={`min-w-0 flex-1 ${rank === 1 ? "max-sm:pt-5" : ""}`}>
-                <span className={`block text-body font-semibold leading-snug ${on ? "text-ir-t1" : "text-ir-t2"}`}>{/* breaks only between word units ("น่าเชื่อ|ถือ" used to split) */}{thaiUnits(it.label).map((u, k) => <Fragment key={k}>{k ? <wbr /> : null}<span className="whitespace-nowrap">{u}</span></Fragment>)}</span>
-                {it.desc && <span className={`mt-0.5 block text-caption leading-snug text-pretty ${on ? "text-ir-t2" : "text-ir-t3"}`}>{thaiUnits(it.desc).map((u, k) => <Fragment key={k}>{k ? <wbr /> : null}<span className="whitespace-nowrap">{u}</span></Fragment>)}</span>}
-              </span>
-              {rank === 1 && (
-                <span className="rk-first absolute -right-px -top-px inline-flex items-center gap-1 rounded-tr-md rounded-bl-sm bg-ir-accent py-1 pl-2.5 pr-3.5 text-caption font-semibold text-ir-on-accent">★ {topLabel}</span>
+                <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-full bg-[#f3f4f0] text-[#a3a79f] transition-colors duration-200 ${dim ? "" : "group-hover:bg-[#b9e604] group-hover:text-[#171916]"}`}>
+                  <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+                </span>
               )}
             </div>
             </div>
@@ -274,9 +292,9 @@ export function RankPicker({
         })}
       </div>
 
-      <p className="mt-3 flex min-h-8 items-center justify-center text-center text-small text-ir-t3" aria-live="polite">
+      <p className="mt-4 flex min-h-6 items-center justify-center text-center text-[10px] text-[#858981]" aria-live="polite">
         {moved ? (
-          <span key={moved} className="rk-moved inline-flex items-center gap-1.5 rounded-full bg-ir-accent-soft px-3 py-1 font-semibold text-ir-t1">
+          <span key={moved} className="rk-moved inline-flex items-center gap-1.5 rounded-full bg-[#f8fce9] px-3 py-1 text-[11px] font-semibold text-[#171916]">
             <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-ir-accent-text"><path d="M5 12.5 9.5 17 19 7.5" /></svg>
             {moved}
           </span>

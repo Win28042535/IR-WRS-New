@@ -140,7 +140,7 @@ export default function Flow2() {
     );
   }
 
-  const maxStep = Math.max(draft.maxFlowStep ?? 1, step);
+  const maxStep = Math.max(draft.maxFlowStep ?? draft.flowStep ?? 1, step);
 
   const go = (n: number) => {
     if (n === 8 && prevStep.current === 7) {
@@ -167,7 +167,7 @@ export default function Flow2() {
     setDir(n > prevStep.current ? "forward" : "backward");
     prevStep.current = n;
     setStep(n);
-    updateDraft({ flowStep: n, maxFlowStep: Math.max(draft.maxFlowStep ?? 1, n), stepScheme: STEP_SCHEME });
+    updateDraft({ flowStep: n, maxFlowStep: Math.max(draft.maxFlowStep ?? draft.flowStep ?? 1, n), stepScheme: STEP_SCHEME });
   };
 
   const answerQuiz = (option: QuizOption) => {
@@ -646,24 +646,29 @@ function SBrand({ go, draft, updateDraft }: any) {
 // The count and the button are the same 32px tall (the button's hit area is 44px); the
 // bottom row keeps its height whether the button shows or not, so the cards never jump.
 function SuggestedBar({ suggested, onUse, count, max, unit, what, nextLabel }: { suggested: boolean; onUse: () => void; count: number; max: number; unit: string; what: string; nextLabel: string }) {
-  const title = suggested ? `${what}ที่ AI เลือกให้คุณ` : count === 0 ? `${what}ของคุณ (ยังว่าง)` : `${what}ของคุณ`;
+  // Live site (17 Dec 2026): a grey box with the lime ✦ disc, whose set it is, what to do,
+  // the count, and once changed the way back to the AI set.
+  const title = suggested ? `${what}ที่ AI เลือกให้คุณ` : count === 0 ? `${what}ของคุณ (ยังว่าง)` : `${what}ของคุณ · ปรับจากที่ AI เลือกให้`;
   const sub = suggested ? `เรียงตามที่เว็บ IR ส่วนใหญ่ใช้ เห็นด้วยกด “${nextLabel}” ได้เลย`
-    : count === 0 ? `เลือกอย่างน้อย 1 ${unit}` : "ปรับจากที่ AI แนะนำ · กดการ์ดเพื่อเพิ่มหรือเอาออก";
+    : count === 0 ? "กดการ์ดด้านล่างเพื่อเลือก การ์ดแรกที่กดคือลำดับที่ 1" : "เรียงจากบนลงล่าง · ลากที่ ⋮⋮ เพื่อสลับลำดับ";
   return (
-    <div data-iris="suggested" className="mb-4">
-      <div className="flex items-start gap-3">
-        <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ir-accent text-body text-ir-on-accent shadow-[0_0_0_6px_rgba(215,224,39,0.18)]">✦</span>
-        <div key={String(suggested) + String(count === 0)} role="status" className="swap-in min-w-0 flex-1">
-          <p className="text-lead font-semibold leading-snug text-ir-t1">{title}</p>
-          <p className="mt-0.5 text-small leading-snug text-ir-t2">{sub}</p>
+    <div data-iris="suggested" className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[18px] bg-[#f4f5f1] p-3.5">
+      <div className="flex min-w-[240px] flex-1 items-center gap-3">
+        <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#b9e604] text-[#171916]">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className="size-4"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z" /></svg>
+        </span>
+        <div key={String(suggested) + String(count === 0)} role="status" className="swap-in min-w-0">
+          <p className="text-[12px] font-semibold text-[#30342d]">{title}</p>
+          <p className="mt-0.5 text-[11px] leading-4 text-[#73796e]"><ThaiWords text={sub} /></p>
         </div>
       </div>
-      <div className="mt-3 flex min-h-8 items-center gap-2">
-        <span className="inline-flex h-8 items-center rounded-full bg-ir-muted px-3 text-caption font-semibold tabular-nums text-ir-t1">{count} / {max} {unit}</span>
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        <span className="rounded-full bg-white px-3 py-1.5 font-mono text-[11px] font-semibold text-[#4e534b]">{count} / {max} {unit}</span>
         {!suggested && (
           <button type="button" onClick={onUse}
-            className="swap-in relative ml-auto inline-flex h-8 shrink-0 items-center rounded-full bg-white px-3 text-caption font-semibold text-ir-t1 ring-1 ring-inset ring-ir-border transition-colors before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] hover:bg-ir-accent hover:ring-transparent focus-ring">
-            ↺ กลับเป็นค่าแนะนำ
+            className="swap-in inline-flex h-8 items-center gap-1.5 rounded-full bg-[#171916] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#30342d]">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-3.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+            กลับเป็นค่าแนะนำ
           </button>
         )}
       </div>
@@ -708,8 +713,9 @@ function S2Audience({ go, draft, updateDraft, addNotebookEntry }: any) {
       <Head n={3} title="เลือกกลุ่มผู้ชมบนเว็บไซต์ของคุณ" sub="เรียงจากกลุ่มที่สำคัญที่สุด" />
       {/* Audience who the IR site speaks to — one flat multi-select, every
           card behaves the same way so nothing has to be picked "first" */}
+      <div className="mx-auto w-full max-w-[65rem]">
       <SuggestedBar suggested={suggested} onUse={useSuggested} count={selectedAudiences.length} max={IR_AUDIENCES.length} unit="กลุ่ม" what="กลุ่มผู้ชม" nextLabel="ใช้ชุดนี้" />
-      <div id="audience-field" className="scroll-mt-28">
+      <div id="audience-field" data-iris="ranking" className="scroll-mt-28">
         {audienceErr && <FieldError>เลือกกลุ่มผู้ชมอย่างน้อย 1 กลุ่ม</FieldError>}
         <RankPicker
           items={AUDIENCE_LIST.map((aud) => ({ id: aud.id, label: aud.label, desc: aud.desc, icon: OPTION_ICONS[aud.id] }))}
@@ -718,6 +724,7 @@ function S2Audience({ go, draft, updateDraft, addNotebookEntry }: any) {
           unit="กลุ่ม"
           hideCount
         />
+      </div>
       </div>
 
       <StepNav onBack={() => go(2)} next={
@@ -793,8 +800,9 @@ function S2Define({ go, draft, updateDraft, addTimelineEntry, addNotebookEntry }
       <Head n={3} title="เว็บไซต์ต้องทำอะไรได้บ้าง" sub="เรียงจากเรื่องที่สำคัญที่สุด" />
       <AIJourneyGuide visible={g.visible} message={g.message} mode={g.mode} actions={g.actions} expert={g.expert} className="mb-5" />
 
+      <div className="mx-auto w-full max-w-[65rem]">
       <SuggestedBar suggested={suggested} onUse={useSuggested} count={draft.businessGoals.length} max={RULES.goals.max} unit="ข้อ" what="เป้าหมาย" nextLabel="ใช้ชุดนี้" />
-      <div id="goals-field" className="scroll-mt-28">
+      <div id="goals-field" data-iris="ranking" className="scroll-mt-28">
         {goalsErr && <FieldError>เลือกเป้าหมายอีก {RULES.goals.min - draft.businessGoals.length} ข้อ</FieldError>}
         <RankPicker
           items={VISIBLE_GOALS.map((goal) => ({ id: goal.id, label: goal.label, desc: goal.desc, icon: OPTION_ICONS[goal.id] }))}
@@ -827,6 +835,7 @@ function S2Define({ go, draft, updateDraft, addTimelineEntry, addNotebookEntry }
             </svg>
           </button>
         )}
+      </div>
       </div>
 
       <StepNav onBack={() => go(3)} next={
