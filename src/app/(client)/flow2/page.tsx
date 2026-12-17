@@ -652,23 +652,23 @@ function SuggestedBar({ suggested, onUse, count, max, unit, what, nextLabel }: {
   const sub = suggested ? `เรียงตามที่เว็บ IR ส่วนใหญ่ใช้ เห็นด้วยกด “${nextLabel}” ได้เลย`
     : count === 0 ? "กดการ์ดด้านล่างเพื่อเลือก การ์ดแรกที่กดคือลำดับที่ 1" : "เรียงจากบนลงล่าง · ลากที่ ⋮⋮ เพื่อสลับลำดับ";
   return (
-    <div data-iris="suggested" className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-lg bg-ir-sunken p-3.5">
-      <div className="flex min-w-[240px] flex-1 items-center gap-3">
-        <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-ir-accent text-ir-t1">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className="size-4"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z" /></svg>
+    // user test round 2 (PTG): the full-width box stood out more than the cards, so it is a
+    // small tag on one line now, the same weight as the rest
+    <div data-iris="suggested" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div key={String(suggested) + String(count === 0)} role="status" className="swap-in flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+        <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-ir-accent-soft px-2.5 text-caption font-semibold text-ir-accent-text">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="size-3.5"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z" /></svg>
+          {title}
         </span>
-        <div key={String(suggested) + String(count === 0)} role="status" className="swap-in min-w-0">
-          <p className="text-caption font-semibold text-ir-t1">{title}</p>
-          <p className="mt-0.5 text-caption leading-4 text-ir-t3"><ThaiWords text={sub} /></p>
-        </div>
+        <span className="min-w-0 text-caption text-ir-t3"><ThaiWords text={sub} /></span>
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-2">
-        <span className="rounded-full bg-white px-3 py-1.5 font-mono text-caption font-semibold text-ir-t2">{count} / {max} {unit}</span>
+        <span className="rounded-full bg-ir-sunken px-3 py-1.5 font-mono text-caption font-semibold text-ir-t2">{count} / {max} {unit}</span>
         {!suggested && (
           <button type="button" onClick={onUse}
-            className="swap-in inline-flex h-8 items-center gap-1.5 rounded-full bg-ir-dark px-3 text-caption font-semibold text-white transition-colors hover:bg-ir-dark">
+            className="swap-in inline-flex h-8 items-center gap-1.5 rounded-full border border-ir-border bg-white px-3 text-caption font-semibold text-ir-t1 transition-colors hover:border-ir-border-hi">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-3.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
-            กลับเป็นค่าแนะนำ
+            ใช้คำแนะนำของระบบอีกครั้ง
           </button>
         )}
       </div>
@@ -797,7 +797,7 @@ function S2Define({ go, draft, updateDraft, addTimelineEntry, addNotebookEntry }
 
   return (
     <>
-      <Head n={3} title="เว็บไซต์ต้องทำอะไรได้บ้าง" sub="เรียงจากเรื่องที่สำคัญที่สุด" />
+      <Head n={3} title="อยากให้เว็บไซต์สื่อสารเรื่องอะไร" sub="เรียงจากเรื่องที่สำคัญที่สุด" />
       <AIJourneyGuide visible={g.visible} message={g.message} mode={g.mode} actions={g.actions} expert={g.expert} className="mb-5" />
 
       <div className="mx-auto w-full max-w-[65rem]">
@@ -969,7 +969,7 @@ function S2quiz({ q, idx, total, onAnswer, onBack, addTimelineEntry, addNotebook
             <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-1 pb-2 transition-opacity sm:flex-nowrap sm:pb-3 ${pending && pending !== letter ? "opacity-55 group-hover:opacity-100" : ""}`}>
               <span className="order-last flex w-full min-w-0 items-center gap-2.5 text-title font-semibold leading-snug tracking-tight text-ir-t1 sm:order-none sm:w-auto sm:gap-3">
                 <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-ir-dark text-caption font-bold leading-none text-white sm:size-7 sm:text-small">{letter}</span>
-                <span className="min-w-0"><ThaiWords text={o.label} /></span>
+                <span className="min-w-0"><ThaiWords text={o.label} />{o.note && <span className="mt-0.5 block text-small font-normal tracking-normal text-ir-t2">{o.note}</span>}</span>
               </span>
               <span aria-hidden="true" className={`ml-auto grid size-7 shrink-0 place-items-center rounded-full border-2 transition-colors sm:size-8 ${pending === letter ? "border-ir-select bg-ir-accent text-ir-t1" : "border-ir-border bg-white"}`}>
                 {pending === letter && <IcCheck className="size-4" strokeWidth={3} />}
@@ -2623,7 +2623,7 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
         {SHOW_CONTACT_PANEL && <aside className="no-print flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-6 lg:w-[380px]">
           <section data-iris="contact" className="rounded-xl border border-ir-border bg-white p-5">
             <p className="text-body font-semibold text-ir-t1">ข้อมูลติดต่อ</p>
-            <p className="mt-1 text-caption text-ir-t3">ทีม IR Plus จะติดต่อกลับภายใน {CONTACT_DAYS}</p>
+            <p className="mt-1 text-caption text-ir-t3">ใช้ติดต่อกลับเรื่องเว็บนี้โดยตรง · ทีม IR Plus จะติดต่อกลับภายใน {CONTACT_DAYS}</p>
             <div className="mt-4 space-y-4">
               <F id="contact-name" required label="ชื่อ-นามสกุล" value={draft.name} onChange={(v) => updateDraft({ name: v })} onBlur={() => markTouched("name")} error={showError("name")} placeholder="ชื่อและนามสกุลผู้ประสานงาน" autoComplete="name" />
               <F id="contact-position" required label="ตำแหน่ง" value={draft.position ?? ""} onChange={(v) => updateDraft({ position: v })} onBlur={() => markTouched("position")} error={showError("position")} placeholder="เช่น ผู้จัดการฝ่ายนักลงทุนสัมพันธ์" autoComplete="organization-title" />

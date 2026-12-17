@@ -72,8 +72,28 @@ export default function SubmittedPage() {
               <RefPill id={req.id} />
               <p className="mt-2 text-small text-ir-t3">ใช้อ้างอิงเวลาติดต่อทีมเรื่อง Requirement นี้</p>
             </div>
-            <div className="rise-in no-print" style={rise(420)}>
-              <p className="mb-2 text-body font-semibold text-ir-t1">บันทึก Moodboard ไว้ดูภายหลัง</p>
+            {/* user test round 2 (AOT): waited for an email that never came, and didn't know
+                what happens next */}
+            <div className="rise-in" style={rise(380)}>
+              <p className="text-body font-semibold text-ir-t1">ขั้นตอนต่อไป</p>
+              <ol className="mt-2 space-y-2">
+                {[
+                  "ทีม IR Plus อ่านคำตอบและเตรียมแนวทางเบื้องต้น",
+                  `ผู้ดูแลโครงการติดต่อกลับภายใน ${CONTACT_DAYS} ทางอีเมลหรือโทรศัพท์ที่ให้ไว้ เพื่อนัดคุยรายละเอียด`,
+                  "ปรับแนวทางร่วมกันก่อนเริ่มออกแบบ",
+                ].map((s, i) => (
+                  <li key={i} className="flex gap-3 text-small leading-relaxed text-ir-t2">
+                    <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-ir-sunken font-mono text-caption font-semibold text-ir-t1">{i + 1}</span>
+                    <span className="pt-0.5">{s}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-3 rounded-lg bg-ir-sunken px-3.5 py-2.5 text-small leading-relaxed text-ir-t2">
+                ตอนนี้ระบบยังไม่ส่งอีเมลยืนยัน · บันทึก PDF ด้านล่างเก็บไว้ได้เลย พร้อมเลขอ้างอิงในไฟล์
+              </p>
+            </div>
+            <div className="rise-in no-print" style={rise(440)}>
+              <p className="mb-2 text-body font-semibold text-ir-t1">บันทึกเก็บไว้</p>
               <div className="grid grid-cols-2 gap-3">
                 <SaveSheetButton source={req} kind="pdf" refNo={req.id} view="board" className="w-full" />
                 <SaveSheetButton source={req} kind="png" refNo={req.id} view="board" className="w-full" />

@@ -438,7 +438,7 @@ export const QUIZ: QuizQuestion[] = [
   {
     id: "q3", topic: "การนำเสนอข้อมูล", question: "อยากให้เว็บนำเสนอข้อมูลในลักษณะไหน?", axis: "densityData",
     optionA: { label: "เล่าเรื่อง", desc: "Story-driven", value: -1, preview: "linear-gradient(135deg,#2D5A2D,#4A8C4A)", mock: "q3-a", hint: "ใช้ภาพและเรื่องราวพาไปรู้จักบริษัท ก่อนพาไปดูตัวเลข" },
-    optionB: { label: "เน้นข้อมูล", desc: "Data-driven", value: 1, preview: "linear-gradient(135deg,#0D3080,#03041C)", mock: "q3-b", hint: "ขึ้นตัวเลข กราฟ และตารางให้เห็นทันที หาข้อมูลได้เร็ว" },
+    optionB: { label: "เน้นข้อมูล", desc: "Data-driven", note: "นำเสนอด้วยตัวเลข กราฟ และตาราง", value: 1, preview: "linear-gradient(135deg,#0D3080,#03041C)", mock: "q3-b", hint: "ขึ้นตัวเลข กราฟ และตารางให้เห็นทันที หาข้อมูลได้เร็ว" },
   },
   {
     id: "q4", topic: "การจัดวางหน้าเว็บ", question: "คุณชอบการจัดวางหน้าเว็บลักษณะไหน?", axis: "densityData",

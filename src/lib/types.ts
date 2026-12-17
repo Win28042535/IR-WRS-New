@@ -107,6 +107,8 @@ export interface QuizOption {
   value: number;        // contribution to axis (-1 .. +1 scale via weight)
   preview: string;      // visual hint (gradient)
   mock: string;         // ExploreMock id drawn for this choice, e.g. "q1-a"
+  /** optional short line under the name on the quiz card (user test round 2: "เน้นข้อมูล") */
+  note?: string;
   hint: string;         // one plain-Thai line: what the visitor gets with this choice (leads the card; the mock only supports it)
 }
 

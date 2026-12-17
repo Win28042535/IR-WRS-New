@@ -6,9 +6,9 @@
 const site = (s?: string) => s || "เว็บไซต์ปัจจุบันของคุณ";
 
 export const CI_FROM_SITE = {
-  colorTitle: "สีจากเว็บไซต์เดิมของคุณ",
+  colorTitle: "ใช้สีจากเว็บไซต์เดิม",
   colorBody: (s?: string) => `ทีมจะเก็บค่าสีจาก ${site(s)} ให้ตรงทุกจุด และยืนยันกับคุณอีกครั้งตอนคุยรายละเอียด`,
-  fontTitle: "ฟอนต์จากเว็บไซต์เดิมของคุณ",
+  fontTitle: "ใช้ฟอนต์จากเว็บไซต์เดิม",
   fontBody: (s?: string) => `ทีมจะใช้ฟอนต์ชุดเดียวกับ ${site(s)} · มีไฟล์ฟอนต์หรือคู่มือ CI ส่งให้ทีมภายหลังได้`,
   // ── read from the site (ciFound): the real colours / font show, marked as checked later ──
   colorFound: (s?: string) => `สีจากเว็บไซต์ของคุณ (${site(s)}) · ทีมจะตรวจให้ตรงอีกครั้งก่อนเริ่มงาน`,

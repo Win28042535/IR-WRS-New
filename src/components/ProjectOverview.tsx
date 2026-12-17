@@ -42,7 +42,7 @@ function Chapter({ n, title, children }: { n: string; title: string; children: R
     <div className="grid gap-3 border-t border-black/[0.08] py-6 md:grid-cols-[150px_minmax(0,1fr)] md:gap-8 md:py-8">
       <p className="flex items-baseline gap-2.5 md:block">
         <span className="font-mono text-small text-[#8A8578]">{n}</span>
-        <span className="text-body font-semibold text-[#2B2A26] md:mt-1 md:block">{title}</span>
+        <span className="text-lead font-semibold text-[#2B2A26] md:mt-1 md:block">{title}</span>
       </p>
       <div className="min-w-0">{children}</div>
     </div>
@@ -92,7 +92,7 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
           line on the right (investor data) under the type. The PDF / PNG draws the same. */}
       {view === "doc" && (
       <div className="relative isolate overflow-hidden px-6 pb-7 pt-6 md:px-10 md:pb-9 md:pt-8"
-        style={{ color: d.moodInk, background: `radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, ${coverGlow} 30%, transparent), transparent 60%), linear-gradient(135deg, ${d.primary}, color-mix(in srgb, ${d.primary} 78%, ${isLightHex(d.primary) ? "#000" : "#fff"}))` }}>
+        style={{ color: d.moodInk, background: `radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, ${coverGlow} 30%, transparent), transparent 60%), linear-gradient(135deg, ${d.cover}, color-mix(in srgb, ${d.cover} 70%, #000))` }}>
         <CoverWatermark accent={coverGlow} />
         {/* their logo, on a white chip so a dark or transparent logo still shows; above the
             text on a phone, beside it from sm up (a float squeezed the kicker into two lines) */}
@@ -139,8 +139,8 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
                 <div key={a.n} className="flex gap-3 py-3 first:pt-0 last:pb-0">
                   <span className="w-4 shrink-0 text-body tabular-nums text-[#8A8578]">{a.n}</span>
                   <div className="min-w-0">
-                    <dt className="text-body leading-snug text-balance text-[#8A8578]"><ThaiWords text={a.question} /></dt>
-                    <dd className="m-0 mt-1 text-lead font-semibold"><ThaiWords text={a.choice} /></dd>
+                    <dt className="text-lead leading-snug text-balance text-[#8A8578]"><ThaiWords text={a.question} /></dt>
+                    <dd className="m-0 mt-1 text-title font-semibold"><ThaiWords text={a.choice} /></dd>
                   </div>
                 </div>
               ))}
@@ -207,16 +207,16 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
           {d.sections.length ? (
             <ol className="grid gap-x-8 sm:grid-cols-2">
               {d.sections.map((name, i) => (
-                <li key={name} className="flex items-baseline gap-3 py-1.5 text-body">
+                <li key={name} className="flex items-baseline gap-3 py-1.5 text-lead">
                   <span className="w-5 shrink-0 text-right font-mono text-small text-[#8A8578]">{i + 1}</span>
                   <span>{name.split(" / ")[0]}</span>
                 </li>
               ))}
             </ol>
           ) : <p className="text-body text-[#8A8578]">ยังไม่ได้จัดหน้าหลัก</p>}
-          {d.note && <p className="mt-4 text-body leading-relaxed"><span className="text-[#8A8578]">หมายเหตุ · </span>{d.note}</p>}
+          {d.note && <p className="mt-4 text-lead leading-relaxed"><span className="text-[#8A8578]">หมายเหตุ · </span>{d.note}</p>}
           {(insp || d.inspiration.note) && (
-            <p className="mt-3 text-body leading-relaxed">
+            <p className="mt-3 text-lead leading-relaxed">
               <span className="text-[#8A8578]">แรงบันดาลใจที่แนบ · </span>{[insp, d.inspiration.note].filter(Boolean).join(" · ")}
             </p>
           )}

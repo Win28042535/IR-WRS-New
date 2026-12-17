@@ -122,7 +122,9 @@ export function LandingLive() {
         </a>
         <div className="nb-links invisible" aria-hidden="true" />
         <div className="nb-end">
-          <button type="button" className="btn btn-ink btn-sm" onClick={start}>{label}</button>
+          {/* user test round 2: a second start button up here made people unsure which to press,
+              so it shows only when there is work to go back to */}
+          {flow.inProgress && <button type="button" className="btn btn-ink btn-sm" onClick={start}>{label}</button>}
         </div>
       </nav>
       <header className="hero hero-only" id="hero">
@@ -163,7 +165,7 @@ export function LandingLive() {
                   </>
                 ) : (
                   <>
-                    <small>แบบฟอร์ม Requirement · ไม่ต้องสมัครสมาชิก</small>
+                    <small>แบบฟอร์ม Requirement</small>
                     <b>{total} ขั้นตอน · ใช้เวลาประมาณ 20 นาที</b>
                   </>
                 )}
@@ -174,9 +176,7 @@ export function LandingLive() {
               </button>
             </div>
             <p className="psub fx" style={{ "--d": ".7s" } as React.CSSProperties}>
-              <Fact>ไม่ต้องเตรียมเอกสาร</Fact>
               <Fact>ข้อไหนไม่แน่ใจ ให้ AI และทีมเลือกให้ได้</Fact>
-              <Fact>ไม่ต้องสมัครสมาชิก</Fact>
               <Fact>บันทึกอัตโนมัติ</Fact>
             </p>
           </div>

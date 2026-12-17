@@ -39,6 +39,9 @@ function namedPalette(dir: any): { hex: string; name: string; main: boolean }[] 
   }));
 }
 
+/** cover band of the summary, screen and PDF / PNG alike (Neutral 800) */
+export const COVER_BAND = "#272B23";
+
 const NEUTRAL_RAMP = ["#F5F5F5", "#D9DBDE", "#B4B7BD", "#8A8F99", "#5A5F6B", "#33383F", "#151823"];
 
 
@@ -156,7 +159,9 @@ export function sheetData(draft: any): SheetData {
     // three colours only — main, accent, background; text/muted greys add nothing here
     swatches: c.paletteRoles.slice(0, 3).map((r) => ({ hex: r.hex, role: SHEET_ROLE_TH[r.role] ?? r.role, use: r.use })),
     primary: c.primary,
-    moodInk: c.moodInk,
+    // the cover band is a neutral dark, not their colour (user test round 2: CBG, AOT)
+    cover: COVER_BAND,
+    moodInk: "#FFFFFF",
     coverBg: c.moodBg,
     inspiration: {
       links: ((draft.references ?? []) as { type: string }[]).filter((r) => r.type === "url").length,

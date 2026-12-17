@@ -308,56 +308,67 @@ const ApproachableHome = ({ t, id }: { t: Theme; id: string }) => (
   </>
 );
 
-const FormalHome = ({ t }: { t: Theme; id: string }) => {
-  const rows = [
-    ["รายได้รวม", "22,870", "24,200", S.revenue],
-    ["กำไรสุทธิ", "3,180", "3,680", S.netProfit],
-    ["กำไรต่อหุ้น (บาท)", "2.48", "2.87", S.eps],
-    ["ROE (%)", "11.2", "11.6", "12.4"],
+// Redrawn after user test round 2 (CBG, AOT): the table-heavy version read as "lots of
+// data", not "formal". Formal now comes from the manner, not the numbers: a symmetrical,
+// centred layout, a stately building under a navy veil, gold hairlines, governance first,
+// and the trust marks a listed company shows (CG rating, ESG rating, anti-corruption).
+const FormalHome = ({ t, id }: { t: Theme; id: string }) => {
+  const cx = W / 2;
+  const pillars = [
+    ["การกำกับดูแลกิจการ", "นโยบายและจรรยาบรรณ"],
+    ["รายงานประจำปี 2567", "แบบ 56-1 One Report"],
+    ["คณะกรรมการบริษัท", "โครงสร้างการจัดการ"],
   ];
-  const valX = [470, 574, 678];
+  const marks = [["CGR", "★★★★★"], ["SET ESG", "AAA"], ["THAI CAC", "CERTIFIED"]];
   return (
     <>
       <Header t={t} />
-      <rect x={0} y={81} width={W} height={283} fill={t.ink} />
-      <g className="em-rise" style={at(0)}>
-      <Txt x={col(0)} y={140} size={14} weight={600} fill={GOLD} ls={4}>INVESTOR RELATIONS</Txt>
-      <rect x={col(0)} y={156} width={80} height={3} fill={GOLD} />
-      <Txt x={col(0)} y={224} size={46} weight={700} fill="#FFFFFF">นักลงทุนสัมพันธ์</Txt>
-      <Txt x={col(0)} y={264} size={20} fill="#FFFFFF" opacity={0.8}>{IR.company}</Txt>
+      {/* hero: a building under a navy veil, centred title between gold rules */}
+      <clipPath id={`${id}-hero`}><rect x={0} y={81} width={W} height={300} /></clipPath>
+      <g clipPath={`url(#${id}-hero)`}>
+        <rect x={0} y={81} width={W} height={300} fill={t.ink} />
+        <g className="em-zoom" opacity={0.16}>
+          {/* a columned building, drawn plainly */}
+          <path d={`M${cx - 300} 200 L${cx} 130 L${cx + 300} 200 Z`} fill="#FFFFFF" />
+          <rect x={cx - 300} y={206} width={600} height={12} fill="#FFFFFF" />
+          {Array.from({ length: 8 }, (_, i) => <rect key={i} x={cx - 276 + i * 76} y={226} width={24} height={130} fill="#FFFFFF" />)}
+          <rect x={cx - 320} y={360} width={640} height={16} fill="#FFFFFF" />
+        </g>
       </g>
-      {/* share price as a table, inside the band */}
-      <rect x={col(7)} y={116} width={span(5)} height={216} fill="none" stroke="#FFFFFF" strokeOpacity={0.3} />
-      <Txt x={col(7) + 24} y={148} size={14} weight={600} fill={GOLD} ls={0.5}>{`ราคาหลักทรัพย์  ${IR.ticker}`}</Txt>
-      {[["ราคาล่าสุด (บาท)", IR.price], ["เปลี่ยนแปลง", IR.change], ["ปริมาณ (หุ้น)", "1,248,500"], ["มูลค่า (บาท)", "34,620,875"]].map(([k, v], i) => (
-        <g key={k} className="em-row" style={at(i + 1)}>
-          <line x1={col(7) + 24} y1={164 + i * 40} x2={RIGHT - 24} y2={164 + i * 40} stroke="#FFFFFF" strokeOpacity={0.18} />
-          <Txt x={col(7) + 24} y={190 + i * 40} size={15} fill="#FFFFFF" opacity={0.75}>{k}</Txt>
-          <Txt x={RIGHT - 24} y={190 + i * 40} size={15} weight={600} fill="#FFFFFF" anchor="end">{v}</Txt>
-        </g>
-      ))}
-      {/* financial highlights table */}
-      <Txt x={col(0)} y={414} size={20} weight={700} fill={t.ink}>ข้อมูลสำคัญทางการเงิน</Txt>
-      <line x1={col(0)} y1={430} x2={col(6) + span(1)} y2={430} stroke={t.ink} strokeWidth={3} />
-      <Txt x={col(0)} y={458} size={13} fill={t.muted}>(หน่วย: ล้านบาท)</Txt>
-      {["2566", "2567", S.year].map((y, i) => <Txt key={y} x={valX[i]} y={458} size={13} weight={600} fill={t.muted} anchor="end">{y}</Txt>)}
-      {rows.map(([k, ...vals], r) => (
-        <g key={k} className="em-row" style={at(r + 3)}>
-          <line x1={col(0)} y1={470 + r * 40} x2={col(6) + span(1)} y2={470 + r * 40} stroke={t.line} />
-          <Txt x={col(0)} y={496 + r * 40} size={15} fill={t.ink}>{k}</Txt>
-          {vals.map((v, i) => <Txt key={i} x={valX[i]} y={496 + r * 40} size={15} weight={i === 2 ? 700 : 400} fill={t.ink} anchor="end">{v}</Txt>)}
-        </g>
-      ))}
-      {/* documents */}
-      <Txt x={col(8)} y={414} size={20} weight={700} fill={t.ink}>เอกสารเผยแพร่</Txt>
-      <line x1={col(8)} y1={430} x2={RIGHT} y2={430} stroke={t.ink} strokeWidth={3} />
-      {IR.docs.map((d, i) => (
-        <g key={d} className="em-row" style={at(i + 3)}>
-          <Txt x={col(8)} y={470 + i * 44} size={15} fill={t.ink}>{d}</Txt>
-          <Txt x={RIGHT} y={470 + i * 44} size={13} weight={600} fill={t.muted} anchor="end">PDF</Txt>
-          <line x1={col(8)} y1={486 + i * 44} x2={RIGHT} y2={486 + i * 44} stroke={t.line} />
-        </g>
-      ))}
+      <g className="em-rise" style={at(0)}>
+        <line x1={cx - 150} y1={168} x2={cx - 30} y2={168} stroke={GOLD} strokeWidth={2} />
+        <line x1={cx + 30} y1={168} x2={cx + 150} y2={168} stroke={GOLD} strokeWidth={2} />
+        <rect x={cx - 7} y={161} width={14} height={14} fill={GOLD} transform={`rotate(45 ${cx} 168)`} />
+        <Txt x={cx} y={238} size={48} weight={700} fill="#FFFFFF" anchor="middle">นักลงทุนสัมพันธ์</Txt>
+        <Txt x={cx} y={280} size={18} fill="#FFFFFF" opacity={0.82} anchor="middle">โปร่งใส ตรวจสอบได้ ด้วยหลักธรรมาภิบาล</Txt>
+        <Txt x={cx} y={334} size={13} weight={600} fill={GOLD} anchor="middle" ls={4}>INVESTOR RELATIONS</Txt>
+      </g>
+      {/* three governance pillars, centred, between hairlines */}
+      <line x1={col(0)} y1={410} x2={RIGHT} y2={410} stroke={GOLD} strokeWidth={1.5} />
+      {pillars.map(([h, s], i) => {
+        const x = col(i * 4) + span(4) / 2;
+        return (
+          <g key={h} className="em-row" style={at(i + 1)}>
+            {i > 0 && <line x1={col(i * 4) - 12} y1={432} x2={col(i * 4) - 12} y2={522} stroke={t.line} />}
+            <Txt x={x} y={466} size={20} weight={700} fill={t.ink} anchor="middle">{h}</Txt>
+            <Txt x={x} y={494} size={14} fill={t.muted} anchor="middle">{s}</Txt>
+            <Txt x={x} y={522} size={13} weight={600} fill={GOLD} anchor="middle" ls={1}>อ่านเพิ่มเติม</Txt>
+          </g>
+        );
+      })}
+      <line x1={col(0)} y1={544} x2={RIGHT} y2={544} stroke={t.line} />
+      {/* trust marks */}
+      <Txt x={cx} y={580} size={12} weight={600} fill={t.muted} anchor="middle" ls={3}>การรับรองและรางวัล</Txt>
+      {marks.map(([k, v], i) => {
+        const x = cx + (i - 1) * 230;
+        return (
+          <g key={k} className="em-row" style={at(i + 4)}>
+            <rect x={x - 96} y={596} width={192} height={58} fill="none" stroke={t.ink} strokeOpacity={0.35} />
+            <Txt x={x} y={620} size={14} weight={700} fill={t.ink} anchor="middle" ls={1.5}>{k}</Txt>
+            <Txt x={x} y={642} size={13} weight={600} fill={GOLD} anchor="middle" ls={1}>{v}</Txt>
+          </g>
+        );
+      })}
     </>
   );
 };

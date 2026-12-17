@@ -1,7 +1,7 @@
 "use client";
 // IRis, the IR Plus helper, placed the way the reference build places its mascot (2 Dec 2026):
 //   IrisHeroBuddy  — small IRis inside the landing headline, with a speech bubble
-//   IrisFlowGuide  — on the form: the welcome dialog ("guide me" / "on my own") and the
+//   IrisFlowGuide  — on the form: opens each step's tips by itself (no welcome dialog since user test round 2) and the
 //                    step tips (spotlight on a field + a card with IRis, dots, next)
 //   IrisHelpButton — top right of the step bar: opens this step's tips again
 // The summary loader's big IRis lives in Loader.tsx (PageLoader `big`).
@@ -30,7 +30,9 @@ function load() {
   if (state.loaded || typeof window === "undefined") return;
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    state = { mode: saved.mode ?? null, off: !!saved.off, seen: Array.isArray(saved.seen) ? saved.seen : [], open: null, loaded: true };
+    // user test round 2: the tips open by themselves the first time (no "want help?" dialog
+    // first); "ปิดคำแนะนำ" turns them off for good
+    state = { mode: saved.mode ?? "guided", off: !!saved.off, seen: Array.isArray(saved.seen) ? saved.seen : [], open: null, loaded: true };
   } catch {
     state = { ...EMPTY, loaded: true };
   }
@@ -162,64 +164,6 @@ function guideCtx(d: any): GuideCtx {
 const ArrowR = () => <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>;
 const ArrowL = () => <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>;
 
-// ── Welcome dialog (live: "อยากให้ช่วยแนะนำไหม?" with two picture cards) ─────
-
-function ChoicePicture({ guided }: { guided: boolean }) {
-  return (
-    <span aria-hidden="true" className="relative block h-[76px] overflow-hidden rounded-md bg-ir-sunken px-4 py-3 sm:h-[96px] sm:py-3.5">
-      <span className="block h-1.5 w-[46%] rounded-full bg-ir-border-hi" />
-      <span className={`mt-2 flex h-5 items-center rounded-[7px] border border-ir-border bg-white px-2 text-[10px] text-ir-t1 sm:mt-2.5 ${guided ? "ring-2 ring-ir-accent" : ""}`}>บริษัท ตัวอย่าง</span>
-      <span className="mt-2 block h-5 rounded-[7px] border border-ir-border bg-white sm:mt-2.5" />
-      {guided ? (
-        <span className="absolute left-[46px] top-[29px] sm:top-[33px]">
-          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 3.2v15.6l4.1-3.9 2.7 6.1 2.6-1.1-2.7-6h5.6z" fill="#171916" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg>
-          <span className="absolute left-3.5 top-[17px] whitespace-nowrap rounded-full bg-ir-accent px-1.5 py-0.5 text-[9px] font-semibold text-ir-t1">ตัวอย่าง</span>
-        </span>
-      ) : (
-        <span className="absolute bottom-2.5 right-3.5 grid size-[26px] place-items-center rounded-full bg-ir-dark text-white sm:bottom-3">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
-        </span>
-      )}
-    </span>
-  );
-}
-
-const CHOICES = [
-  { id: "guided" as const, title: "ทำไปพร้อมคำแนะนำ", text: `${IRIS_NAME}ชี้ให้ดูทีละจุด ว่าต้องทำอะไรและกดตรงไหน`, badge: "แนะนำ" },
-  { id: "self" as const, title: "ทำเอง", text: "ข้ามคำแนะนำ เปิดดูทีหลังได้ที่มุมบนขวา" },
-];
-
-function IrisWelcome({ onChoose }: { onChoose: (m: "guided" | "self") => void }) {
-  const first = useRef<HTMLButtonElement>(null);
-  useEffect(() => { first.current?.focus(); }, []);
-  return createPortal(
-    <div className="fixed inset-0 z-[10002] grid place-items-center overflow-y-auto bg-[rgba(23,25,22,0.45)] p-4 backdrop-blur-[2px]">
-      <div role="dialog" aria-modal="true" aria-labelledby="iris-welcome-title"
-        className="iris-pop w-full max-w-[36rem] rounded-2xl bg-ir-card p-5 text-center shadow-e2 sm:p-8">
-        <div className="flex justify-center"><Bloop size={84} magnetic greet={`สวัสดี! เราชื่อ${IRIS_NAME}`} /></div>
-        <h2 id="iris-welcome-title" className="mt-3 text-heading font-semibold tracking-tight text-ir-t1">อยากให้ช่วยแนะนำไหม?</h2>
-        <p className="mt-1.5 text-balance text-small leading-6 text-ir-t3">เลือกได้ว่าจะให้{IRIS_NAME}พาทำทีละขั้น หรือทำเองเลย ขอคำแนะนำเพิ่มได้ตลอดที่มุมบนขวา</p>
-        <div className="mt-6 grid gap-3 text-left sm:grid-cols-2">
-          {CHOICES.map((c, i) => (
-            <button key={c.id} ref={i === 0 ? first : undefined} type="button" onClick={() => onChoose(c.id)}
-              className="group flex flex-col gap-3 rounded-xl border border-ir-border bg-white p-2.5 pb-4 text-left transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-ir-border-hi hover:shadow-e2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-dark focus-visible:ring-offset-2 sm:gap-3.5">
-              <ChoicePicture guided={c.id === "guided"} />
-              <span className="block px-1.5">
-                <span className="flex items-center gap-2">
-                  <span className="text-body font-semibold text-ir-t1">{c.title}</span>
-                  {c.badge && <span className="inline-flex items-center gap-1 rounded-full bg-ir-accent-soft px-2 py-0.5 text-[10px] font-semibold leading-4 text-ir-accent-text">✦ {c.badge}</span>}
-                </span>
-                <span className="mt-1 block text-caption leading-5 text-ir-t3">{c.text}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>,
-    document.body,
-  );
-}
-
 // ── Step tips: spotlight + card ──────────────────────────────────────────
 
 interface Box { top: number; left: number; width: number; height: number }
@@ -312,18 +256,14 @@ function IrisCoach({ tips, allTips, onDone, onOff }: { tips: Tip[]; allTips: Tip
       )}
       <div ref={cardRef} role="dialog" aria-modal="true" aria-labelledby="iris-tip-title" aria-describedby="iris-tip-body"
         className="absolute overflow-hidden rounded-xl bg-white shadow-e2 transition-[top,left] duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={cardStyle}>
-        <button type="button" onClick={onDone} aria-label="ข้ามคำแนะนำขั้นนี้" title="ข้ามคำแนะนำขั้นนี้"
-          className="absolute right-3 top-3 grid size-8 place-items-center rounded-full text-ir-t3 transition-colors hover:bg-ir-sunken hover:text-ir-t1">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-        </button>
         <div className="flex items-start gap-3 px-[18px] pt-[18px]">
           <Bloop ref={bloop} size={60} className="shrink-0" quiet decorative />
-          <div className="min-w-0 flex-1 pr-6 pt-0.5">
+          <div className="min-w-0 flex-1 pt-0.5">
             <p id="iris-tip-title" className="text-lead font-semibold leading-6 text-ir-t1">{tip.title}</p>
             <p id="iris-tip-body" className="mt-1 text-body leading-6 text-ir-t2">{tip.body}</p>
           </div>
         </div>
-        <div className={`flex items-center gap-1 px-[18px] pt-3.5 ${onOff ? "" : "pb-[18px]"}`}>
+        <div className={`flex items-center gap-1 px-[18px] pt-3.5 `}>
           <span className="mr-auto flex items-center gap-[5px]" role="img" aria-label={`ข้อที่ ${i + 1} จาก ${list.length}`}>
             {list.map((_, n) => <i key={n} className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${n === i ? "w-[18px] bg-ir-dark" : "w-1.5 bg-ir-border"}`} />)}
           </span>
@@ -339,21 +279,24 @@ function IrisCoach({ tips, allTips, onDone, onOff }: { tips: Tip[]; allTips: Tip
           </button>
         </div>
         {last && allTips.length > tips.length && !showAll && (
-          <div className={`px-[18px] ${onOff ? "pt-2" : "-mt-2 pb-[18px]"}`}>
+          <div className={`px-[18px] pt-2`}>
             <button type="button" onClick={() => { setShowAll(true); setI(0); }}
               className="text-caption font-medium text-ir-t2 underline underline-offset-4 transition-colors hover:text-ir-t1">ดูคำแนะนำทั้งหมดตั้งแต่ต้น</button>
           </div>
         )}
-        {onOff && (
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-ir-border-soft bg-ir-sunken px-[18px] py-2">
-            <button type="button" onClick={onOff}
-              className="-ml-2 inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-caption font-semibold text-ir-error transition-colors hover:bg-ir-error-soft hover:text-ir-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-error/40">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5" /><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /><path d="m2 2 20 20" /></svg>
-              ปิดคำแนะนำทุกขั้น
-            </button>
-            <span className="text-caption text-ir-disabled">เปิดดูเองได้ที่มุมบนขวา</span>
-          </div>
-        )}
+        {/* user test round 2: nobody found the X or the red link, so both ways out are
+            plain labelled buttons here */}
+        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-ir-border-soft bg-ir-sunken px-[18px] py-2.5">
+          <button type="button" onClick={onDone}
+            className="inline-flex h-9 items-center rounded-full border border-ir-border bg-white px-4 text-caption font-semibold text-ir-t1 transition-colors hover:border-ir-border-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-accent">
+            ทำเองต่อ
+          </button>
+          <button type="button" onClick={onOff ?? onDone}
+            className="inline-flex h-9 items-center rounded-full border border-ir-border bg-white px-4 text-caption font-semibold text-ir-t1 transition-colors hover:border-ir-border-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-accent">
+            ปิดคำแนะนำ
+          </button>
+          <span className="ml-auto text-caption text-ir-t3">เปิดดูเองได้ที่มุมบนขวา</span>
+        </div>
       </div>
     </div>,
     document.body,
@@ -375,7 +318,6 @@ export function IrisFlowGuide({ step, sub = 0 }: { step: number; sub?: number })
 
   const done = useCallback(() => iris.closeTips(step), [step]);
   if (!s.loaded) return null;
-  if (s.mode === null) return <IrisWelcome onChoose={(m) => iris.choose(m)} />;
   if (s.open === step && all.length) {
     const ctx = guideCtx(draft);
     const tips = all.filter((t) => !t.when || t.when(ctx));

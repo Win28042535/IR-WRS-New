@@ -39,6 +39,8 @@ export type SheetData = {
   swatches: { hex: string; role: string; use: string }[];
   primary: string;
   moodInk: string;
+  /** the cover band's colour */
+  cover: string;
   /** CSS background of the cover band on screen (gradient); the sheet uses `primary` */
   coverBg: string;
   /** what the client attached in the Inspiration step */
@@ -312,7 +314,7 @@ function drawBoardBanner(ctx: CanvasRenderingContext2D, d: SheetData, head: stri
   const H = Math.max(240, 112 + lines.length * LH + 30 + sentH);
   ctx.save(); ctx.beginPath(); ctx.roundRect(M, top, CW, H, 20); ctx.clip();
   const g = ctx.createLinearGradient(M, top, M + CW, top + H);
-  g.addColorStop(0, d.primary); g.addColorStop(1, mixHex(d.primary, isLight(d.primary) ? "#000000" : "#FFFFFF", 0.22));
+  g.addColorStop(0, d.cover); g.addColorStop(1, mixHex(d.cover, "#000000", 0.3));
   ctx.fillStyle = g; ctx.fillRect(M, top, CW, H);
   const glow = d.ownPending ? "#FFFFFF" : (d.swatches[1]?.hex ?? "#FFFFFF");
   const rg = ctx.createRadialGradient(M + CW, top, 0, M + CW, top, CW * 0.6);
@@ -631,8 +633,8 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   // shade, a soft glow of the accent top right, and a faint grid with a rising line on the
   // right — investor data as a watermark, well under the type. Same as the screen.
   const g = ctx.createLinearGradient(0, 0, W, coverH);
-  g.addColorStop(0, d.primary);
-  g.addColorStop(1, mixHex(d.primary, isLight(d.primary) ? "#000000" : "#FFFFFF", 0.22));
+  g.addColorStop(0, d.cover);
+  g.addColorStop(1, mixHex(d.cover, "#000000", 0.3));
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, coverH);
   const glow = d.ownPending ? "#FFFFFF" : (d.swatches[1]?.hex ?? "#FFFFFF");
