@@ -67,10 +67,11 @@ export default function SubmittedPage() {
           </div>
 
           <div className="mt-8 space-y-6">
-            <div className="rise-in" style={rise(340)}>
-              <p className="text-body font-semibold text-ir-t1">เลขอ้างอิง</p>
+            {/* plain information, no box: a bordered pill read as a field or a button */}
+            <div className="rise-in border-y border-ir-border-soft py-5 text-center" style={rise(340)}>
+              <p className="text-small text-ir-t3">เลขอ้างอิง</p>
               <RefPill id={req.id} />
-              <p className="mt-2 text-small text-ir-t3">ใช้อ้างอิงเวลาติดต่อทีมเรื่อง Requirement นี้</p>
+              <p className="mt-1.5 text-small text-ir-t3">ใช้อ้างอิงเวลาติดต่อทีมเรื่อง Requirement นี้</p>
             </div>
           </div>
 
@@ -202,12 +203,8 @@ function CopyRef({ id }: { id: string }) {
 // The reference number in a pill with a copy button inside it (2 s "คัดลอกแล้ว"). Where the
 // clipboard is blocked, the number is selected so it can be copied by hand.
 function RefPill({ id }: { id: string }) {
-  // round-2 follow-up: the number is shown, no copy button
-  return (
-    <div className="mt-2 flex h-12 items-center rounded-full border border-ir-border bg-ir-bg px-5">
-      <span className="min-w-0 flex-1 select-all truncate font-mono text-lead font-semibold tracking-wider text-ir-t1">{id}</span>
-    </div>
-  );
+  // round-2 follow-up: shown as text only, no copy button and no field-like box
+  return <p className="mt-1 select-all font-mono text-heading font-semibold tracking-wider text-ir-t1">{id}</p>;
 }
 
 function Field({ k, v, accent }: { k: string; v: string; accent?: boolean }) {
