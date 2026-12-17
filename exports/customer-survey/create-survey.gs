@@ -30,7 +30,7 @@ const CFG = {
   // ตรงกับ 8 หน้าในระบบ (FLOW_STEPS ใน src/lib/data.ts)
   stages: ['1 ทำความเข้าใจ', '2 สีและฟอนต์ของแบรนด์', '3 กลุ่มเป้าหมาย', '4 กำหนดเป้าหมาย',
     '5 สำรวจแนวทาง', '6 จัดข้อมูลบนหน้าหลัก', '7 เพิ่มเติมแรงบันดาลใจ', '8 ส่งมอบ', 'ไม่มี ผ่านได้ทุกหน้า'],
-  minCompanies: 5,
+  minCompanies: 3, // ทดสอบรอบ 2 มีผู้ทดสอบ 3 บริษัท (เดิม 5)
   navy: '#1F3A5F',
   input: '#FFF4CC',
   soft: '#EEF3F8',
@@ -1501,4 +1501,51 @@ function cleanupResponses() {
     log.push('ติดตั้งตัวตัดช่องว่างตอนส่งฟอร์มแล้ว');
   }
   Logger.log(log.length ? log.join('\n') : 'ไม่มีอะไรต้องแก้');
+}
+
+// ทดสอบรอบ 2 (14 ธ.ค. 2026): คิดผลจากผู้ทดสอบ 3 บริษัท
+const ROUND2 = {
+  start: new Date(2026, 11, 14),
+  companies: ['CBG', 'AOT', 'PTG'], // พี่เมจิ, โน่, พี่สิต
+  // ลูกค้าที่เผลอตอบฟอร์มภายใน (ฟอร์มภายในสำหรับทีมเท่านั้น)
+  notInternal: [{ company: 'AOT', name: 'นายธีรดนย์ ศรีวารี' }],
+};
+
+// ตั้งชีตให้คิดผลจากผู้ทดสอบรอบ 2: เกณฑ์ให้เกรด CFG.minCompanies บริษัท, ช่วงวันที่เริ่มวันทดสอบ,
+// ใส่ชื่อบริษัทในแท็บส่งลิงก์ และลบคำตอบของลูกค้าที่อยู่ในฟอร์มภายใน รันซ้ำได้
+function applyRound2() {
+  const book = SpreadsheetApp.openById(TEST_SHEET_ID);
+  const log = [];
+  const k = book.getSheetByName(CFG.kpiSheet);
+  k.getRange('B4').setValue(ROUND2.start);
+  k.getRange('C20').setFormula(gradeFormula('B20'));
+  k.getRange('C52').setFormula(gradeFormula('B52', '$B$33'));
+  addGuide(book); // หมายเหตุเกณฑ์ใน KPI A30 และแท็บวิธีใช้
+  log.push('เกณฑ์ให้เกรด ' + CFG.minCompanies + ' บริษัท · ช่วงวันที่ ' + k.getRange('B4').getDisplayValue() + ' – ' + k.getRange('B5').getDisplayValue());
+
+  const links = book.getSheetByName(CFG.linkSheet);
+  const colA = links.getRange(1, 1, links.getMaxRows(), 1).getValues().map(r => String(r[0]).trim());
+  const head = colA.indexOf('บริษัท');
+  ROUND2.companies.filter(c => colA.indexOf(c) < 0).forEach(c => {
+    let r = head + 1;
+    while (colA[r] !== '') r++;
+    colA[r] = c;
+    links.getRange(r + 1, 1).setValue(c);
+    log.push('ส่งลิงก์: เพิ่ม ' + c + ' แถว ' + (r + 1));
+  });
+
+  const sh = book.getSheetByName(CFG.internalSheet);
+  const form = FormApp.openByUrl(sh.getFormUrl());
+  const items = form.getItems(FormApp.ItemType.TEXT);
+  const hit = (company, name) => ROUND2.notInternal.some(x => x.company === String(company).trim() && x.name === String(name).trim());
+  form.getResponses().forEach(r => {
+    const c = r.getResponseForItem(items[0]), n = r.getResponseForItem(items[1]);
+    if (c && n && hit(c.getResponse(), n.getResponse())) { form.deleteResponse(r.getId()); log.push('ฟอร์มภายใน: ลบคำตอบ ' + n.getResponse()); }
+  });
+  if (sh.getMaxRows() <= sh.getLastRow()) sh.insertRowAfter(sh.getMaxRows());
+  const v = sh.getRange(1, 2, sh.getLastRow(), 2).getValues();
+  for (let i = v.length - 1; i >= 1; i--) {
+    if (hit(v[i][0], v[i][1])) { sh.deleteRow(i + 1); log.push('คำตอบภายใน: ลบแถว ' + v[i][1]); }
+  }
+  Logger.log(log.join('\n') + '\nเกรดส่วน A: ' + k.getRange('B20').getDisplayValue() + ' ' + k.getRange('C20').getDisplayValue());
 }
