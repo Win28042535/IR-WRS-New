@@ -494,6 +494,9 @@ function S1({ go, draft, updateDraft, addTimelineEntry, addNotebookEntry, router
     <>
       <Head n={1} title="ทำความเข้าใจ" sub="ชื่อบริษัทและเว็บไซต์ปัจจุบัน" />
 
+      {/* Capped at 40rem (17 Dec 2026): two one-line fields stretched to the 76rem page were
+          too long to scan on a wide screen; a little narrower than the 47.5rem heading */}
+      <div className="mx-auto w-full max-w-[40rem]">
       <AIJourneyGuide visible={g.visible} message={g.message} mode={g.mode} actions={g.actions} expert={g.expert} className="mb-5" />
 
       {/* Company identity grouped — one field a row at every width (24 Nov 2026): side by
@@ -529,6 +532,7 @@ function S1({ go, draft, updateDraft, addTimelineEntry, addNotebookEntry, router
             />
           </div>
         </div>
+      </div>
       </div>
 
       {/* Missing info clicking Next when form is incomplete shows specific guide */}
@@ -576,7 +580,9 @@ function SBrand({ go, draft, updateDraft }: any) {
       {/* As on the live site (17 Dec 2026): two radio cards; CI ใหม่ opens links, files and a
           note; CI เดิม only a note. Keeping the CI needs the website link, asked here when
           step 1 left it empty. hasCorporateIdentity "yes" = keep, "no" = new. */}
-      <div className="mx-auto w-full max-w-[58.75rem] space-y-8">
+      {/* 47.5rem, the heading's width (17 Dec 2026, was 58.75rem): shorter link, file and
+          note fields; the two CI cards still sit side by side */}
+      <div className="mx-auto w-full max-w-[47.5rem] space-y-8">
         {askLink && (
           <div>
             <div className="mb-2 flex flex-wrap items-baseline gap-x-2">
