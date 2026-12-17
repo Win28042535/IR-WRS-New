@@ -25,7 +25,8 @@ import { SaveSheetButton, SaveSheetMenu } from "@/components/SaveSheetButton";
 import type { SheetView } from "@/lib/moodboardExport";
 import { ProjectOverview } from "@/components/ProjectOverview";
 import { CI_FROM_SITE } from "@/lib/ciCopy";
-import { withCiCase, type CiCase } from "@/lib/ciPreview";
+import { withCiCase, CI_SAMPLE, type CiCase } from "@/lib/ciPreview";
+import { useCiDemoCase, ciDemoCase } from "@/lib/ciDemo";
 import { PageLoader, Spinner } from "@/components/Loader";
 import AIJourneyGuide from "@/components/AIJourneyGuide";
 import { IrisFlowGuide, IrisHelpButton } from "@/components/IrisGuide";
@@ -2557,6 +2558,12 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
       tags: ["submitted", draft.industry, draft.directionLabel].filter(Boolean),
     });
     setTimeout(() => {
+      // demo: the sent requirement carries the case on screen, so the summary after
+      // sending (and its PDF / PNG) matches
+      if (keepsCi(useStore.getState().draft ?? {})) {
+        const d = useStore.getState().draft;
+        updateDraft({ ciFound: ciDemoCase() === "found" ? (d?.ciFound ?? CI_SAMPLE) : undefined });
+      }
       const id = submit();
       if (id) router.push(`/status/${id}`);
     }, 750);
@@ -2568,7 +2575,8 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
   // "ใช้ CI เดิม": preview the summary as if their site's colours + font were / weren't read
   // (ciPreview). Starts on what is true — nothing is read yet, so "ไม่ได้".
   const keepCi = keepsCi(draft);
-  const [ciCase, setCiCase] = useState<CiCase>(draft.ciFound ? "found" : "pending");
+  // demo: the normal link shows the "read" case, ?ci=fail the "couldn't read" one (ciDemo)
+  const ciCase = useCiDemoCase();
   const shown = useMemo(() => (keepCi ? withCiCase(draft, ciCase) : draft), [draft, keepCi, ciCase]);
 
   // Long hesitation nudge if contact fields still empty after 15 s
