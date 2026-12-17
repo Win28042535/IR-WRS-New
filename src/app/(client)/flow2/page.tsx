@@ -21,7 +21,7 @@ import { FontPickerSheet, FontPreviewSheet } from "@/components/FontPicker";
 import { NoteField } from "@/components/NoteField";
 import { CoDeciders } from "@/components/CoDeciders";
 import type { DesignProfile, QuizOption, ReferenceItem } from "@/lib/types";
-import { SaveSheetButton } from "@/components/SaveSheetButton";
+import { SaveSheetButton, SaveSheetMenu } from "@/components/SaveSheetButton";
 import type { SheetView } from "@/lib/moodboardExport";
 import { ProjectOverview } from "@/components/ProjectOverview";
 import { CI_FROM_SITE } from "@/lib/ciCopy";
@@ -2444,7 +2444,7 @@ const SHOW_CO_DECIDERS = false;
 const SHOW_CONTACT_PANEL = true;
 // Send without the contact fields (27 Nov 2026, for user tests): the button always sends.
 // Back to true to stop until name, position and email are filled.
-const REQUIRE_CONTACT = false;
+const REQUIRE_CONTACT = true; // live site: send stays greyed until name, position and email are in
 
 // Moodboard / document switch (23 Nov 2026): a floating viewer control at the bottom of the
 // screen, not part of the sheet (inside the sheet's header it read as part of the design).
@@ -2581,127 +2581,78 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
     g.show(`ใกล้เสร็จแล้วครับ ใส่ ${missing} ไว้ด้วย ทีมจะติดต่อกลับได้ทันที`, { mode: "tip", expert: "analyst", autohide: 10000 });
   });
 
+  // Live site (17 Dec 2026): centred title, the summary on a dark card whose sticky header
+  // holds the เอกสาร / Moodboard switch and the save menu; contact card on the right; send
+  // and back live in the footer like every other step.
+  const views: { v: SheetView; label: string; icon: ReactNode }[] = [
+    { v: "doc", label: "เอกสาร", icon: <><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8M16 13H8M16 17H8" /></> },
+    { v: "board", label: "Moodboard", icon: <><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></> },
+  ];
   return (
-    <div>
-      {/* Header — full width above the two columns. Same title role as every other step's
-          `Head()` (size, mobile/desktop spacing) even though this step's own body breaks
-          into its wide two-column layout right below. No divider line for the same reason
-          `Head()` no longer has one — the heading is already visually distinct. */}
-      <div className="mb-4 pb-4 md:mb-5 md:pb-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="text-heading font-semibold text-ir-t1 tracking-tight leading-tight" style={{ textWrap: "balance" } as CSSProperties}>ส่งมอบ</h2>
-            <p className="text-lead text-ir-t2 leading-relaxed mt-2">{SHOW_CONTACT_PANEL ? "ขั้นสุดท้าย · ตรวจสรุปจากคำตอบของคุณ แล้วใส่ช่องทางติดต่อเพื่อส่งให้ทีม IR Plus" : "ขั้นสุดท้าย · ตรวจภาพรวมจากคำตอบของคุณ แล้วยืนยันเพื่อส่งให้ทีม IR Plus"}</p>
-          </div>
-          {/* keep a copy before sending — a one-page moodboard sheet, downloaded straight
-              away (no print dialog, nothing to set up) */}
-          <div className="no-print flex shrink-0 items-center gap-2">
-            <SaveSheetButton source={shown} kind="pdf" view={sheetView} />
-            <SaveSheetButton source={shown} kind="png" view={sheetView} />
-          </div>
-        </div>
-      </div>
+    <div className="mx-auto w-full max-w-[76.25rem]">
+      <Head n={8} title="ส่งมอบ" sub={SHOW_CONTACT_PANEL ? "ขั้นสุดท้าย · ตรวจสรุปจากคำตอบของคุณ แล้วใส่ช่องทางติดต่อเพื่อส่งให้ทีม IR Plus" : "ขั้นสุดท้าย · ตรวจภาพรวมจากคำตอบของคุณ แล้วยืนยันเพื่อส่งให้ทีม IR Plus"} />
 
-      <div className={SHOW_CONTACT_PANEL ? "flex flex-col xl:flex-row gap-5 items-start" : ""}>
-        {/* ── LEFT: project overview (main visual) ──
-            The sheet sits on a dark backdrop like a printed document laid out for review, so
-            it reads as the finished result, nothing to fill in, apart from the contact form
-            on the right. Not the homepage step's dark card: no rows or controls here, just
-            the paper. Print drops the backdrop. */}
-        <div className="flex-1 min-w-0 w-full">
-          <div className="rounded-2xl bg-ir-dark p-3 pb-18 max-[359px]:p-2 max-[359px]:pb-18 sm:p-5 sm:pb-18 md:p-7 md:pb-18 print:bg-transparent print:p-0">
-            <div className="no-print mb-4 flex min-w-0 items-center gap-3 px-1 sm:mb-5">
-              <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ir-accent text-ir-on-accent">
-                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5 9.5 17 19 7.5" /></svg>
-              </span>
-              <div className="min-w-0">
-                <p className="text-title font-semibold leading-tight text-white">สรุปผลจากคำตอบ<span className="whitespace-nowrap">ของคุณ</span></p>
-                                <p className="mt-0.5 text-small text-white/65">รวบรวมจากคำตอบทั้ง {FLOW_STEPS.length - 1} ขั้นก่อนหน้า</p>
+      <div className={SHOW_CONTACT_PANEL ? "flex flex-col gap-5 lg:flex-row lg:items-start" : ""}>
+        <div data-iris="summary-tabs" className="relative min-w-0 flex-1 rounded-[24px] bg-[#171916] p-2 shadow-[0_18px_40px_rgba(23,25,22,0.16)] max-sm:-mx-5 max-sm:rounded-none max-sm:shadow-none sm:p-2.5 print:bg-transparent print:p-0 print:shadow-none">
+          <div className="no-print sticky top-0 z-20 -mx-2 -mt-2 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-t-[24px] bg-[#171916] px-5 pb-3 pt-4 max-sm:rounded-t-none sm:-mx-2.5 sm:-mt-2.5 min-[819px]:px-6 min-[819px]:pb-3.5">
+            <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#b9e604] text-[#171916]">
+              <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5 9.5 17 19 7.5" /></svg>
+            </span>
+            <div className="min-w-0 flex-[999_1_auto]">
+              <p className="text-balance text-[15px] font-semibold text-white">สรุปผลจากคำตอบ<span className="whitespace-nowrap">ของคุณ</span></p>
+              <p className="hidden text-[12px] text-white/55 min-[819px]:block">รวบรวมจากคำตอบทั้ง {FLOW_STEPS.length - 1} ขั้นก่อนหน้า</p>
+            </div>
+            <div className="flex w-full items-center justify-between gap-2 min-[819px]:w-auto min-[819px]:grow">
+              <div role="radiogroup" aria-label="ดูสรุปแบบ" className="flex items-center gap-0.5 rounded-full bg-white/10 p-1">
+                {views.map((o) => (
+                  <button key={o.v} type="button" role="radio" aria-checked={sheetView === o.v} onClick={() => setSheetView(o.v)}
+                    className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold transition-colors min-[819px]:px-3 ${sheetView === o.v ? "bg-white text-[#171916]" : "text-white/70 hover:text-white"}`}>
+                    <svg className="hidden size-3.5 min-[819px]:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{o.icon}</svg>
+                    {o.label}
+                  </button>
+                ))}
               </div>
+              <SaveSheetMenu source={shown} view={sheetView} />
             </div>
-            {keepCi && <CiCaseSwitch value={ciCase} onChange={setCiCase} />}
-            {/* two ways to see the same summary (switch floats at the bottom of the screen);
-                the PDF / PNG saves the one on screen */}
-            <SheetViewSwitch value={sheetView} onChange={setSheetView} targetId="deliver-summary" />
-            {/* faint light outline so a dark cover colour still separates from the backdrop */}
-            <div id="deliver-summary" className="rounded-sm shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] ring-1 ring-white/15 print:shadow-none print:ring-0">
-              <ProjectOverview draft={shown} view={sheetView} />
-            </div>
+          </div>
+          <div id="deliver-summary" className="overflow-hidden rounded-[16px] bg-[#fdfdfc]">
+            <ProjectOverview draft={shown} view={sheetView} />
           </div>
         </div>
 
-        {/* ── RIGHT: contact + confirm CTA (sticky sidebar) ── */}
-        {SHOW_CONTACT_PANEL && <aside className="no-print w-full xl:w-[380px] shrink-0 xl:sticky xl:top-4 space-y-4">
-          {/* Contact */}
-          <div className="rounded-xl border border-ir-border bg-ir-card px-5 pt-5 pb-6 shadow-e1">
-            {/* the only thing left to do on this step lives here */}
-            <p className="text-lead font-semibold text-ir-t1 mb-1">ข้อมูลติดต่อ</p>
-            <p className="text-body text-ir-t3 mb-4">ทีม IR Plus จะติดต่อกลับภายใน {CONTACT_DAYS}</p>
-            {/* space-y-4 (not -3) — these are three distinct fields, not tightly related
-                sub-parts of one field, so they get a touch more breathing room between them. */}
-            <div className="space-y-4">
+        {SHOW_CONTACT_PANEL && <aside className="no-print flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-6 lg:w-[380px]">
+          <section data-iris="contact" className="rounded-[20px] border border-[#e3e5df] bg-white p-5">
+            <p className="text-[15px] font-semibold text-[#20231d]">ข้อมูลติดต่อ</p>
+            <p className="mt-1 text-[12px] text-[#8a8f86]">ทีม IR Plus จะติดต่อกลับภายใน {CONTACT_DAYS}</p>
+            <div className="mt-4 space-y-4">
               <F id="contact-name" required label="ชื่อ-นามสกุล" value={draft.name} onChange={(v) => updateDraft({ name: v })} onBlur={() => markTouched("name")} error={showError("name")} placeholder="ชื่อและนามสกุลผู้ประสานงาน" autoComplete="name" />
               <F id="contact-position" required label="ตำแหน่ง" value={draft.position ?? ""} onChange={(v) => updateDraft({ position: v })} onBlur={() => markTouched("position")} error={showError("position")} placeholder="เช่น ผู้จัดการฝ่ายนักลงทุนสัมพันธ์" autoComplete="organization-title" />
               <F id="contact-email" required label="Email" type="email" autoComplete="email" value={draft.email} onChange={(v) => updateDraft({ email: sanitizeEmailInput(v) })} onBlur={() => markTouched("email")} error={showError("email")} placeholder="name@company.co.th" />
-              {/* Phone and LINE always shown, both optional; whether a call suits them is a tick
-                  at the foot of this card (19 Nov 2026, replacing the สะดวก / ทางอีเมลพอ pair). */}
-<F id="contact-phone" label="โทรศัพท์ (ไม่บังคับ)" type="tel" autoComplete="tel" value={draft.phone} onChange={(v) => updateDraft({ phone: sanitizePhoneInput(v) })} onBlur={() => markTouched("phone")} error={showError("phone")} placeholder="08X-XXX-XXXX" />
-              <F label="LINE ID (ไม่บังคับ)" value={draft.lineId ?? ""} onChange={(v) => updateDraft({ lineId: v.trim() })} placeholder="เช่น @irplus หรือ LINE ID ของคุณ" />
+              <F id="contact-phone" label="โทรศัพท์" optional type="tel" autoComplete="tel" value={draft.phone} onChange={(v) => updateDraft({ phone: sanitizePhoneInput(v) })} onBlur={() => markTouched("phone")} error={showError("phone")} placeholder="08X-XXX-XXXX" />
+              <F label="LINE ID" optional value={draft.lineId ?? ""} onChange={(v) => updateDraft({ lineId: v.trim() })} placeholder="เช่น @irplus หรือ LINE ID ของคุณ" />
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] bg-[#f6f7f3] px-3.5 py-3 text-[13px] leading-5 text-[#3a3e37]">
+                <input type="checkbox" checked={draft.callbackOk === true} onChange={(e) => updateDraft({ callbackOk: e.target.checked })} className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[#171916]" />
+                สะดวกให้ทีมติดต่อกลับ เพื่อคุยรายละเอียดเพิ่มเติม
+              </label>
             </div>
-            {/* unticked until the client ticks it (20 Nov 2026): no nudge towards a call */}
-            <label className="group mt-5 flex cursor-pointer items-start gap-3">
-              <input type="checkbox" checked={draft.callbackOk === true} onChange={(e) => updateDraft({ callbackOk: e.target.checked })} className="peer sr-only" />
-              {/* lime when ticked, like every other picked thing in the flow */}
-              <span aria-hidden="true" className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-[5px] border-2 border-ir-border-hi bg-white text-transparent transition-colors group-hover:border-ir-select peer-checked:border-ir-accent peer-checked:bg-ir-accent peer-checked:text-ir-on-accent peer-focus-visible:ring-3 peer-focus-visible:ring-ir-ring/40">
-                <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5 9.5 17 19 7.5" /></svg>
-              </span>
-              <span className="text-body text-ir-t1">สะดวกให้ทีมติดต่อกลับ เพื่อคุย<span className="whitespace-nowrap">รายละเอียดเพิ่มเติม</span></span>
-            </label>
             <AIJourneyGuide visible={g.visible} message={g.message} mode={g.mode} actions={g.actions} expert={g.expert} className="mt-4 mb-0" />
-          </div>
-
-          {/* Others who help decide (user test CPALL: some roles can't decide alone). No shared
-              editing here (answers live in this browser), so the team gets their names and
-              contacts, and the PDF / PNG above can be passed to them first. */}
+          </section>
           {SHOW_CO_DECIDERS && <CoDeciders draft={draft} updateDraft={updateDraft} />}
-
-          {/* Confirm + submit — one CTA, since "confirm" and "submit" were saying the
-              same thing to the customer. The confirm copy now lives as a caption below
-              the button instead of its own separate checkbox card. */}
-          <div className="rounded-xl border border-ir-border bg-ir-card p-5 shadow-e1">
-            <div>
-              <button
-                onClick={doSubmit}
-                disabled={submitting}
-                // Same black pill + lime arrow disc as the landing CTA — this is the flow's
-                // final primary action. Disabled keeps a readable label on a gray fill.
-                className={`group w-full flex items-center justify-between gap-3 h-[52px] rounded-full pl-6 pr-2 text-lead font-semibold transition-[background-color,color,transform] duration-fast focus-ring ${
-                  !submitting
-                    ? "text-white bg-ir-dark hover:bg-neutral-800 active:scale-[0.98] cursor-pointer"
-                    : "bg-ir-dark/80 text-white cursor-wait"
-                }`}
-              >
-                {submitting ? <span className="inline-flex items-center gap-2"><Spinner size={18} />กำลังส่ง…</span> : "ยืนยันและส่งให้ทีม IR Plus"}
-                <span className={`grid w-9 h-9 place-items-center rounded-full transition-transform duration-fast ${!submitting ? "bg-ir-accent text-ir-on-accent group-hover:translate-x-0.5" : "bg-ir-accent/70 text-ir-on-accent"}`}>
-                  <IconArrowRight width={24} height={24} />
-                </span>
-              </button>
-            </div>
-            {/* one quiet line: what sending means and what happens next (19 Nov 2026: the
-                caption, a grey box and a back button inside the card all weighed the same) */}
-            <p className="mt-3 text-center text-small leading-relaxed text-ir-t3">
-              เมื่อกดส่ง ถือว่าคุณตรวจภาพรวมแล้ว · ทีมจะติดต่อกลับภายใน <span className="whitespace-nowrap">{CONTACT_DAYS}</span>
-            </p>
-          </div>
-          {/* back: outside the card, as a text link, so it never competes with sending */}
-          <div className="flex justify-center">
-            <button type="button" onClick={() => go(7)}
-              className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-body font-medium text-ir-t2 transition-colors hover:text-ir-t1 focus-ring">
-              <span aria-hidden="true">←</span> ย้อนกลับไปแก้ไข
-            </button>
-          </div>
+          <p className="px-2 text-center text-[11px] leading-5 text-[#8a8f86]">เมื่อกดส่ง ถือว่าคุณตรวจภาพรวมแล้ว · ทีมจะติดต่อกลับภายใน <span className="whitespace-nowrap">{CONTACT_DAYS}</span></p>
         </aside>}
       </div>
+
+      {SHOW_CONTACT_PANEL && (
+        <StepNav onBack={() => go(7)} backLabel="ย้อนกลับไปแก้ไข"
+          next={
+            <NextButton accent blocked={REQUIRE_CONTACT && !contactComplete} onBlocked={doSubmit} disabled={submitting} onClick={doSubmit}>
+              <span className="inline-flex items-center gap-2">
+                {submitting ? <Spinner size={16} /> : <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 21.7a.5.5 0 0 0 .9-.1l6.5-19a.5.5 0 0 0-.6-.6l-19 6.5a.5.5 0 0 0-.1.9l7.9 3.2a2 2 0 0 1 1.1 1.1z" /><path d="m21.9 2.1-10.9 10.9" /></svg>}
+                {submitting ? "กำลังส่ง..." : "ยืนยันและส่งให้ทีม IR Plus"}
+              </span>
+            </NextButton>
+          } />
+      )}
 
       {!SHOW_CONTACT_PANEL && <>
         <StepNav onBack={() => go(7)} next={<NextButton onClick={() => setContactOpen(true)}><span className="sm:hidden">กรอกข้อมูลติดต่อ</span><span className="hidden sm:inline">กรอกข้อมูลติดต่อเพื่อส่ง</span></NextButton>} />
@@ -2743,13 +2694,13 @@ function SubmitPill({ submitting, onClick }: { submitting: boolean; onClick: () 
 }
 
 function F({
-  label, value, onChange, onBlur, error, placeholder, type = "text", autoComplete, id, required,
-}: { label: string; value: string; onChange: (v: string) => void; onBlur?: () => void; error?: string; placeholder?: string; type?: string; autoComplete?: string; id?: string; required?: boolean }) {
+  label, value, onChange, onBlur, error, placeholder, type = "text", autoComplete, id, required, optional,
+}: { label: string; value: string; onChange: (v: string) => void; onBlur?: () => void; error?: string; placeholder?: string; type?: string; autoComplete?: string; id?: string; required?: boolean; optional?: boolean }) {
   const autoId = useId();
   const inputId = id ?? autoId;
   return (
     <div>
-      <label htmlFor={inputId} className="text-body font-medium block mb-1.5">{label}{required && <RequiredMark />}</label>
+      <label htmlFor={inputId} className="mb-2 flex items-center gap-1 text-sm font-semibold text-[#242720]">{label}{required && <span aria-hidden="true" className="text-[#d92d20]">*</span>}{optional && <span className="text-[11px] font-normal text-[#a3a79f]">(ไม่บังคับ)</span>}</label>
       <input
         id={inputId}
         required={required}
@@ -2762,7 +2713,7 @@ function F({
         placeholder={placeholder}
         aria-invalid={!!error}
         aria-describedby={error ? `${inputId}-err` : undefined}
-        className={`w-full border rounded-md px-3 py-3 text-body outline-none transition-colors ${error ? "border-red-400 focus:border-red-500" : "border-ir-border focus:border-ir-accent"}`}
+        className={`${LIVE_INPUT} ${error ? "!border-red-400" : ""}`}
       />
       {/* tied to the field and announced (missing-field re-test, user test SCGP) */}
       {error && <p id={`${inputId}-err`} role="alert" className="text-small text-red-600 mt-1">{error}</p>}

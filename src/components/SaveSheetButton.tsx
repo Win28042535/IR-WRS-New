@@ -54,3 +54,77 @@ export function SaveSheetButton({ source, kind, refNo, view = "doc", className =
     </button>
   );
 }
+
+const SAVE_OPTIONS = [
+  { kind: "pdf" as const, label: "บันทึก PDF", hint: "เหมาะกับแนบอีเมลหรือพิมพ์" },
+  { kind: "png" as const, label: "บันทึก PNG", hint: "เหมาะกับส่งในแชทหรือใส่ในสไลด์" },
+];
+
+/** Live site (17 Dec 2026): one "บันทึกเอกสาร" button on the dark summary card that opens a
+ *  PDF / PNG menu. Saves the view on screen. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function SaveSheetMenu({ source, view = "doc", refNo }: { source: any; view?: SheetView; refNo?: string }) {
+  const pick = chosenThaiFont(source);
+  useGoogleFont(pick.source === "selected" ? previewFamily(pick.family) : undefined, [400, 500, 600, 700]);
+  useGoogleFont(BODY_FONT, [400, 600]);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+  const save = async (kind: "pdf" | "png") => {
+    setOpen(false);
+    setBusy(true);
+    setFailed(false);
+    try {
+      const { saveMoodboard } = await import("@/lib/moodboardExport");
+      await saveMoodboard({ ...sheetData(source), refNo }, kind, view);
+    } catch {
+      setFailed(true);
+    }
+    setBusy(false);
+  };
+  const label = view === "doc" ? "บันทึกเอกสาร" : "บันทึก Moodboard";
+  return (
+    <div ref={box} className="relative ml-auto flex shrink-0 items-center gap-2">
+      {failed && <span className="hidden text-[11px] text-[#ff8f84] min-[819px]:inline" role="alert">บันทึกไม่สำเร็จ ลองอีกครั้ง</span>}
+      <button type="button" aria-haspopup="menu" aria-expanded={open} disabled={busy} onClick={() => setOpen((o) => !o)}
+        className={`inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e3e5df] bg-white pl-3 pr-2.5 text-[11px] font-semibold text-[#20231d] transition-colors hover:border-[#c4cc17] hover:bg-[#fbfde6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9e604] disabled:cursor-wait disabled:opacity-60 ${open ? "border-[#c4cc17] bg-[#fbfde6]" : ""}`}>
+        {busy ? <Spinner size={16} /> : (
+          <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+        )}
+        <span className="hidden min-[819px]:inline">{busy ? "กำลังบันทึก…" : label}</span>
+        <span className="sr-only min-[819px]:hidden">{label}</span>
+        <svg className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      {open && (
+        <div role="menu" aria-label="เลือกรูปแบบไฟล์"
+          className="absolute right-0 top-full z-30 mt-2 w-[300px] rounded-2xl border border-[#e3e5df] bg-white p-1.5 shadow-[0_18px_40px_-20px_rgba(23,25,22,0.45)]">
+          {SAVE_OPTIONS.map((o) => (
+            <button key={o.kind} type="button" role="menuitem" onClick={() => save(o.kind)}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#fbfde6] focus-visible:bg-[#fbfde6] focus-visible:outline-none">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#f0f1ec] text-[#20231d]">
+                <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {o.kind === "pdf"
+                    ? <><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8M16 13H8M16 17H8" /></>
+                    : <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" /></>}
+                </svg>
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[12px] font-semibold text-[#20231d]">{o.label}</span>
+                <span className="block text-[11px] text-[#8a8f86]">{o.hint}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
