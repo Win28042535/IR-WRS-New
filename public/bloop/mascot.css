@@ -1,0 +1,439 @@
+/* ==========================================================================
+   Mascot — squishy SVG blob with googly eyes
+   Everything lives in a 240×240 "rig" space and is scaled to the host size.
+   ========================================================================== */
+
+@property --m-base   { syntax: '<color>'; inherits: true; initial-value: #2450ff; }
+@property --m-light  { syntax: '<color>'; inherits: true; initial-value: #8ea2ff; }
+@property --m-dark   { syntax: '<color>'; inherits: true; initial-value: #0d2bbf; }
+@property --m-shadow { syntax: '<color>'; inherits: true; initial-value: #025ec8; }
+
+.mascot {
+  position: relative;
+  width: 240px;
+  aspect-ratio: 1;
+  pointer-events: none;            /* only the painted body (and gear/panel) catch the pointer */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ---------- rig ---------- */
+.m-rig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 240px;
+  height: 240px;
+  transform-origin: 0 0;
+  pointer-events: none;
+  transition: --m-base .45s, --m-light .45s, --m-dark .45s, --m-shadow .45s;
+}
+.mascot-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+html.m-grabbing, html.m-grabbing * { cursor: grabbing !important; user-select: none !important; }
+
+/* ground shadow: two soft layers, tinted by the body colour */
+.m-shadow {
+  position: absolute;
+  left: 80px;
+  top: 230px;
+  width: 80px;
+  height: 11px;
+  will-change: transform, opacity;
+  transition: opacity .25s;
+}
+.m-shadow::before,
+.m-shadow::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: var(--m-shadow);
+}
+.m-shadow::before { inset: 0; filter: blur(3px); opacity: var(--m-shadow-o, .2); }
+.m-shadow::after  { inset: -3px -16px; filter: blur(9px); opacity: calc(var(--m-shadow-o, .2) * .6); }
+.m-rig.is-drag .m-shadow { opacity: 0 !important; }
+
+.m-float { position: absolute; inset: 0; will-change: transform; }
+.m-body  { position: absolute; inset: 0; transform-origin: 120px 130px; will-change: transform; }
+.m-svg   { position: absolute; left: 0; top: 0; width: 240px; height: 240px; overflow: visible; }
+.m-hit   { pointer-events: visiblePainted; cursor: grab; touch-action: manipulation; }
+
+/* ---------- face (geometry in rig px) ----------
+   Each eye: .m-ew (placement) > .m-eye (white + pupil, cut by the lids) + .m-lidline (the lid's edge).
+   Lids are real cuts through the eye, never a coloured patch on top:
+     --f    how far the upper lid has come down  (0 open … 1 shut)
+     --tilt slant of the lid; + = this eye's left end lower
+     --k    blink: the upper lid sweeps down to the bottom of the eye (0 open → 1 shut); the lower edge never moves
+   All three are registered so they ease like any other property (no fades). */
+@property --f    { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --tilt { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --k    { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+.m-face { position: absolute; inset: 0; pointer-events: none; }
+.m-eyes { position: absolute; inset: 0; filter: drop-shadow(0 1px 1px rgba(32, 31, 39, .25)); }
+.m-ew {
+  position: absolute;
+  width: 49.1px;
+  height: 49.1px;
+  --c: max(var(--f), .95);                                   /* how far down the lid goes when shut */
+  --top: calc(var(--f) + (var(--c) - var(--f)) * var(--k));  /* upper lid edge, 0…1 down the eye */
+  transition:
+    --f .36s cubic-bezier(.34, 1.25, .64, 1),
+    --tilt .36s cubic-bezier(.34, 1.25, .64, 1),
+    --k .14s cubic-bezier(.55, 0, .75, .2),
+    scale .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+.m-ew--l { left: 77px;    top: 73.5px; }
+.m-ew--r { left: 121.9px; top: 68.7px; }
+.m-eye {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #fff;
+  overflow: hidden;                  /* pupils slide past the rim and get cut into crescents */
+  /* the white is cut a touch below the lid line as it closes, so nothing is left under it when shut */
+  --cut: calc(var(--top) + .06 * var(--k));
+  clip-path: polygon(
+    -5% calc((var(--cut) + var(--tilt)) * 100% - 1px * (1 - var(--k))), 105% calc((var(--cut) - var(--tilt)) * 100% - 1px * (1 - var(--k))),
+    105% 105%, -5% 105%);
+}
+.m-lidline {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--top) * 100%);
+  width: calc(100% * 2 * sqrt(max(0, var(--top) * (1 - var(--top)))) + 5px);   /* the eye's width at that height */
+  max-width: calc(100% + 5px);
+  height: 5.5px;
+  margin-top: -2.75px;
+  border-radius: 3px;
+  background: #111;
+  translate: -50% 0;
+  rotate: atan(calc(var(--tilt) * -1.82));
+  opacity: clamp(0, (var(--top) - .02) * 40, 1);   /* only there once the lid is actually down */
+}
+.m-pupil {
+  position: absolute;
+  left: 7.2px;
+  top: 7.2px;
+  width: 34.7px;
+  height: 34.7px;
+  border-radius: 50%;
+  background: #111;
+  will-change: transform;
+  transition: scale .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* blink: the upper lid sweeps down over the eye, then back up */
+.m-rig.blink .m-ew { animation: m-blink .26s cubic-bezier(.45, 0, .55, 1); }
+@keyframes m-blink { 45%, 55% { --k: 1; } }
+
+/* one line per eye, always: an eye under a brow shows no lid line; on a blink the brow dips with the lid */
+.m-rig:is(.mood-surprised, .mood-eureka) .m-lidline,
+.mood-curious .m-ew--r .m-lidline { opacity: 0; }
+.m-rig.blink .fx-b { animation: m-brow-dip .24s cubic-bezier(.45, 0, .55, 1); }
+@keyframes m-brow-dip { 45%, 55% { translate: 0 8px; } }
+
+/* ---------- moods: faces built on the same eyes ----------
+   lids (--f / --tilt / --k), pupil swaps (.m-pp heart / spiral),  .m-fx = brows, blush, tears, zzz, stars, marks */
+.m-pp { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; scale: 0; transition: scale .3s cubic-bezier(.34, 1.56, .64, 1); }
+.m-fx { position: absolute; left: 0; top: 0; width: 240px; height: 240px; overflow: visible; pointer-events: none; }
+.fx { opacity: 0; transition: opacity .2s; }
+.fx-blush ellipse { fill: var(--m-blush, #ff8fd0); }
+/* brows spring up into place instead of fading */
+.fx-b { transform-box: fill-box; transform-origin: 50% 100%; transform: translateY(6px) scaleY(.2); transition: opacity .08s, transform .32s cubic-bezier(.34, 1.56, .64, 1); }
+/* while a mood is on, brows wait for the lids to finish moving, so a lid line and a brow never show at once */
+.m-rig[class*="mood-"] .fx-b { transition: opacity .06s .12s, transform .32s cubic-bezier(.34, 1.56, .64, 1) .12s; }
+/* ^ ^ arcs grow out of the closed eye */
+.fx-arc-l, .fx-arc-r { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .14s ease-in, opacity 0s .14s; }
+
+/* happy: lids shut, ^ ^ springs up */
+.mood-happy .m-ew { --k: 1; }
+.mood-happy .m-lidline { opacity: 0; transition: opacity 0s .12s; }
+.mood-happy :is(.fx-arc-l, .fx-arc-r) { opacity: 1; transform: none; transition: transform .34s cubic-bezier(.34, 1.56, .64, 1) .1s, opacity 0s .1s; }
+.mood-happy .fx-blush { opacity: .75; }
+/* wink: left eye shuts */
+.mood-wink .m-ew--l { --k: 1; }
+.mood-wink .m-ew--l .m-lidline { opacity: 0; transition: opacity 0s .12s; }
+.mood-wink .fx-arc-l { opacity: 1; transform: none; transition: transform .34s cubic-bezier(.34, 1.56, .64, 1) .1s, opacity 0s .1s; }
+.mood-wink .fx-blush { opacity: .5; }
+/* love: pupils pop into beating hearts, hearts floating up */
+.mood-love .m-pupil { background-color: transparent; transition: scale .25s, background-color 0s .1s; }
+.mood-love .m-pp--heart { scale: 1; animation: m-beat .7s ease-in-out .3s infinite; }
+.mood-love :is(.fx-hearts, .fx-blush) { opacity: 1; }
+.mood-love .fx-blush { opacity: .75; }
+/* surprised: eyes open wider, pupils shrink, brows jump, "!" */
+/* a start snaps the eyes open (no slow lid drift), e.g. waking up */
+.m-rig:is(.mood-surprised, .mood-eureka) .m-ew {
+  transition: --f .09s ease-out, --tilt .09s ease-out, --k .14s cubic-bezier(.55, 0, .75, .2), scale .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+.mood-surprised .m-ew { scale: 1.12; }
+.mood-surprised .m-pupil { scale: .55; }
+.mood-surprised :is(.fx-brows-up, .fx-ex) { opacity: 1; transform: none; }
+.mood-surprised .fx-ex { animation: m-pop .4s cubic-bezier(.34, 1.56, .64, 1) both; transform-origin: 200px 40px; }
+/* sleepy: heavy lids, half-moon eyes, zzz */
+.mood-sleepy .m-ew { --f: .55; }
+.mood-sleepy .fx-zzz { opacity: 1; }
+/* sad: lids droop at the outer corners (the lid line is the only line), a tear */
+.mood-sad .m-ew { --f: .32; }
+.mood-sad .m-ew--l { --tilt: .16; }
+.mood-sad .m-ew--r { --tilt: -.16; }
+.mood-sad .fx-tear { opacity: 1; }
+/* angry: lids slant down toward the middle (the lid line is the only line) */
+.mood-angry .m-ew { --f: .34; }
+.mood-angry .m-ew--l { --tilt: -.18; }
+.mood-angry .m-ew--r { --tilt: .18; }
+/* shy: looks away, big blush, a drop of sweat */
+.mood-shy .m-ew { --f: .16; }
+.mood-shy :is(.fx-blush, .fx-sweat) { opacity: 1; }
+/* dizzy: pupils pop into spirals, stars circling (positioned by JS) */
+.mood-dizzy .m-pupil { background-color: transparent; transition: scale .25s, background-color 0s .1s; }
+.mood-dizzy .m-pp--spiral { scale: 1; animation: m-spin 1.1s linear infinite; }
+.mood-dizzy .m-ew--r .m-pp--spiral { animation-direction: reverse; }
+.mood-dizzy .fx-stars { opacity: 1; }
+/* curious: left lid a little down, right eye bigger with a raised brow, "?" */
+.mood-curious .m-ew--r { scale: 1.1; }
+.mood-curious .m-ew--l { --f: .22; }
+.mood-curious :is(.fx-brows-curious, .fx-q) { opacity: 1; transform: none; }
+.mood-curious .fx-q { animation: m-pop .4s cubic-bezier(.34, 1.56, .64, 1) both; transform-origin: 198px 40px; }
+
+/* ---------- busy states ---------- */
+/* thinking: eyes drift up, the chat bubble shows typing dots (hidden while it actually talks) */
+.mood-thinking .m-ew { --f: .14; }
+.m-think {
+  position: relative;
+  height: 36px;
+  opacity: 0;
+  transform: scale(.6) translateY(6px);
+  transform-origin: 4px 40px;
+  transition: opacity .16s ease-out, transform .32s cubic-bezier(.34, 1.56, .64, 1);
+}
+.mood-thinking:not(.talking) .m-think { opacity: 1; transform: none; }
+.m-think__box {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 18px 18px 18px 0;
+  background: var(--bub-bg, #111);
+}
+.m-think__box i { width: 7px; height: 7px; border-radius: 50%; background: var(--bub-fg, #fff); animation: m-dot 1.2s ease-in-out infinite both; }
+.m-think__box i:nth-child(2) { animation-delay: .15s; }
+.m-think__box i:nth-child(3) { animation-delay: .3s; }
+/* writing: a plain white card with thick black lines, same language as the eyes (no outlines); pencil moved by JS */
+.mood-writing .m-ew { --f: .12; }
+.mood-writing .fx-note { opacity: 1; }
+/* working: a little program window, code typing itself in (JS), eyes on the cursor */
+.mood-working .m-ew { --f: .1; }
+.mood-working .fx-screen { opacity: 1; }
+/* searching: magnifying glass sweeps (JS), eyes track it */
+.mood-searching .fx-search { opacity: 1; }
+.mood-searching .m-ew--r { scale: 1.06; }
+/* loading: gears turn above the head, eyes look up at them */
+.mood-loading .m-ew { --f: .18; }
+.mood-loading .fx-gears { opacity: 1; }
+.fx-g1, .fx-g2 { transform-box: fill-box; transform-origin: center; animation: m-spin 2.6s linear infinite; }
+.fx-g2 { animation-direction: reverse; animation-duration: 1.85s; }
+/* talking (on its own, e.g. while a voice plays): mouth moves (JS) + sound waves */
+.mood-talking .fx-waves { opacity: 1; }
+.fx-wave { animation: m-wave 1.2s ease-out infinite both; }
+.fx-wave:nth-child(2) { animation-delay: .18s; }
+.fx-wave:nth-child(3) { animation-delay: .36s; }
+/* eureka (the "idea" gesture): light bulb pops, eyes wide */
+.mood-eureka .m-ew { scale: 1.12; }
+.mood-eureka .m-pupil { scale: .7; }
+.mood-eureka :is(.fx-bulb, .fx-brows-up) { opacity: 1; transform: none; }
+.mood-eureka .fx-bulb-in { transform-box: fill-box; transform-origin: 50% 100%; animation: m-pop .45s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes m-dot     { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
+@keyframes m-wave    { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+
+/* effects that loop */
+.fx-rise { animation: m-rise 2.1s ease-out infinite both; }
+.fx-zzz > g:nth-child(2) .fx-rise, .fx-hearts > g:nth-child(2) .fx-rise { animation-delay: .7s; }
+.fx-zzz > g:nth-child(3) .fx-rise, .fx-hearts > g:nth-child(3) .fx-rise { animation-delay: 1.4s; }
+.fx-drop { animation: m-tear 1.8s ease-in infinite both; }
+.fx-bob  { animation: m-bob 1.2s ease-in-out infinite; }
+@keyframes m-rise { 0% { opacity: 0; transform: translate(0, 6px) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -22px) scale(1.1); } }
+@keyframes m-tear { 0% { opacity: 0; transform: translate(86px, 120px) scale(.5); } 20% { opacity: 1; transform: translate(86px, 124px) scale(1); } 100% { opacity: 0; transform: translate(82px, 172px) scale(.9); } }
+@keyframes m-bob  { 50% { transform: translateY(3px); } }
+@keyframes m-beat { 0%, 100% { transform: scale(1.05); } 30% { transform: scale(1.3); } 55% { transform: scale(1.1); } }
+@keyframes m-spin { to { transform: rotate(360deg); } }
+@keyframes m-pop  { from { transform: scale(0); } }
+
+/* held up / grumpy: lids drop to half — half-moon eyes under a flat lid line (wins over any mood) */
+.m-rig:is(.is-drag, .grumpy) .m-ew { --f: .5; --tilt: 0; scale: 1; }
+.m-rig:is(.is-drag, .grumpy) .m-ew--l { --tilt: .07; }
+.m-rig:is(.is-drag, .grumpy) .m-fx { opacity: 0; }
+
+/* ---------- speech bubble (counter-scaled so text stays 14px) ---------- */
+.m-bubble-pos {
+  position: absolute;
+  left: 214px;
+  top: 10px;
+  transform-origin: 0 40px;
+  transform: scale(var(--bk, 1));
+}
+.m-bubble {
+  position: relative;
+  height: 36px;
+  opacity: 0;
+  transform: scale(.6) translateY(6px);
+  transform-origin: 4px 40px;
+  transition: opacity .16s ease-out, transform .32s cubic-bezier(.34, 1.56, .64, 1);
+}
+.m-rig.talking .m-bubble { opacity: 1; transform: none; }
+.m-bubble__box {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: max-content;
+  min-width: 48px;
+  min-height: 36px;
+  padding: 8px 14px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px 18px 18px 0;
+  background: var(--bub-bg, #111);
+  color: var(--bub-fg, #fff);
+  font: 500 14px/20px "Inter", "IBM Plex Sans Thai", system-ui, sans-serif;
+  /* long text wraps instead of running off: the box grows upward from the tail */
+  max-width: 240px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  text-align: left;
+  transition: background-color .3s, color .3s;
+}
+.m-bubble__tail {
+  position: absolute;
+  left: 0;
+  top: 30px;
+  width: 12px;
+  height: 11px;
+  display: block;
+  color: var(--bub-bg, #111);
+  transition: color .3s;
+}
+/* not enough room on the right: bubble opens to the left of the head */
+.m-bubble-pos.flip { left: 30px; }
+.m-bubble-pos.flip .m-bubble { transform-origin: -4px 40px; }
+.m-bubble-pos.flip .m-bubble__box { left: auto; right: 0; border-radius: 18px 18px 0 18px; }
+.m-bubble-pos.flip .m-bubble__tail { left: auto; right: 0; transform: scaleX(-1); }
+.m-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 14px;
+  margin: 0 -2.5px 0 1px;
+  vertical-align: -2px;
+  background: currentColor;
+  animation: m-caret .8s steps(1) infinite;
+}
+@keyframes m-caret { 50% { opacity: 0; } }
+
+/* ---------- intro: drops in, then squishes on landing (JS) ---------- */
+.mascot.m-intro > .m-rig { animation: m-drop .7s cubic-bezier(.34, 1.3, .64, 1) .15s both; }
+@keyframes m-drop { from { opacity: 0; translate: 0 -70px; } 55% { opacity: 1; } to { translate: 0 0; } }
+
+/* ---------- settings: gear + panel (hero only) ---------- */
+.m-gear {
+  position: absolute;
+  left: calc(228 / 240 * 100%);
+  top: calc(196 / 240 * 100%);
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(.7);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+  transition: opacity .25s .45s, transform .35s cubic-bezier(.34, 1.56, .64, 1) .45s, background-color .2s;
+}
+.m-gear svg { width: 20px; height: 20px; }
+.m-gear:hover { background: #2a2a2a; }
+.mascot.is-hover:not(.is-open) .m-gear,
+.m-gear:focus-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.m-gear:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+.mascot.is-open .m-gear { opacity: 0; transform: scale(.7); transition-delay: 0s; }
+
+.m-panel {
+  position: absolute;
+  left: calc(228 / 240 * 100% - 20px);
+  top: calc(196 / 240 * 100% - 20px);
+  z-index: 6;
+  display: grid;
+  gap: 12px;
+  width: max-content;
+  padding: 14px 16px 16px;
+  border-radius: 22px;
+  background: #111;
+  color: #fff;
+  font: 500 12px/1 "Inter", system-ui, sans-serif;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .22);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(.85);
+  transform-origin: 20px 20px;
+  transition: opacity .18s, transform .3s cubic-bezier(.34, 1.56, .64, 1), visibility 0s .3s;
+}
+.mascot.is-open .m-panel {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.m-panel.left { left: auto; right: calc(100% - 228 / 240 * 100% - 20px); transform-origin: calc(100% - 20px) 20px; }
+.m-panel.sheet { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; transform-origin: 50% 100%; }
+
+.m-row { display: grid; gap: 8px; }
+.m-row__t { opacity: .55; letter-spacing: .06em; text-transform: uppercase; font-size: 11px; }
+.m-row__o { display: flex; gap: 8px; }
+.m-opt {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #262626;
+  color: var(--c, #fff);
+  cursor: pointer;
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s;
+}
+.m-opt:hover { transform: scale(1.1); }
+.m-opt:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.m-opt[aria-pressed="true"] { box-shadow: 0 0 0 2px #111, 0 0 0 4px #fff; }
+.m-sw { background: var(--c); }
+.m-opt svg { width: 24px; height: 24px; }
+.m-bub { width: auto; min-width: 42px; padding: 0 10px; border-radius: 17px 17px 17px 4px; background: var(--bg); color: var(--fg); font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
+.m-bub[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 0 0 2px #111, 0 0 0 4px #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot.m-intro > .m-rig { animation: none; }
+  .m-bubble, .m-gear, .m-panel { transition-duration: .01s; }
+  .m-fx *, .m-pp, .m-think__box i { animation: none !important; }
+  .fx-drop { transform: translate(86px, 128px); }
+}

@@ -39,6 +39,9 @@ export function Header() {
 
   const href = (id: string) => (home ? `#${id}` : `/#${id}`);
 
+  // The homepage draws its own navbar (LandingLive, as on the live site).
+  if (pathname === "/") return null;
+
   return (
     // Page-colored bar with no rule line (production WRS) — the step pill below carries the
     // separation, so a border here would just be a second horizontal line.
