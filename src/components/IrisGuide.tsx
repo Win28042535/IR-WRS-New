@@ -166,17 +166,17 @@ const ArrowL = () => <svg aria-hidden="true" width="14" height="14" viewBox="0 0
 
 function ChoicePicture({ guided }: { guided: boolean }) {
   return (
-    <span aria-hidden="true" className="relative block h-[76px] overflow-hidden rounded-[14px] bg-[#f3f4f0] px-4 py-3 sm:h-[96px] sm:py-3.5">
-      <span className="block h-1.5 w-[46%] rounded-full bg-[#c9ccc3]" />
-      <span className={`mt-2 flex h-5 items-center rounded-[7px] border border-[#e3e5df] bg-white px-2 text-[10px] text-[#171916] sm:mt-2.5 ${guided ? "ring-2 ring-[#b9e604]" : ""}`}>บริษัท ตัวอย่าง</span>
-      <span className="mt-2 block h-5 rounded-[7px] border border-[#e3e5df] bg-white sm:mt-2.5" />
+    <span aria-hidden="true" className="relative block h-[76px] overflow-hidden rounded-md bg-ir-sunken px-4 py-3 sm:h-[96px] sm:py-3.5">
+      <span className="block h-1.5 w-[46%] rounded-full bg-ir-border-hi" />
+      <span className={`mt-2 flex h-5 items-center rounded-[7px] border border-ir-border bg-white px-2 text-[10px] text-ir-t1 sm:mt-2.5 ${guided ? "ring-2 ring-ir-accent" : ""}`}>บริษัท ตัวอย่าง</span>
+      <span className="mt-2 block h-5 rounded-[7px] border border-ir-border bg-white sm:mt-2.5" />
       {guided ? (
         <span className="absolute left-[46px] top-[29px] sm:top-[33px]">
           <svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 3.2v15.6l4.1-3.9 2.7 6.1 2.6-1.1-2.7-6h5.6z" fill="#171916" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg>
-          <span className="absolute left-3.5 top-[17px] whitespace-nowrap rounded-full bg-[#b9e604] px-1.5 py-0.5 text-[9px] font-semibold text-[#171916]">ตัวอย่าง</span>
+          <span className="absolute left-3.5 top-[17px] whitespace-nowrap rounded-full bg-ir-accent px-1.5 py-0.5 text-[9px] font-semibold text-ir-t1">ตัวอย่าง</span>
         </span>
       ) : (
-        <span className="absolute bottom-2.5 right-3.5 grid size-[26px] place-items-center rounded-full bg-[#171916] text-white sm:bottom-3">
+        <span className="absolute bottom-2.5 right-3.5 grid size-[26px] place-items-center rounded-full bg-ir-dark text-white sm:bottom-3">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
         </span>
       )}
@@ -195,21 +195,21 @@ function IrisWelcome({ onChoose }: { onChoose: (m: "guided" | "self") => void })
   return createPortal(
     <div className="fixed inset-0 z-[10002] grid place-items-center overflow-y-auto bg-[rgba(23,25,22,0.45)] p-4 backdrop-blur-[2px]">
       <div role="dialog" aria-modal="true" aria-labelledby="iris-welcome-title"
-        className="iris-pop w-full max-w-[36rem] rounded-[28px] bg-[#fdfdfc] p-5 text-center shadow-[0_30px_80px_rgba(23,25,22,0.3)] sm:p-8">
+        className="iris-pop w-full max-w-[36rem] rounded-2xl bg-ir-card p-5 text-center shadow-e2 sm:p-8">
         <div className="flex justify-center"><Bloop size={84} magnetic greet={`สวัสดี! เราชื่อ${IRIS_NAME}`} /></div>
-        <h2 id="iris-welcome-title" className="mt-3 text-[22px] font-semibold tracking-[-0.01em] text-[#171916]">อยากให้ช่วยแนะนำไหม?</h2>
-        <p className="mt-1.5 text-balance text-[14px] leading-6 text-[#767b72]">เลือกได้ว่าจะให้{IRIS_NAME}พาทำทีละขั้น หรือทำเองเลย ขอคำแนะนำเพิ่มได้ตลอดที่มุมบนขวา</p>
+        <h2 id="iris-welcome-title" className="mt-3 text-heading font-semibold tracking-tight text-ir-t1">อยากให้ช่วยแนะนำไหม?</h2>
+        <p className="mt-1.5 text-balance text-small leading-6 text-ir-t3">เลือกได้ว่าจะให้{IRIS_NAME}พาทำทีละขั้น หรือทำเองเลย ขอคำแนะนำเพิ่มได้ตลอดที่มุมบนขวา</p>
         <div className="mt-6 grid gap-3 text-left sm:grid-cols-2">
           {CHOICES.map((c, i) => (
             <button key={c.id} ref={i === 0 ? first : undefined} type="button" onClick={() => onChoose(c.id)}
-              className="group flex flex-col gap-3 rounded-[20px] border border-[#e3e5df] bg-white p-2.5 pb-4 text-left transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-[#c6c9c1] hover:shadow-[0_12px_28px_rgba(23,25,22,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171916] focus-visible:ring-offset-2 sm:gap-3.5">
+              className="group flex flex-col gap-3 rounded-xl border border-ir-border bg-white p-2.5 pb-4 text-left transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-ir-border-hi hover:shadow-e2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-dark focus-visible:ring-offset-2 sm:gap-3.5">
               <ChoicePicture guided={c.id === "guided"} />
               <span className="block px-1.5">
                 <span className="flex items-center gap-2">
-                  <span className="text-[15px] font-semibold text-[#171916]">{c.title}</span>
-                  {c.badge && <span className="inline-flex items-center gap-1 rounded-full bg-[#eef6c4] px-2 py-0.5 text-[10px] font-semibold leading-4 text-[#566000]">✦ {c.badge}</span>}
+                  <span className="text-body font-semibold text-ir-t1">{c.title}</span>
+                  {c.badge && <span className="inline-flex items-center gap-1 rounded-full bg-ir-accent-soft px-2 py-0.5 text-[10px] font-semibold leading-4 text-ir-accent-text">✦ {c.badge}</span>}
                 </span>
-                <span className="mt-1 block text-[13px] leading-5 text-[#767b72]">{c.text}</span>
+                <span className="mt-1 block text-caption leading-5 text-ir-t3">{c.text}</span>
               </span>
             </button>
           ))}
@@ -305,53 +305,53 @@ function IrisCoach({ tips, allTips, onDone, onOff }: { tips: Tip[]; allTips: Tip
     <div className="fixed inset-0 z-[10002]">
       <div className="absolute inset-0" aria-hidden="true" />
       {box ? (
-        <div aria-hidden="true" className="pointer-events-none fixed rounded-[18px] shadow-[0_0_0_9999px_rgba(23,25,22,0.58)] ring-2 ring-[#b9e604] transition-[top,left,width,height] duration-300"
+        <div aria-hidden="true" className="pointer-events-none fixed rounded-lg shadow-[0_0_0_9999px_rgba(23,25,22,0.58)] ring-2 ring-ir-accent transition-[top,left,width,height] duration-300"
           style={{ top: box.top - pad, left: box.left - pad, width: box.width + pad * 2, height: box.height + pad * 2 }} />
       ) : (
         <div aria-hidden="true" className="absolute inset-0 bg-[rgba(23,25,22,0.58)]" />
       )}
       <div ref={cardRef} role="dialog" aria-modal="true" aria-labelledby="iris-tip-title" aria-describedby="iris-tip-body"
-        className="absolute overflow-hidden rounded-[22px] bg-white shadow-[0_24px_60px_rgba(23,25,22,0.28)] transition-[top,left] duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={cardStyle}>
+        className="absolute overflow-hidden rounded-xl bg-white shadow-e2 transition-[top,left] duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={cardStyle}>
         <button type="button" onClick={onDone} aria-label="ข้ามคำแนะนำขั้นนี้" title="ข้ามคำแนะนำขั้นนี้"
-          className="absolute right-3 top-3 grid size-8 place-items-center rounded-full text-[#8a8f86] transition-colors hover:bg-[#f3f4f0] hover:text-[#171916]">
+          className="absolute right-3 top-3 grid size-8 place-items-center rounded-full text-ir-t3 transition-colors hover:bg-ir-sunken hover:text-ir-t1">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
         </button>
         <div className="flex items-start gap-3 px-[18px] pt-[18px]">
           <Bloop ref={bloop} size={60} className="shrink-0" quiet decorative />
           <div className="min-w-0 flex-1 pr-6 pt-0.5">
-            <p id="iris-tip-title" className="text-[17px] font-semibold leading-6 text-[#171916]">{tip.title}</p>
-            <p id="iris-tip-body" className="mt-1 text-[15px] leading-6 text-[#5d6259]">{tip.body}</p>
+            <p id="iris-tip-title" className="text-lead font-semibold leading-6 text-ir-t1">{tip.title}</p>
+            <p id="iris-tip-body" className="mt-1 text-body leading-6 text-ir-t2">{tip.body}</p>
           </div>
         </div>
         <div className={`flex items-center gap-1 px-[18px] pt-3.5 ${onOff ? "" : "pb-[18px]"}`}>
           <span className="mr-auto flex items-center gap-[5px]" role="img" aria-label={`ข้อที่ ${i + 1} จาก ${list.length}`}>
-            {list.map((_, n) => <i key={n} className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${n === i ? "w-[18px] bg-[#171916]" : "w-1.5 bg-[#d6d9d1]"}`} />)}
+            {list.map((_, n) => <i key={n} className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${n === i ? "w-[18px] bg-ir-dark" : "w-1.5 bg-ir-border"}`} />)}
           </span>
           {i > 0 && (
             <button type="button" onClick={() => setI(i - 1)}
-              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold text-[#5d6259] transition-colors hover:bg-[#f3f4f0] hover:text-[#171916]">
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-caption font-semibold text-ir-t2 transition-colors hover:bg-ir-sunken hover:text-ir-t1">
               <ArrowL />ย้อนกลับ
             </button>
           )}
           <button ref={nextRef} type="button" onClick={next}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#171916] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9e604] focus-visible:ring-offset-2">
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-ir-dark px-4 text-caption font-semibold text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-accent focus-visible:ring-offset-2">
             {last ? "เข้าใจแล้ว" : <>ถัดไป<ArrowR /></>}
           </button>
         </div>
         {last && allTips.length > tips.length && !showAll && (
           <div className={`px-[18px] ${onOff ? "pt-2" : "-mt-2 pb-[18px]"}`}>
             <button type="button" onClick={() => { setShowAll(true); setI(0); }}
-              className="text-[13px] font-medium text-[#5d6259] underline underline-offset-4 transition-colors hover:text-[#171916]">ดูคำแนะนำทั้งหมดตั้งแต่ต้น</button>
+              className="text-caption font-medium text-ir-t2 underline underline-offset-4 transition-colors hover:text-ir-t1">ดูคำแนะนำทั้งหมดตั้งแต่ต้น</button>
           </div>
         )}
         {onOff && (
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[#eeefea] bg-[#f6f7f3] px-[18px] py-2">
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-ir-border-soft bg-ir-sunken px-[18px] py-2">
             <button type="button" onClick={onOff}
-              className="-ml-2 inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-[12px] font-semibold text-[#c4321f] transition-colors hover:bg-[#fdecea] hover:text-[#912018] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4a29a]">
+              className="-ml-2 inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-caption font-semibold text-ir-error transition-colors hover:bg-ir-error-soft hover:text-ir-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-error/40">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5" /><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /><path d="m2 2 20 20" /></svg>
               ปิดคำแนะนำทุกขั้น
             </button>
-            <span className="text-[11px] text-[#a3a79f]">เปิดดูเองได้ที่มุมบนขวา</span>
+            <span className="text-caption text-ir-disabled">เปิดดูเองได้ที่มุมบนขวา</span>
           </div>
         )}
       </div>
@@ -391,7 +391,7 @@ export function IrisHelpButton({ step }: { step: number }) {
   return (
     <button type="button" onClick={() => iris.openTips(step)} aria-label={`ให้${IRIS_NAME}แนะนำขั้นนี้`}
       aria-pressed={s.open === step}
-      className="-mr-2 flex items-center gap-1.5 rounded-full p-1 text-[12px] font-semibold text-[#4e534b] transition-colors hover:bg-[#f0f1ed] hover:text-[#171916] sm:pr-3.5">
+      className="-mr-2 flex items-center gap-1.5 rounded-full p-1 text-caption font-semibold text-ir-t2 transition-colors hover:bg-ir-sunken hover:text-ir-t1 sm:pr-3.5">
       <Bloop size={32} quiet decorative />
       <span className="hidden sm:inline">ให้{IRIS_NAME}แนะนำ</span>
     </button>
@@ -417,7 +417,7 @@ export function IrisHeroBuddy() {
       onMouseEnter={() => setMood("celebrate")} onMouseLeave={() => setMood("tip")}>
       <AIMascot mood={mood} fluid className="inline-block" />
       <span key={n}
-        className="iris-bubble pointer-events-none absolute right-full top-[18%] mr-[0.15em] hidden whitespace-nowrap rounded-full rounded-tr-sm bg-ir-dark px-3 py-1.5 text-[14px] font-semibold leading-none tracking-normal text-white shadow-e2 sm:block">
+        className="iris-bubble pointer-events-none absolute right-full top-[18%] mr-[0.15em] hidden whitespace-nowrap rounded-full rounded-tr-sm bg-ir-dark px-3 py-1.5 text-small font-semibold leading-none tracking-normal text-white shadow-e2 sm:block">
         {PHRASES[n]}
       </span>
     </span>

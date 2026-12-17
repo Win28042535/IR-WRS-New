@@ -224,26 +224,26 @@ export default function Flow2() {
     {/* The live site's form shell (17 Dec 2026): one framed page — header with the logo, the
         step pill in the middle and "ให้ไอริสแนะนำ" on the right; the step scrolls in between;
         the footer holds Back / Next (each step portals its own StepNav there) and the step dots. */}
-    <div className="ir-flow h-dvh overflow-hidden bg-[#efefec] p-2.5 text-[#1c1d1a] sm:p-4 print:h-auto print:overflow-visible print:bg-white print:p-0">
-      <section className="relative mx-auto flex h-full max-w-[97.5rem] flex-col overflow-hidden rounded-[28px] border border-[#dedfdb] bg-[#fdfdfc] sm:rounded-[34px] print:h-auto print:overflow-visible print:rounded-none print:border-0">
+    <div className="ir-flow h-dvh overflow-hidden bg-ir-bg p-2.5 text-ir-t1 sm:p-4 print:h-auto print:overflow-visible print:bg-white print:p-0">
+      <section className="relative mx-auto flex h-full max-w-[97.5rem] flex-col overflow-hidden rounded-2xl border border-ir-border bg-ir-card sm:rounded-3xl print:h-auto print:overflow-visible print:rounded-none print:border-0">
         <GhostFlightLayer />
         <FloatingPreviewToast />
         {summarizing && <SummaryLoader onSkip={finishSummary} />}
         <header className="no-print relative z-20 flex h-18 shrink-0 items-center justify-between px-5 sm:px-8 lg:px-10">
           <button type="button" onClick={() => router.push("/")} aria-label="กลับหน้าแรก"
-            className="group flex min-w-0 items-center gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9e604] focus-visible:ring-offset-4">
+            className="group flex min-w-0 items-center gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-accent focus-visible:ring-offset-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/ir-plus.svg" alt="IR Plus" width={73} height={101} className="h-9 w-auto shrink-0 object-contain sm:h-10" />
             <span className="hidden min-w-0 lg:grid">
-              <span className="text-xs font-semibold text-[#20231d] transition-colors group-hover:text-[#6f8a00]">Website Requirement System</span>
-              <span className="text-[11px] text-[#858a81]">IR Plus by efin</span>
+              <span className="text-xs font-semibold text-ir-t1 transition-colors group-hover:text-ir-accent-text">Website Requirement System</span>
+              <span className="text-caption text-ir-t3">IR Plus by efin</span>
             </span>
           </button>
           <div className="flex min-w-0 items-center"><IrisHelpButton step={step} /></div>
-          <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#e1e2de] bg-white px-4 py-2 text-[10px] font-medium text-[#646960] shadow-[0_5px_16px_rgba(20,20,18,0.04)]">
-            <span className="size-1.5 rounded-full bg-[#b9e604]" />
+          <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-ir-border bg-white px-4 py-2 text-[10px] font-medium text-ir-t3 shadow-e1">
+            <span className="size-1.5 rounded-full bg-ir-accent" />
             <span className="hidden sm:inline">{STEPS[step - 1]}</span>
-            <span className="font-mono text-[#a0a49b]">{step}/{STEPS.length}</span>
+            <span className="font-mono text-ir-disabled">{step}/{STEPS.length}</span>
           </div>
         </header>
         {!summarizing && <IrisFlowGuide step={step} sub={step === 5 ? quizIdx : 0} />}
@@ -275,7 +275,7 @@ export default function Flow2() {
           </div>
         </div>
         </NavSlotProvider>
-        <footer className="no-print relative z-30 flex h-18 shrink-0 items-center justify-center bg-[#fdfdfc] px-4 sm:px-8">
+        <footer className="no-print relative z-30 flex h-18 shrink-0 items-center justify-center bg-ir-card px-4 sm:px-8">
           <div ref={setNavSlot} className="flex items-center justify-center gap-2" />
           <div className="absolute right-6 hidden items-center gap-1 lg:flex">
             {STEPS.map((name, i) => {
@@ -283,7 +283,7 @@ export default function Flow2() {
               const open = n <= maxStep;
               return (
                 <button key={name} type="button" aria-label={`ไปยัง ${name}`} disabled={!open} onClick={() => open && n !== step && go(n)}
-                  className={`h-1.5 rounded-full transition-all ${n === step ? "w-7 bg-[#171916]" : open ? "w-2.5 bg-[#b9e604]" : "w-2.5 bg-[#e0e2dc]"}`} />
+                  className={`h-1.5 rounded-full transition-all ${n === step ? "w-7 bg-ir-dark" : open ? "w-2.5 bg-ir-accent" : "w-2.5 bg-ir-border"}`} />
               );
             })}
           </div>
@@ -298,12 +298,12 @@ function Head({ n: _n, title, sub, optional, required }: { n: number; title: str
   // Centered title as on the live site (17 Dec 2026).
   return (
     <div className="mx-auto mb-6 max-w-[47.5rem] text-center sm:mb-7">
-      <h2 className="text-balance text-[clamp(1.9rem,3.4vw,3.15rem)] font-medium leading-[1.08] tracking-[-0.045em] text-[#171916]">
+      <h2 className="text-balance text-display font-semibold leading-tight tracking-tight text-ir-t1">
         <ThaiWords text={title} />
         {required && <RequiredMark />}
-        {optional && <span className="ml-2 whitespace-nowrap align-middle text-sm font-normal tracking-normal text-[#a3a79f]">(ไม่บังคับ)</span>}
+        {optional && <span className="ml-2 whitespace-nowrap align-middle text-lead font-normal tracking-normal text-ir-t3">(ไม่บังคับ)</span>}
       </h2>
-      {sub && <p className="mx-auto mt-3 max-w-2xl text-balance text-xs leading-5 text-[#767b72] sm:text-sm sm:leading-6"><ThaiWords text={sub} /></p>}
+      {sub && <p className="mx-auto mt-2 max-w-2xl text-balance text-lead leading-relaxed text-ir-t2"><ThaiWords text={sub} /></p>}
     </div>
   );
 }
@@ -579,18 +579,18 @@ function SBrand({ go, draft, updateDraft }: any) {
         {askLink && (
           <div>
             <div className="mb-2 flex flex-wrap items-baseline gap-x-2">
-              <label htmlFor="ci-website" className="text-sm font-semibold text-[#242720]">ลิงก์เว็บไซต์ปัจจุบัน</label>
-              <span className="whitespace-nowrap text-xs font-normal text-[#858981]">(ไม่บังคับ)</span>
+              <label htmlFor="ci-website" className="text-sm font-semibold text-ir-t1">ลิงก์เว็บไซต์ปัจจุบัน</label>
+              <span className="whitespace-nowrap text-xs font-normal text-ir-t3">(ไม่บังคับ)</span>
             </div>
             <div className="relative">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#858a81]"><path d="M9 17H7A5 5 0 0 1 7 7h2" /><path d="M15 7h2a5 5 0 1 1 0 10h-2" /><line x1="8" x2="16" y1="12" y2="12" /></svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-ir-t3"><path d="M9 17H7A5 5 0 0 1 7 7h2" /><path d="M15 7h2a5 5 0 1 1 0 10h-2" /><line x1="8" x2="16" y1="12" y2="12" /></svg>
               <input id="ci-website" inputMode="url" value={draft.website ?? ""} onChange={(e) => updateDraft({ website: e.target.value })}
                 placeholder="https://www.irplus.in.th" className={`${LIVE_INPUT} pl-11`} />
             </div>
           </div>
         )}
         <div data-iris="ci-choice">
-          <p id="ci-choice-question" className="text-sm font-semibold text-[#242720]">ต้องการใช้สีและฟอนต์แบบไหน</p>
+          <p id="ci-choice-question" className="text-sm font-semibold text-ir-t1">ต้องการใช้สีและฟอนต์แบบไหน</p>
           <div role="radiogroup" aria-labelledby="ci-choice-question" className="mt-3 grid gap-3 sm:grid-cols-2">
             {choices.map(({ id, label, desc, Icon }) => {
               const on = id === "yes" ? keepCi : !keepCi;
@@ -598,13 +598,13 @@ function SBrand({ go, draft, updateDraft }: any) {
               return (
                 <button key={id} type="button" role="radio" aria-checked={on} disabled={off}
                   onClick={() => { if (!off) updateDraft({ hasCorporateIdentity: id, ciPicked: true }); }}
-                  className={`flex min-h-[92px] items-center gap-3 rounded-[18px] border px-4 py-3.5 text-left transition-[background-color,border-color,box-shadow,opacity] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9e604] focus-visible:ring-offset-2 ${on ? "border-[#a7be42] bg-[#f8fce9] shadow-[0_0_0_2px_rgba(185,230,4,0.12)]" : off ? "cursor-not-allowed border-[#ececea] bg-[#fcfcfb] opacity-45" : "border-[#ececea] bg-[#fcfcfb] hover:border-[#c8d58e] hover:bg-white"}`}>
-                  <span className={`grid size-10 shrink-0 place-items-center rounded-full transition-colors ${on ? "bg-[#e9f5b8] text-[#171916]" : "bg-[#f0f1ed] text-[#5d6259]"}`}><Icon width={18} height={18} /></span>
+                  className={`flex min-h-[92px] items-center gap-3 rounded-lg border px-4 py-3.5 text-left transition-[background-color,border-color,box-shadow,opacity] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-accent focus-visible:ring-offset-2 ${on ? "border-ir-select bg-ir-accent-soft shadow-[0_0_0_2px_rgba(215,224,39,0.12)]" : off ? "cursor-not-allowed border-ir-border-soft bg-ir-card-idle opacity-45" : "border-ir-border-soft bg-ir-card-idle hover:border-ir-select-soft hover:bg-white"}`}>
+                  <span className={`grid size-10 shrink-0 place-items-center rounded-full transition-colors ${on ? "bg-ir-accent-soft text-ir-t1" : "bg-ir-sunken text-ir-t2"}`}><Icon width={18} height={18} /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-[#20231d]">{label}</span>
-                    <span className="mt-0.5 block break-words text-xs text-[#777c73]">{desc}</span>
+                    <span className="block text-sm font-semibold text-ir-t1">{label}</span>
+                    <span className="mt-0.5 block break-words text-xs text-ir-t3">{desc}</span>
                   </span>
-                  <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-full border transition-colors ${on ? "border-[#b9e604] bg-[#b9e604] text-[#171916]" : "border-[#d7d9d2] bg-white"}`}>
+                  <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-full border transition-colors ${on ? "border-ir-accent bg-ir-accent text-ir-t1" : "border-ir-border bg-white"}`}>
                     {on && <IcCheck className="size-3.5" strokeWidth={3} />}
                   </span>
                 </button>
@@ -612,7 +612,7 @@ function SBrand({ go, draft, updateDraft }: any) {
             })}
           </div>
           {!draft.ciPicked && keepCi && (
-            <p className="mt-3 text-xs leading-5 text-[#777c73]">เลือก “ใช้ CI เดิม” ให้อัตโนมัติ เพราะคุณใส่ลิงก์เว็บไซต์ปัจจุบันไว้ อยากเปลี่ยนเป็น CI ใหม่ก็กดเลือกได้เลย</p>
+            <p className="mt-3 text-xs leading-5 text-ir-t3">เลือก “ใช้ CI เดิม” ให้อัตโนมัติ เพราะคุณใส่ลิงก์เว็บไซต์ปัจจุบันไว้ อยากเปลี่ยนเป็น CI ใหม่ก็กดเลือกได้เลย</p>
           )}
         </div>
         <div data-iris="ci-extra" className="space-y-8">
@@ -652,21 +652,21 @@ function SuggestedBar({ suggested, onUse, count, max, unit, what, nextLabel }: {
   const sub = suggested ? `เรียงตามที่เว็บ IR ส่วนใหญ่ใช้ เห็นด้วยกด “${nextLabel}” ได้เลย`
     : count === 0 ? "กดการ์ดด้านล่างเพื่อเลือก การ์ดแรกที่กดคือลำดับที่ 1" : "เรียงจากบนลงล่าง · ลากที่ ⋮⋮ เพื่อสลับลำดับ";
   return (
-    <div data-iris="suggested" className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[18px] bg-[#f4f5f1] p-3.5">
+    <div data-iris="suggested" className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-lg bg-ir-sunken p-3.5">
       <div className="flex min-w-[240px] flex-1 items-center gap-3">
-        <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#b9e604] text-[#171916]">
+        <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-ir-accent text-ir-t1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className="size-4"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z" /></svg>
         </span>
         <div key={String(suggested) + String(count === 0)} role="status" className="swap-in min-w-0">
-          <p className="text-[12px] font-semibold text-[#30342d]">{title}</p>
-          <p className="mt-0.5 text-[11px] leading-4 text-[#73796e]"><ThaiWords text={sub} /></p>
+          <p className="text-caption font-semibold text-ir-t1">{title}</p>
+          <p className="mt-0.5 text-caption leading-4 text-ir-t3"><ThaiWords text={sub} /></p>
         </div>
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-2">
-        <span className="rounded-full bg-white px-3 py-1.5 font-mono text-[11px] font-semibold text-[#4e534b]">{count} / {max} {unit}</span>
+        <span className="rounded-full bg-white px-3 py-1.5 font-mono text-caption font-semibold text-ir-t2">{count} / {max} {unit}</span>
         {!suggested && (
           <button type="button" onClick={onUse}
-            className="swap-in inline-flex h-8 items-center gap-1.5 rounded-full bg-[#171916] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#30342d]">
+            className="swap-in inline-flex h-8 items-center gap-1.5 rounded-full bg-ir-dark px-3 text-caption font-semibold text-white transition-colors hover:bg-ir-dark">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-3.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
             กลับเป็นค่าแนะนำ
           </button>
@@ -853,7 +853,7 @@ function QuizVisual({ mock, live = false }: { mock: string; live?: boolean }) {
     // 16:9 inset frame. Height comes from the padding-box ratio (56.42% = 677/1200) rather
     // than `aspect-ratio`, which some mobile WebViews don't lock in. Nothing sits on top of
     // the mock — on a phone it's only ~150px wide and every pixel of it is the comparison.
-    <div className={`relative overflow-hidden rounded-[12px] sm:rounded-[14px] border border-[#e1e3dd] bg-[#f3f4f0] select-none ${live ? "em-live" : ""}`} style={{ paddingTop: "56.42%" }}>
+    <div className={`relative overflow-hidden rounded-md sm:rounded-md border border-ir-border bg-ir-sunken select-none ${live ? "em-live" : ""}`} style={{ paddingTop: "56.42%" }}>
       <div className="absolute inset-0"><ExploreMock id={mock} /></div>
     </div>
   );
@@ -940,12 +940,12 @@ function S2quiz({ q, idx, total, onAnswer, onBack, addTimelineEntry, addNotebook
       <div className="mx-auto w-full max-w-[61.25rem]">
       <div className="mb-2 sm:mb-5">
         <div className="flex items-center gap-3">
-          <div aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e8eae4]">
-            <div className="h-full rounded-full bg-[#b9e604] transition-all" style={{ width: `${((idx + 1) / total) * 100}%` }} />
+          <div aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded-full bg-ir-muted">
+            <div className="h-full rounded-full bg-ir-accent transition-all" style={{ width: `${((idx + 1) / total) * 100}%` }} />
           </div>
-          <span className="text-[11px] font-medium text-[#858981]">ข้อ <span className="font-mono">{idx + 1}/{total}</span></span>
+          <span className="text-caption font-medium text-ir-t3">ข้อ <span className="font-mono">{idx + 1}/{total}</span></span>
         </div>
-        <p className="mt-2 text-balance text-center text-lg font-semibold tracking-[-0.02em] text-[#242720] sm:mt-5">{q.question}</p>
+        <p className="mt-2 text-balance text-center text-lead font-semibold tracking-tight text-ir-t1 sm:mt-5">{q.question}</p>
       </div>
       {/* Always two-up, even on phones, so A and B are compared side by side — stacking
           them pushed B below the fold and biased answers toward A. */}
@@ -957,21 +957,21 @@ function S2quiz({ q, idx, total, onAnswer, onBack, addTimelineEntry, addNotebook
             aria-pressed={pending === letter}
             aria-label={`ตัวเลือก ${letter}: ${o.label}`}
             className={[
-              "group relative flex flex-col overflow-hidden rounded-[18px] sm:rounded-[24px] border p-1.5 text-left select-none transition-all sm:p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9e604] focus-visible:ring-offset-2",
+              "group relative flex flex-col overflow-hidden rounded-lg sm:rounded-2xl border p-1.5 text-left select-none transition-all sm:p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-accent focus-visible:ring-offset-2",
               pending === letter
-                ? "border-[#c5d84f] bg-[#f7fbe3] shadow-[0_0_0_3px_rgba(185,230,4,0.14)]"
-                : "border-[#e1e3dd] bg-white hover:-translate-y-0.5 hover:border-[#c6c9c1]",
+                ? "border-ir-select bg-ir-accent-soft shadow-[0_0_0_3px_rgba(215,224,39,0.14)]"
+                : "border-ir-border bg-white hover:-translate-y-0.5 hover:border-ir-border-hi",
             ].join(" ")}>
             {/* Name, then the picture (internal review 18 Nov 2026: no description line, the
                 picture shows the difference itself). The mock is pinned to the card's foot
                 so A and B line up whatever the label length. */}
             {/* the other one fades once one is picked, but stays tappable to switch */}
             <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-1 pb-2 transition-opacity sm:flex-nowrap sm:pb-3 ${pending && pending !== letter ? "opacity-55 group-hover:opacity-100" : ""}`}>
-              <span className="order-last flex w-full min-w-0 items-center gap-2.5 text-[clamp(1rem,2.4vw,1.5rem)] font-semibold leading-[1.34] tracking-[-0.01em] text-[#171916] sm:order-none sm:w-auto sm:gap-3">
-                <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-[#171916] text-[12px] font-bold leading-none text-white sm:size-7 sm:text-[14px]">{letter}</span>
+              <span className="order-last flex w-full min-w-0 items-center gap-2.5 text-title font-semibold leading-snug tracking-tight text-ir-t1 sm:order-none sm:w-auto sm:gap-3">
+                <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-ir-dark text-caption font-bold leading-none text-white sm:size-7 sm:text-small">{letter}</span>
                 <span className="min-w-0"><ThaiWords text={o.label} /></span>
               </span>
-              <span aria-hidden="true" className={`ml-auto grid size-7 shrink-0 place-items-center rounded-full border-2 transition-colors sm:size-8 ${pending === letter ? "border-[#c5d84f] bg-[#d6ee3a] text-[#171916]" : "border-[#d7d9d2] bg-white"}`}>
+              <span aria-hidden="true" className={`ml-auto grid size-7 shrink-0 place-items-center rounded-full border-2 transition-colors sm:size-8 ${pending === letter ? "border-ir-select bg-ir-accent text-ir-t1" : "border-ir-border bg-white"}`}>
                 {pending === letter && <IcCheck className="size-4" strokeWidth={3} />}
               </span>
             </div>
@@ -1007,7 +1007,7 @@ function S2quiz({ q, idx, total, onAnswer, onBack, addTimelineEntry, addNotebook
           </div>
         )}
       </div>}
-      <p className="mt-3 text-balance text-center text-[13px] leading-5 text-[#7a7f75] sm:mt-5" aria-live="polite">
+      <p className="mt-3 text-balance text-center text-caption leading-5 text-ir-t3 sm:mt-5" aria-live="polite">
         {pending ? <><span className="whitespace-nowrap">เลือก {pending} แล้ว · กด{isLast ? "ดูผลลัพธ์" : "ข้อถัดไป"}เพื่อไปต่อ</span> <span className="whitespace-nowrap">หรือกดอีกแบบเพื่อเปลี่ยน</span></> : "เลือกแบบที่ใกล้กับเว็บไซต์ที่อยากได้มากกว่า"}
       </p>
       </div>
@@ -2593,20 +2593,20 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
       <Head n={8} title="ส่งมอบ" sub={SHOW_CONTACT_PANEL ? "ขั้นสุดท้าย · ตรวจสรุปจากคำตอบของคุณ แล้วใส่ช่องทางติดต่อเพื่อส่งให้ทีม IR Plus" : "ขั้นสุดท้าย · ตรวจภาพรวมจากคำตอบของคุณ แล้วยืนยันเพื่อส่งให้ทีม IR Plus"} />
 
       <div className={SHOW_CONTACT_PANEL ? "flex flex-col gap-5 lg:flex-row lg:items-start" : ""}>
-        <div data-iris="summary-tabs" className="relative min-w-0 flex-1 rounded-[24px] bg-[#171916] p-2 shadow-[0_18px_40px_rgba(23,25,22,0.16)] max-sm:-mx-5 max-sm:rounded-none max-sm:shadow-none sm:p-2.5 print:bg-transparent print:p-0 print:shadow-none">
-          <div className="no-print sticky top-0 z-20 -mx-2 -mt-2 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-t-[24px] bg-[#171916] px-5 pb-3 pt-4 max-sm:rounded-t-none sm:-mx-2.5 sm:-mt-2.5 min-[819px]:px-6 min-[819px]:pb-3.5">
-            <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#b9e604] text-[#171916]">
+        <div data-iris="summary-tabs" className="relative min-w-0 flex-1 rounded-2xl bg-ir-dark p-2 shadow-e2 max-sm:-mx-5 max-sm:rounded-none max-sm:shadow-none sm:p-2.5 print:bg-transparent print:p-0 print:shadow-none">
+          <div className="no-print sticky top-0 z-20 -mx-2 -mt-2 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-t-2xl bg-ir-dark px-5 pb-3 pt-4 max-sm:rounded-t-none sm:-mx-2.5 sm:-mt-2.5 min-[819px]:px-6 min-[819px]:pb-3.5">
+            <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-ir-accent text-ir-t1">
               <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5 9.5 17 19 7.5" /></svg>
             </span>
             <div className="min-w-0 flex-[999_1_auto]">
-              <p className="text-balance text-[15px] font-semibold text-white">สรุปผลจากคำตอบ<span className="whitespace-nowrap">ของคุณ</span></p>
-              <p className="hidden text-[12px] text-white/55 min-[819px]:block">รวบรวมจากคำตอบทั้ง {FLOW_STEPS.length - 1} ขั้นก่อนหน้า</p>
+              <p className="text-balance text-body font-semibold text-white">สรุปผลจากคำตอบ<span className="whitespace-nowrap">ของคุณ</span></p>
+              <p className="hidden text-caption text-white/55 min-[819px]:block">รวบรวมจากคำตอบทั้ง {FLOW_STEPS.length - 1} ขั้นก่อนหน้า</p>
             </div>
             <div className="flex w-full items-center justify-between gap-2 min-[819px]:w-auto min-[819px]:grow">
               <div role="radiogroup" aria-label="ดูสรุปแบบ" className="flex items-center gap-0.5 rounded-full bg-white/10 p-1">
                 {views.map((o) => (
                   <button key={o.v} type="button" role="radio" aria-checked={sheetView === o.v} onClick={() => setSheetView(o.v)}
-                    className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold transition-colors min-[819px]:px-3 ${sheetView === o.v ? "bg-white text-[#171916]" : "text-white/70 hover:text-white"}`}>
+                    className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-caption font-semibold transition-colors min-[819px]:px-3 ${sheetView === o.v ? "bg-white text-ir-t1" : "text-white/70 hover:text-white"}`}>
                     <svg className="hidden size-3.5 min-[819px]:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{o.icon}</svg>
                     {o.label}
                   </button>
@@ -2615,30 +2615,30 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
               <SaveSheetMenu source={shown} view={sheetView} />
             </div>
           </div>
-          <div id="deliver-summary" className="overflow-hidden rounded-[16px] bg-[#fdfdfc]">
+          <div id="deliver-summary" className="overflow-hidden rounded-lg bg-ir-card">
             <ProjectOverview draft={shown} view={sheetView} />
           </div>
         </div>
 
         {SHOW_CONTACT_PANEL && <aside className="no-print flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-6 lg:w-[380px]">
-          <section data-iris="contact" className="rounded-[20px] border border-[#e3e5df] bg-white p-5">
-            <p className="text-[15px] font-semibold text-[#20231d]">ข้อมูลติดต่อ</p>
-            <p className="mt-1 text-[12px] text-[#8a8f86]">ทีม IR Plus จะติดต่อกลับภายใน {CONTACT_DAYS}</p>
+          <section data-iris="contact" className="rounded-xl border border-ir-border bg-white p-5">
+            <p className="text-body font-semibold text-ir-t1">ข้อมูลติดต่อ</p>
+            <p className="mt-1 text-caption text-ir-t3">ทีม IR Plus จะติดต่อกลับภายใน {CONTACT_DAYS}</p>
             <div className="mt-4 space-y-4">
               <F id="contact-name" required label="ชื่อ-นามสกุล" value={draft.name} onChange={(v) => updateDraft({ name: v })} onBlur={() => markTouched("name")} error={showError("name")} placeholder="ชื่อและนามสกุลผู้ประสานงาน" autoComplete="name" />
               <F id="contact-position" required label="ตำแหน่ง" value={draft.position ?? ""} onChange={(v) => updateDraft({ position: v })} onBlur={() => markTouched("position")} error={showError("position")} placeholder="เช่น ผู้จัดการฝ่ายนักลงทุนสัมพันธ์" autoComplete="organization-title" />
               <F id="contact-email" required label="Email" type="email" autoComplete="email" value={draft.email} onChange={(v) => updateDraft({ email: sanitizeEmailInput(v) })} onBlur={() => markTouched("email")} error={showError("email")} placeholder="name@company.co.th" />
               <F id="contact-phone" label="โทรศัพท์" optional type="tel" autoComplete="tel" value={draft.phone} onChange={(v) => updateDraft({ phone: sanitizePhoneInput(v) })} onBlur={() => markTouched("phone")} error={showError("phone")} placeholder="08X-XXX-XXXX" />
               <F label="LINE ID" optional value={draft.lineId ?? ""} onChange={(v) => updateDraft({ lineId: v.trim() })} placeholder="เช่น @irplus หรือ LINE ID ของคุณ" />
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] bg-[#f6f7f3] px-3.5 py-3 text-[13px] leading-5 text-[#3a3e37]">
-                <input type="checkbox" checked={draft.callbackOk === true} onChange={(e) => updateDraft({ callbackOk: e.target.checked })} className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[#171916]" />
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-md bg-ir-sunken px-3.5 py-3 text-caption leading-5 text-ir-t2">
+                <input type="checkbox" checked={draft.callbackOk === true} onChange={(e) => updateDraft({ callbackOk: e.target.checked })} className="mt-0.5 size-4 shrink-0 cursor-pointer accent-ir-dark" />
                 สะดวกให้ทีมติดต่อกลับ เพื่อคุยรายละเอียดเพิ่มเติม
               </label>
             </div>
             <AIJourneyGuide visible={g.visible} message={g.message} mode={g.mode} actions={g.actions} expert={g.expert} className="mt-4 mb-0" />
           </section>
           {SHOW_CO_DECIDERS && <CoDeciders draft={draft} updateDraft={updateDraft} />}
-          <p className="px-2 text-center text-[11px] leading-5 text-[#8a8f86]">เมื่อกดส่ง ถือว่าคุณตรวจภาพรวมแล้ว · ทีมจะติดต่อกลับภายใน <span className="whitespace-nowrap">{CONTACT_DAYS}</span></p>
+          <p className="px-2 text-center text-caption leading-5 text-ir-t3">เมื่อกดส่ง ถือว่าคุณตรวจภาพรวมแล้ว · ทีมจะติดต่อกลับภายใน <span className="whitespace-nowrap">{CONTACT_DAYS}</span></p>
         </aside>}
       </div>
 
@@ -2700,7 +2700,7 @@ function F({
   const inputId = id ?? autoId;
   return (
     <div>
-      <label htmlFor={inputId} className="mb-2 flex items-center gap-1 text-sm font-semibold text-[#242720]">{label}{required && <span aria-hidden="true" className="text-[#d92d20]">*</span>}{optional && <span className="text-[11px] font-normal text-[#a3a79f]">(ไม่บังคับ)</span>}</label>
+      <label htmlFor={inputId} className="mb-2 flex items-center gap-1 text-sm font-semibold text-ir-t1">{label}{required && <span aria-hidden="true" className="text-ir-error">*</span>}{optional && <span className="text-caption font-normal text-ir-disabled">(ไม่บังคับ)</span>}</label>
       <input
         id={inputId}
         required={required}

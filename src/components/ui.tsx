@@ -311,7 +311,7 @@ export function FieldError({ children }: { children: ReactNode }) {
 // (the step's own guide explains what's missing when it's clicked) instead of fading out.
 // Secondary: borderless muted pill. Hover is a quiet fill change — no scale jump.
 // Back / Next as on the live site: 40px pills, 14px label; on narrow phones both share the row.
-const NAV_BTN = "inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full text-sm font-medium transition-all outline-none focus-visible:ring-3 focus-visible:ring-[#b9e604]/50 active:translate-y-px max-[476px]:min-w-0 max-[476px]:max-w-40 max-[476px]:flex-1 max-[476px]:basis-0 max-[476px]:px-4";
+const NAV_BTN = "inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full text-sm font-medium transition-all outline-none focus-visible:ring-3 focus-visible:ring-ir-accent/50 active:translate-y-px max-[476px]:min-w-0 max-[476px]:max-w-40 max-[476px]:flex-1 max-[476px]:basis-0 max-[476px]:px-4";
 
 export function NextButton({
   children,
@@ -335,7 +335,7 @@ export function NextButton({
       disabled={disabled}
       aria-disabled={blocked || undefined}
       title={blocked ? "กรุณาตอบคำถามในหน้านี้ให้ครบ" : undefined}
-      className={`${NAV_BTN} ${accent ? "bg-[#b9e604] text-[#171a15] hover:bg-[#c8f619]" : "bg-[#171916] text-white hover:bg-black"} px-6 disabled:cursor-not-allowed disabled:bg-[#e1e3de] disabled:text-[#999d95] aria-disabled:bg-[#e1e3de] aria-disabled:text-[#999d95]`}
+      className={`${NAV_BTN} ${accent ? "bg-ir-accent text-ir-t1 hover:bg-ir-accent-hi" : "bg-ir-dark text-white hover:bg-black"} px-6 disabled:cursor-not-allowed disabled:bg-ir-muted disabled:text-ir-disabled aria-disabled:bg-ir-muted aria-disabled:text-ir-disabled`}
     >
       <span className="translate-y-px">{children}</span>
       {!accent && <IconArrowRight width={16} height={16} className="ml-2" />}
@@ -347,7 +347,7 @@ export function BackButton({ children, onClick }: { children: ReactNode; onClick
   return (
     <button
       onClick={onClick}
-      className={`${NAV_BTN} shrink-0 bg-[#f0f1ed] px-5 text-[#4e534b] hover:bg-[#e6e8e1]`}
+      className={`${NAV_BTN} shrink-0 bg-ir-sunken px-5 text-ir-t2 hover:bg-ir-muted`}
     >
       <IconArrowLeft width={16} height={16} className="mr-2" />
       <span className="translate-y-px">{children}</span>

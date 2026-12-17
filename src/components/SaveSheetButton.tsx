@@ -94,9 +94,9 @@ export function SaveSheetMenu({ source, view = "doc", refNo }: { source: any; vi
   const label = view === "doc" ? "บันทึกเอกสาร" : "บันทึก Moodboard";
   return (
     <div ref={box} className="relative ml-auto flex shrink-0 items-center gap-2">
-      {failed && <span className="hidden text-[11px] text-[#ff8f84] min-[819px]:inline" role="alert">บันทึกไม่สำเร็จ ลองอีกครั้ง</span>}
+      {failed && <span className="hidden text-caption text-[#ff8f84] min-[819px]:inline" role="alert">บันทึกไม่สำเร็จ ลองอีกครั้ง</span>}
       <button type="button" aria-haspopup="menu" aria-expanded={open} disabled={busy} onClick={() => setOpen((o) => !o)}
-        className={`inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e3e5df] bg-white pl-3 pr-2.5 text-[11px] font-semibold text-[#20231d] transition-colors hover:border-[#c4cc17] hover:bg-[#fbfde6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9e604] disabled:cursor-wait disabled:opacity-60 ${open ? "border-[#c4cc17] bg-[#fbfde6]" : ""}`}>
+        className={`inline-flex h-9 items-center gap-1.5 rounded-full border border-ir-border bg-white pl-3 pr-2.5 text-caption font-semibold text-ir-t1 transition-colors hover:border-ir-select hover:bg-ir-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-accent disabled:cursor-wait disabled:opacity-60 ${open ? "border-ir-select bg-ir-accent-soft" : ""}`}>
         {busy ? <Spinner size={16} /> : (
           <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
         )}
@@ -106,11 +106,11 @@ export function SaveSheetMenu({ source, view = "doc", refNo }: { source: any; vi
       </button>
       {open && (
         <div role="menu" aria-label="เลือกรูปแบบไฟล์"
-          className="absolute right-0 top-full z-30 mt-2 w-[300px] rounded-2xl border border-[#e3e5df] bg-white p-1.5 shadow-[0_18px_40px_-20px_rgba(23,25,22,0.45)]">
+          className="absolute right-0 top-full z-30 mt-2 w-[300px] rounded-2xl border border-ir-border bg-white p-1.5 shadow-e2">
           {SAVE_OPTIONS.map((o) => (
             <button key={o.kind} type="button" role="menuitem" onClick={() => save(o.kind)}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#fbfde6] focus-visible:bg-[#fbfde6] focus-visible:outline-none">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#f0f1ec] text-[#20231d]">
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-ir-accent-soft focus-visible:bg-ir-accent-soft focus-visible:outline-none">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ir-sunken text-ir-t1">
                 <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   {o.kind === "pdf"
                     ? <><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8M16 13H8M16 17H8" /></>
@@ -118,8 +118,8 @@ export function SaveSheetMenu({ source, view = "doc", refNo }: { source: any; vi
                 </svg>
               </span>
               <span className="min-w-0">
-                <span className="block text-[12px] font-semibold text-[#20231d]">{o.label}</span>
-                <span className="block text-[11px] text-[#8a8f86]">{o.hint}</span>
+                <span className="block text-caption font-semibold text-ir-t1">{o.label}</span>
+                <span className="block text-caption text-ir-t3">{o.hint}</span>
               </span>
             </button>
           ))}

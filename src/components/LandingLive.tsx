@@ -1,24 +1,14 @@
 "use client";
 
 // The homepage as it is on the live site (ir-requirement.intern-studio.com, 17 Dec 2026):
+// Layout from the live site, in the demo's own fonts and colours (18 Dec 2026):
 // one framed hero with IRis beside the headline, a start / resume bar and four reassurances.
 // Its styles are scoped under .lp in landing-live.css.
-import localFont from "next/font/local";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FLOW_STEPS } from "@/lib/data";
 import { useStartFlow } from "@/lib/useStartFlow";
 import { Bloop } from "@/components/Bloop";
 import "./landing-live.css";
-
-const lineSeed = localFont({
-  variable: "--font-line-seed",
-  src: [
-    { path: "../fonts/LINESeedSansTH_W_Rg.woff2", weight: "400" },
-    { path: "../fonts/LINESeedSansTH_W_Bd.woff2", weight: "700" },
-    { path: "../fonts/LINESeedSansTH_W_XBd.woff2", weight: "800" },
-  ],
-  display: "swap",
-});
 
 const ArrowRight = ({ className }: { className?: string }) => (
   <svg className={className} aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -120,7 +110,7 @@ export function LandingLive() {
   const label = flow.inProgress ? "ทำต่อ" : "เริ่มเลย";
 
   return (
-    <div ref={rootRef} className={`lp ${lineSeed.variable}`}>
+    <div ref={rootRef} className="lp">
       <nav className={`navbar nb2${docked ? " docked" : ""}`} aria-label="เมนูหลัก">
         <a className="nb-brand" href="#hero">
           {/* eslint-disable-next-line @next/next/no-img-element */}
