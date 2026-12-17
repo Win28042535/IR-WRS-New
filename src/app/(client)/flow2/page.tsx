@@ -7,6 +7,7 @@ import { useStore } from "@/lib/store";
 import { BUSINESS_GOALS, QUIZ, REFERENCE_LIKES, RULES, REQUIRED_SECTION_IDS, IR_AUDIENCES, FLOW_STEPS, FLOW_STEPS_EN, CONTACT_DAYS, STEP_SCHEME, SUGGESTED_AUDIENCES, SUGGESTED_GOALS, audienceIsSuggested, goalsAreSuggested, flowStepOf, keepsCi, siteHostOf, audienceById, directionById, sectionById } from "@/lib/data";
 import { ThaiWords } from "@/components/ThaiWords";
 import { rankDirections, buildProfile, profileToDirection, rankProfileDirections } from "@/lib/recommend";
+import { LinkField, FileField, NoteBox, LIVE_INPUT, IcCheck } from "@/components/LiveRefs";
 import { NavSlotProvider, SectionLabel, SectionDivider, RequiredMark, StepNav, NextButton, BackButton, OptionCard, OptionTag, SelectDot, FieldError, useNudge } from "@/components/ui";
 import { IconCheck, IconClose, IconPalette, IconSparkle, IconPlus, IconArrowRight, IconExternalLink, IconGlobe, OPTION_ICONS } from "@/components/icons";
 import { ExploreMock } from "@/components/ExploreMock";
@@ -19,7 +20,7 @@ import { useGoogleFont } from "@/lib/useGoogleFont";
 import { FontPickerSheet, FontPreviewSheet } from "@/components/FontPicker";
 import { NoteField } from "@/components/NoteField";
 import { CoDeciders } from "@/components/CoDeciders";
-import type { DesignProfile, QuizOption } from "@/lib/types";
+import type { DesignProfile, QuizOption, ReferenceItem } from "@/lib/types";
 import { SaveSheetButton } from "@/components/SaveSheetButton";
 import type { SheetView } from "@/lib/moodboardExport";
 import { ProjectOverview } from "@/components/ProjectOverview";
@@ -552,15 +553,6 @@ function SBrand({ go, draft, updateDraft }: any) {
   // proposes); without a link it can never stay on "keep".
   const siteHost = siteHostOf(draft.website);
   const keepCi = draft.hasCorporateIdentity === "yes" && !!siteHost;
-  // Before Explore the team's font is the starting pairing; coming back after Explore it
-  // is the matched Direction's own font and colours.
-  const dirn = directionById(draft.selectedDirection);
-  const proposedFont = (FONT_PAIRINGS[draft.selectedDirection] ?? DEFAULT_PAIRING).thai;
-  const [fontPreview, setFontPreview] = useState(false);
-  const [fontBrowse, setFontBrowse] = useState(false);
-  const interestFont: string = fontByFamily(draft.fontInterest ?? "") ? draft.fontInterest : "";
-  useGoogleFont(SHOW_CI_FONT_CARD && !keepCi && interestFont ? previewFamily(interestFont) : undefined, [400, 600]);
-  useGoogleFont(SHOW_CI_FONT_CARD && !keepCi ? proposedFont : undefined, [400, 600]);
   useEffect(() => {
     // a picked answer is kept as is (everything downstream also checks the link)
     if (draft.ciPicked) return;
@@ -569,136 +561,77 @@ function SBrand({ go, draft, updateDraft }: any) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [siteHost, draft.ciPicked]);
   const [askLink] = useState(!siteHost);
+  const ciList: ReferenceItem[] = draft.ciAssets ?? [];
+  const setCiList = (next: ReferenceItem[]) => updateDraft({ ciAssets: next });
+  const choices = [
+    { id: "yes", label: "ใช้ CI เดิม", Icon: IconPalette,
+      desc: siteHost ? `ใช้สี ฟอนต์ และโลโก้แบบเดิมจากเว็บไซต์ปัจจุบัน · ${siteHost}` : "ใส่ลิงก์เว็บไซต์ปัจจุบันด้านบนก่อน จึงเลือกข้อนี้ได้" },
+    { id: "no", label: "ใช้ CI ใหม่", Icon: IconSparkle, desc: "อยากให้เว็บต่างจาก CI เดิม จะปรับบางส่วนหรือทั้งหมดก็ได้" },
+  ] as const;
 
   return (
     <>
       <Head n={2} title="สีและฟอนต์ของแบรนด์ (CI)" sub="ใช้สีและฟอนต์เดิมจากเว็บไซต์ปัจจุบัน หรือใช้ CI ใหม่" />
-      {/* Corporate identity: colours AND font, one decision, and "keep" only means "take them
-          from the current website" (no hex codes, no font picking: IR teams don't pick fonts,
-          they follow their site — user tests BTS / AOT / CPALL). Two equal cards; keeping the
-          CI needs the website link above. hasCorporateIdentity "yes" = from the website,
-          "no" = the team proposes new colours and font. */}
-      <div>
-        {/* no link yet: ask for it here, since keeping the CI needs it (stays open once shown) */}
+      {/* As on the live site (17 Dec 2026): two radio cards; CI ใหม่ opens links, files and a
+          note; CI เดิม only a note. Keeping the CI needs the website link, asked here when
+          step 1 left it empty. hasCorporateIdentity "yes" = keep, "no" = new. */}
+      <div className="mx-auto w-full max-w-[58.75rem] space-y-8">
         {askLink && (
-          <div className="mb-5">
-            <div className="flex items-baseline gap-2">
-              <SectionLabel>ลิงก์เว็บไซต์ปัจจุบัน</SectionLabel>
-              <span className="text-small text-ir-t3">(ไม่บังคับ)</span>
+          <div>
+            <div className="mb-2 flex flex-wrap items-baseline gap-x-2">
+              <label htmlFor="ci-website" className="text-sm font-semibold text-[#242720]">ลิงก์เว็บไซต์ปัจจุบัน</label>
+              <span className="whitespace-nowrap text-xs font-normal text-[#858981]">(ไม่บังคับ)</span>
             </div>
-            <input
-              aria-label="ลิงก์เว็บไซต์ปัจจุบัน"
-              value={draft.website ?? ""}
-              onChange={(e) => updateDraft({ website: e.target.value })}
-              placeholder="https://www.irplus.in.th"
-              className="mt-2 w-full border border-ir-border rounded-md px-4 py-3 text-body outline-none focus:border-ir-accent transition-colors"
-            />
+            <div className="relative">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#858a81]"><path d="M9 17H7A5 5 0 0 1 7 7h2" /><path d="M15 7h2a5 5 0 1 1 0 10h-2" /><line x1="8" x2="16" y1="12" y2="12" /></svg>
+              <input id="ci-website" inputMode="url" value={draft.website ?? ""} onChange={(e) => updateDraft({ website: e.target.value })}
+                placeholder="https://www.irplus.in.th" className={`${LIVE_INPUT} pl-11`} />
+            </div>
           </div>
         )}
-        <SectionLabel>ต้องการใช้สีและฟอนต์แบบไหน</SectionLabel>
-        <div data-iris="ci-choice" className="mt-3 grid gap-2.5 md:grid-cols-2">
-          <OptionCard
-            alignTop
-            icon={IconPalette}
-            title="ใช้ CI เดิม"
-            desc={siteHost ? `ใช้สี ฟอนต์ และโลโก้แบบเดิมจากเว็บไซต์ปัจจุบัน · ${siteHost}` : "ใส่ลิงก์เว็บไซต์ปัจจุบันด้านบนก่อน จึงเลือกข้อนี้ได้"}
-            selected={keepCi}
-            disabled={!siteHost}
-            onSelect={() => updateDraft({ hasCorporateIdentity: "yes", ciPicked: true })}
-          />
-          <OptionCard
-            alignTop
-            icon={IconSparkle}
-            title="ใช้ CI ใหม่"
-            desc="อยากให้เว็บต่างจาก CI เดิม จะปรับบางส่วนหรือทั้งหมดก็ได้"
-            selected={!keepCi}
-            onSelect={() => updateDraft({ hasCorporateIdentity: "no", ciPicked: true })}
-          />
+        <div data-iris="ci-choice">
+          <p id="ci-choice-question" className="text-sm font-semibold text-[#242720]">ต้องการใช้สีและฟอนต์แบบไหน</p>
+          <div role="radiogroup" aria-labelledby="ci-choice-question" className="mt-3 grid gap-3 sm:grid-cols-2">
+            {choices.map(({ id, label, desc, Icon }) => {
+              const on = id === "yes" ? keepCi : !keepCi;
+              const off = id === "yes" && !siteHost;
+              return (
+                <button key={id} type="button" role="radio" aria-checked={on} disabled={off}
+                  onClick={() => { if (!off) updateDraft({ hasCorporateIdentity: id, ciPicked: true }); }}
+                  className={`flex min-h-[92px] items-center gap-3 rounded-[18px] border px-4 py-3.5 text-left transition-[background-color,border-color,box-shadow,opacity] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9e604] focus-visible:ring-offset-2 ${on ? "border-[#a7be42] bg-[#f8fce9] shadow-[0_0_0_2px_rgba(185,230,4,0.12)]" : off ? "cursor-not-allowed border-[#ececea] bg-[#fcfcfb] opacity-45" : "border-[#ececea] bg-[#fcfcfb] hover:border-[#c8d58e] hover:bg-white"}`}>
+                  <span className={`grid size-10 shrink-0 place-items-center rounded-full transition-colors ${on ? "bg-[#e9f5b8] text-[#171916]" : "bg-[#f0f1ed] text-[#5d6259]"}`}><Icon width={18} height={18} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-[#20231d]">{label}</span>
+                    <span className="mt-0.5 block break-words text-xs text-[#777c73]">{desc}</span>
+                  </span>
+                  <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-full border transition-colors ${on ? "border-[#b9e604] bg-[#b9e604] text-[#171916]" : "border-[#d7d9d2] bg-white"}`}>
+                    {on && <IcCheck className="size-3.5" strokeWidth={3} />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {!draft.ciPicked && keepCi && (
+            <p className="mt-3 text-xs leading-5 text-[#777c73]">เลือก “ใช้ CI เดิม” ให้อัตโนมัติ เพราะคุณใส่ลิงก์เว็บไซต์ปัจจุบันไว้ อยากเปลี่ยนเป็น CI ใหม่ก็กดเลือกได้เลย</p>
+          )}
         </div>
-        {/* keep the CI: logo, colours and font all come from the linked website, so only a
-            note (19 Nov 2026: the logo upload went — the team takes it from the site) */}
-        {/* a calm "received" line instead of a live colour preview: the colours and font are
-            not read from the site here, so say what the team does with the link (2 Dec 2026) */}
-        {keepCi && (
-          <p className="mt-3 flex items-start gap-2 text-small text-ir-t2">
-            <IconCheck className="mt-0.5 h-4 w-4 shrink-0 text-ir-accent-text" aria-hidden="true" />
-            <span>{draft.ciFound ? CI_FROM_SITE.linkFound(siteHost) : CI_FROM_SITE.linkPending(siteHost)}</span>
-          </p>
-        )}
-        {keepCi && (
-          <NoteField className="mt-4" label="หมายเหตุเพิ่มเติม" hint="หากมีส่วนที่อยากปรับจาก CI เดิม หรือรายละเอียดที่อยากให้ทีมออกแบบทราบ สามารถระบุไว้ได้เลย"
-            value={draft.ciKeepNote ?? ""} onChange={(v) => updateDraft({ ciKeepNote: v })}
-            links={draft.noteLinks?.ciKeep} onLinksChange={(l) => updateDraft({ noteLinks: { ...draft.noteLinks, ciKeep: l } })}
-            placeholder="ระบุสิ่งที่อยากปรับ…" />
-        )}
-        {/* refresh the CI: attach what they already have; whatever is missing, the team proposes */}
-        {!keepCi && (
-          <div className="mt-5">
-            <ReferenceEditor variant="ci" draft={draft} updateDraft={updateDraft} />
-          </div>
-        )}
-        {/* The team's font as a specimen card (internal review 18 Nov 2026: the old one-row
-            layout with a button and an underlined link read as odd). Specimen on top in the
-            font itself, then a footer: what it is on the left, two equal pill buttons on the
-            right in the order they're used (look at it, then browse others). Before Explore
-            it's the starting pairing; after Explore, the matched Direction's font and colours. */}
-        {SHOW_CI_FONT_CARD && !keepCi && (
-          <div className="mt-3 overflow-hidden rounded-xl border border-ir-border bg-ir-card">
-            <div className="border-b border-ir-border-soft bg-white px-5 py-5 sm:px-6" style={{ fontFamily: familyStack(proposedFont) }}>
-              <p className="truncate text-heading font-semibold leading-snug text-ir-t1 sm:text-display-sm">{draft.company?.trim() || "บริษัท ตัวอย่าง จำกัด (มหาชน)"}</p>
-              <p className="mt-1 text-lead text-ir-t2">นักลงทุนสัมพันธ์ · กขค Aa 0123456789</p>
-            </div>
-            <div className="flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:px-6">
-              <div className="min-w-0 flex-1">
-                <p className="text-caption text-ir-t3">{dirn ? `ฟอนต์ตามแนวทาง ${dirn.label}` : "ฟอนต์ตั้งต้นที่ทีมเสนอ"}</p>
-                <p className="text-body font-semibold text-ir-t1">{proposedFont}</p>
-                {dirn ? (
-                  <p className="mt-1 flex items-center gap-1.5 text-caption text-ir-t3">
-                    <span className="flex gap-1" aria-hidden="true">
-                      {dirn.colors.map((c: string) => <span key={c} className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style={{ background: c }} />)}
-                    </span>
-                    {dirn.palette}
-                  </p>
-                ) : (
-                  <p className="mt-0.5 text-caption leading-snug text-ir-t3">ทีมจะปรับสีและฟอนต์ให้เข้ากับแนวทางที่ได้ในขั้นสำรวจแนวทาง</p>
-                )}
-              </div>
-              <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
-                <button type="button" onClick={() => setFontPreview(true)}
-                  className="inline-flex h-11 items-center justify-center rounded-full bg-ir-dark px-4 text-small font-semibold text-white transition-[background-color,scale] hover:bg-ir-dark/90 active:scale-[0.98] focus-ring">
-                  ดูตัวอย่างเต็ม
-                </button>
-                <button type="button" onClick={() => setFontBrowse(true)}
-                  className="inline-flex h-11 items-center justify-center rounded-full border border-ir-border bg-white px-4 text-small font-semibold text-ir-t1 transition-[border-color,scale] hover:border-ir-border-hi active:scale-[0.98] focus-ring">
-                  เลือกฟอนต์ที่สนใจ
-                </button>
-              </div>
-            </div>
-            {/* a font they liked while browsing: a preference for the team, not a choice */}
-            {interestFont && (
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-ir-border-soft bg-primary-50/60 px-5 py-2 text-small text-ir-t2 sm:px-6">
-                <span>สนใจ: <span className="font-semibold text-ir-t1" style={{ fontFamily: familyStack(interestFont) }}>{interestFont}</span></span>
-                <span className="text-caption text-ir-t3">· ทีมจะนำไปพิจารณา</span>
-                <button type="button" onClick={() => updateDraft({ fontInterest: "" })} aria-label="ล้างฟอนต์ที่สนใจ"
-                  className="ml-auto inline-flex h-11 items-center rounded-full px-2.5 text-caption font-semibold text-ir-t3 transition-colors hover:bg-ir-muted hover:text-ir-t1 focus-ring">ล้าง</button>
-              </div>
+        <div data-iris="ci-extra" className="space-y-8">
+          {!keepCi && (
+            <>
+              <LinkField label="แนบลิงก์" optional placeholder="วางลิงก์ เช่น โลโก้ คู่มือ หรือ Google Drive" items={ciList} onChange={setCiList} />
+              <FileField label="รูปหรือไฟล์" optional items={ciList} onChange={setCiList} />
+            </>
+          )}
+          <div data-iris="ci-note">
+            {keepCi ? (
+              <NoteBox help="หากมีส่วนที่อยากปรับจาก CI เดิม หรือรายละเอียดที่อยากให้ทีมออกแบบทราบ สามารถระบุไว้ได้เลย" placeholder="ระบุสิ่งที่อยากปรับ…"
+                value={draft.ciKeepNote ?? ""} onChange={(v) => updateDraft({ ciKeepNote: v })} />
+            ) : (
+              <NoteBox help="หากมีโทนสีหรือฟอนต์ในใจ หรือรายละเอียดที่อยากให้ทีมออกแบบทราบ สามารถระบุไว้ได้เลย" placeholder="ระบุโทนสีหรือฟอนต์ที่อยากได้…"
+                value={draft.ciNote ?? ""} onChange={(v) => updateDraft({ ciNote: v })} />
             )}
           </div>
-        )}
-        {/* the note for the team comes last (user feedback) */}
-        {!keepCi && (
-          <NoteField className="mt-2" label="หมายเหตุเพิ่มเติม" hint="หากมีโทนสีหรือฟอนต์ในใจ หรือรายละเอียดที่อยากให้ทีมออกแบบทราบ สามารถระบุไว้ได้เลย"
-            value={draft.ciNote ?? ""} onChange={(v) => updateDraft({ ciNote: v })}
-            links={draft.noteLinks?.ci} onLinksChange={(l) => updateDraft({ noteLinks: { ...draft.noteLinks, ci: l } })}
-            placeholder="ระบุโทนสีหรือฟอนต์ที่อยากได้…" />
-        )}
-        {fontPreview && <FontPreviewSheet family={proposedFont} company={draft.company} onClose={() => setFontPreview(false)} />}
-        {fontBrowse && (
-          <FontPickerSheet interest initialFamily={interestFont || undefined} value={interestFont || undefined} teamFont={proposedFont}
-            company={draft.company?.trim() || "บริษัท ตัวอย่าง จำกัด (มหาชน)"}
-            onClose={() => setFontBrowse(false)}
-            onChoose={(family) => { updateDraft({ fontInterest: family }); setFontBrowse(false); }} />
-        )}
+        </div>
       </div>
 
       <StepNav onBack={() => go(1)} next={<NextButton onClick={() => go(3)}>ถัดไป</NextButton>} />

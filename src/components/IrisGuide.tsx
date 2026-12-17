@@ -239,7 +239,7 @@ function IrisCoach({ tips, allTips, onDone, onOff }: { tips: Tip[]; allTips: Tip
   // find the target, bring it into view, then follow it on scroll / resize
   useEffect(() => {
     const el = document.querySelector<HTMLElement>(tip.target);
-    if (!el) { setBox(null); return; }
+    if (!el) { const r = requestAnimationFrame(() => setBox(null)); return () => cancelAnimationFrame(r); }
     el.scrollIntoView({ block: "center", behavior: "smooth" });
     let raf = 0;
     const measure = () => {

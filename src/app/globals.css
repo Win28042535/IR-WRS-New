@@ -1134,3 +1134,10 @@ input:focus, textarea:focus, select:focus {
 @keyframes em-pulse { 0%, 30% { fill: #1e9e5a; } }
 @keyframes em-tick { to { transform: translateX(-1320px); } }
 @keyframes em-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Live-site reference fields (LiveRefs.tsx): a tile pops in; the drop badge bobs. */
+@keyframes ref-pop { from { opacity: 0; scale: 0.94; translate: 0 6px; } }
+@keyframes ref-bob { 50% { translate: 0 -5px; } }
+.ref-pop { animation: ref-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ref-bob { animation: ref-bob 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ref-pop, .ref-bob { animation: none; } }
