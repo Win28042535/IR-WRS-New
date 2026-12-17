@@ -11,9 +11,11 @@ import { PageLoader } from "@/components/Loader";
 import { CONTACT_DAYS } from "@/lib/data";
 import { BackToTop } from "@/components/BackToTop";
 import { SaveSheetButton, ShareSheetButton } from "@/components/SaveSheetButton";
+import { ProjectOverview } from "@/components/ProjectOverview";
 
-// The page after sending: one card, as in the reference flow (27 Nov 2026) — title, thanks
+// The page after sending: the sent summary (read only) with a popup on top — title, thanks
 // with the company name, the reference number, share / download the summary PDF, "เสร็จสิ้น".
+// ✕ closes the popup to read the summary; the bar at the bottom finishes or reopens it.
 // The earlier layout (dark header, four detail fields, "สิ่งที่จะเกิดขึ้นต่อจากนี้", email line)
 // stays behind SHOW_DETAIL_LAYOUT.
 const SHOW_DETAIL_LAYOUT = false;
@@ -23,6 +25,9 @@ export default function SubmittedPage() {
   const params = useParams<{ id: string }>();
   const [mounted, setMounted] = useState(false);
   const requirements = useStore((s) => s.requirements);
+  // round-2 follow-up: the "sent" card is a popup over the sent summary; ✕ closes it so the
+  // summary can be read without finishing, and it opens again from the bar at the bottom
+  const [open, setOpen] = useState(true);
 
   useEffect(() => setMounted(true), []);
   if (!mounted) return <PageLoader title="กำลังเตรียมข้อมูล" />;
@@ -48,50 +53,11 @@ export default function SubmittedPage() {
   const frozen = req.status === "frozen";
 
   if (!SHOW_DETAIL_LAYOUT) {
-    const rise = (ms: number) => ({ animationDelay: `${ms}ms` });
     return (
-      <div className="mx-auto flex min-h-[calc(100dvh-80px)] max-w-[560px] items-center px-4 py-10 sm:px-6">
-        <div className="rise-in w-full rounded-3xl border border-ir-border bg-ir-card px-6 py-8 shadow-e2 sm:px-10 sm:py-10">
-          <div className="flex flex-col items-center text-center">
-            <span aria-hidden="true" className="rise-in grid h-14 w-14 place-items-center rounded-full bg-ir-accent text-ir-on-accent" style={{ ...rise(120), boxShadow: "0 0 0 8px rgba(215,224,39,0.18)" }}>
-              <IconCheck width={26} height={26} />
-            </span>
-            <h1 className="rise-in mt-5 text-heading font-semibold tracking-tight text-ir-t1" style={{ ...rise(200), textWrap: "balance" }}>
-              {frozen ? "โครงการพร้อมเริ่มต้นแล้ว" : "ส่ง Requirement เรียบร้อย"}
-            </h1>
-            <p className="rise-in mt-2 max-w-[400px] text-lead leading-relaxed text-ir-t2" style={{ ...rise(260), textWrap: "balance" }}>
-              ขอบคุณที่ส่งข้อมูลให้เรา <span className="whitespace-nowrap">ทีม IR Plus ได้รับ</span> Requirement ของ{" "}
-              {req.company ? <span className="font-semibold text-ir-t1">{req.company}</span> : "คุณ"} แล้ว
-              <span className="mt-1 block">ทีมจะติดต่อกลับภายใน <span className="whitespace-nowrap">{CONTACT_DAYS}</span></span>
-            </p>
-          </div>
-
-          <div className="mt-8 space-y-6">
-            {/* plain information, no box: a bordered pill read as a field or a button */}
-            <div className="rise-in border-y border-ir-border-soft py-4 text-center" style={rise(340)}>
-              <p className="flex flex-wrap items-baseline justify-center gap-x-2 text-body">
-                <span className="text-ir-t3">เลขอ้างอิง</span>
-                <RefPill id={req.id} />
-              </p>
-              <p className="mt-1 text-small text-ir-t3">ใช้อ้างอิงเวลาติดต่อทีมเรื่อง Requirement นี้</p>
-            </div>
-          </div>
-
-          {/* round-2 follow-up: share and download side by side, then "เสร็จสิ้น" as wide as its text */}
-          <div className="rise-in no-print mt-8 grid grid-cols-2 gap-3" style={rise(420)}>
-            <ShareSheetButton source={req} refNo={req.id} className="w-full" />
-            <SaveSheetButton source={req} kind="pdf" refNo={req.id} view="doc" text="ดาวน์โหลด" className="w-full" />
-          </div>
-          <div className="rise-in no-print mt-5 flex justify-center" style={rise(500)}>
-            <Link href="/" className="group inline-flex h-[52px] items-center gap-3 rounded-full bg-ir-dark pl-6 pr-2 text-lead font-semibold text-white transition-colors hover:bg-neutral-800 focus-ring">
-              เสร็จสิ้น
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-ir-accent text-ir-on-accent transition-transform duration-fast group-hover:translate-x-0.5">
-                <IconArrowRight width={22} height={22} />
-              </span>
-            </Link>
-          </div>
-        </div>
-      </div>
+      <>
+        <SentSummary req={req} onShowRef={() => setOpen(true)} />
+        {open && <SentDialog req={req} frozen={frozen} onClose={() => setOpen(false)} />}
+      </>
     );
   }
 
@@ -204,6 +170,103 @@ function CopyRef({ id }: { id: string }) {
 
 // The reference number in a pill with a copy button inside it (2 s "คัดลอกแล้ว"). Where the
 // clipboard is blocked, the number is selected so it can be copied by hand.
+// The summary that was sent, read only (no edit, no send), with a bar to finish or to see
+// the reference number again.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function SentSummary({ req, onShowRef }: { req: any; onShowRef: () => void }) {
+  return (
+    <div className="mx-auto w-full max-w-[64rem] px-4 pb-32 pt-8 sm:px-6">
+      <p className="text-small font-medium text-ir-t3">ส่งแล้ว · เลขอ้างอิง <span className="font-mono font-semibold text-ir-t2">{req.id}</span></p>
+      <h1 className="mt-1 text-heading font-semibold tracking-tight text-ir-t1">สรุปที่ส่งให้ทีม IR Plus</h1>
+      <div className="mt-5 rounded-2xl bg-ir-dark p-2 shadow-e2 max-sm:-mx-4 max-sm:rounded-none sm:p-2.5">
+        <div className="overflow-hidden rounded-lg bg-ir-card">
+          <ProjectOverview draft={req} view="doc" />
+        </div>
+      </div>
+      <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ir-border bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[64rem] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <button type="button" onClick={onShowRef}
+            className="inline-flex h-10 items-center rounded-full px-3 text-small font-semibold text-ir-t2 transition-colors hover:bg-ir-sunken hover:text-ir-t1 focus-ring">
+            ดูเลขอ้างอิง
+          </button>
+          <FinishLink />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FinishLink() {
+  return (
+    <Link href="/" className="group inline-flex h-[52px] items-center gap-3 rounded-full bg-ir-dark pl-6 pr-2 text-lead font-semibold text-white transition-colors hover:bg-neutral-800 focus-ring">
+      เสร็จสิ้น
+      <span className="grid h-9 w-9 place-items-center rounded-full bg-ir-accent text-ir-on-accent transition-transform duration-fast group-hover:translate-x-0.5">
+        <IconArrowRight width={22} height={22} />
+      </span>
+    </Link>
+  );
+}
+
+// The "sent" card as a popup: ✕ top right (also Esc / a click outside) closes it.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function SentDialog({ req, frozen, onClose }: { req: any; frozen: boolean; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    box.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); html.style.overflow = prev; };
+  }, [onClose]);
+  const rise = (ms: number) => ({ animationDelay: `${ms}ms` });
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[rgba(23,25,22,0.58)] px-4 py-8"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="sent-title"
+        className="rise-in relative w-full max-w-[520px] rounded-3xl bg-ir-card px-6 py-8 shadow-e2 outline-none sm:px-10 sm:py-10">
+        <button type="button" onClick={onClose} aria-label="ปิด" title="ปิด"
+          className="absolute right-3 top-3 grid size-10 place-items-center rounded-full text-ir-t3 transition-colors hover:bg-ir-sunken hover:text-ir-t1 focus-ring">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+        </button>
+        <div className="flex flex-col items-center text-center">
+          <span aria-hidden="true" className="rise-in grid h-14 w-14 place-items-center rounded-full bg-ir-accent text-ir-on-accent" style={{ ...rise(120), boxShadow: "0 0 0 8px rgba(215,224,39,0.18)" }}>
+            <IconCheck width={26} height={26} />
+          </span>
+          <h2 id="sent-title" className="rise-in mt-5 text-heading font-semibold tracking-tight text-ir-t1" style={{ ...rise(200), textWrap: "balance" }}>
+            {frozen ? "โครงการพร้อมเริ่มต้นแล้ว" : "ส่ง Requirement เรียบร้อย"}
+          </h2>
+          <p className="rise-in mt-2 max-w-[400px] text-lead leading-relaxed text-ir-t2" style={{ ...rise(260), textWrap: "balance" }}>
+            ขอบคุณที่ส่งข้อมูลให้เรา <span className="whitespace-nowrap">ทีม IR Plus ได้รับ</span> Requirement ของ{" "}
+            {req.company ? <span className="font-semibold text-ir-t1">{req.company}</span> : "คุณ"} แล้ว
+            <span className="mt-1 block">ทีมจะติดต่อกลับภายใน <span className="whitespace-nowrap">{CONTACT_DAYS}</span></span>
+          </p>
+        </div>
+
+        {/* plain information, no box: a bordered pill read as a field or a button */}
+        <div className="rise-in mt-8 border-y border-ir-border-soft py-4 text-center" style={rise(340)}>
+          <p className="flex flex-wrap items-baseline justify-center gap-x-2 text-body">
+            <span className="text-ir-t3">เลขอ้างอิง</span>
+            <RefPill id={req.id} />
+          </p>
+          <p className="mt-1 text-small text-ir-t3">ใช้อ้างอิงเวลาติดต่อทีมเรื่อง Requirement นี้</p>
+        </div>
+
+        {/* share / download kept quiet; "เสร็จสิ้น" is the one main button */}
+        <div className="rise-in no-print mt-4 flex items-center justify-center gap-1" style={rise(420)}>
+          <ShareSheetButton source={req} refNo={req.id} quiet />
+          <span aria-hidden="true" className="text-ir-border-hi">·</span>
+          <SaveSheetButton source={req} kind="pdf" refNo={req.id} view="doc" text="ดาวน์โหลด" quiet />
+        </div>
+        <div className="rise-in no-print mt-5 flex justify-center" style={rise(500)}>
+          <FinishLink />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function RefPill({ id }: { id: string }) {
   // round-2 follow-up: shown as text only, no copy button and no field-like box
   return <span className="select-all font-mono font-semibold tracking-wide text-ir-t1">{id}</span>;
