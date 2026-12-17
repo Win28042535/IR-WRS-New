@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useStore } from "@/lib/store";
 import { nextStepText, fmtDate } from "@/components/requirement";
 import { IconArrowRight, IconCheck } from "@/components/icons";
+import { LumaChip } from "@/components/AIMascot";
 import { PageLoader } from "@/components/Loader";
 import { CONTACT_DAYS } from "@/lib/data";
 import { BackToTop } from "@/components/BackToTop";
@@ -129,9 +130,7 @@ export default function SubmittedPage() {
           {/* What happens next: who, when, how — in plain words */}
           <div className="sc-reveal rounded-xl border border-ir-select-soft bg-primary-50 px-5 py-5 mb-6">
             <div className="flex items-center gap-2.5">
-              <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ir-accent text-ir-on-accent">
-                <IconCheck width={14} height={14} />
-              </span>
+              <LumaChip type="celebrate" size={16} />
               <h2 className="text-lead font-semibold text-ir-t1">สิ่งที่จะเกิดขึ้นต่อจากนี้</h2>
             </div>
             {req.status !== "submitted" && <p className="mt-1 text-body text-ir-t2 leading-relaxed">{nextStepText(req.status)}</p>}

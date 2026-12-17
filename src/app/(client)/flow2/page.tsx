@@ -27,6 +27,7 @@ import { CI_FROM_SITE } from "@/lib/ciCopy";
 import { withCiCase, type CiCase } from "@/lib/ciPreview";
 import { PageLoader, Spinner } from "@/components/Loader";
 import AIJourneyGuide from "@/components/AIJourneyGuide";
+import { IrisFlowGuide, IrisHelpButton } from "@/components/IrisGuide";
 import { useGuide } from "@/hooks/useGuide";
 import { useHesitation } from "@/hooks/useHesitation";
 import { ProjectContextProvider } from "@/components/ProjectContextProvider";
@@ -67,6 +68,10 @@ export default function Flow2() {
   const [quizDone, setQuizDone] = useState(false); // last answer given → show the result screen
   const [answers, setAnswers] = useState<{ axis: keyof DesignProfile; option: QuizOption }[]>([]);
   const [dir, setDir] = useState<"forward" | "backward">("forward");
+  // Inspiration → summary: a short "putting your answers together" screen, so the next page
+  // reads as the result rather than one more form (internal review 19 Nov 2026).
+  const [summarizing, setSummarizing] = useState(false);
+  const summaryTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const prevStep = useRef(1);
   const leftPanelRef = useRef<HTMLDivElement>(null);
   const stepCardRef = useRef<HTMLDivElement>(null);
@@ -133,9 +138,25 @@ export default function Flow2() {
     );
   }
 
-  // Inspiration → summary opens straight away: the full-screen "putting your answers
-  // together" pause went with the IRis mascot (2 Dec 2026).
   const go = (n: number) => {
+    if (n === 8 && prevStep.current === 7) {
+      if (summarizing) return;
+      setSummarizing(true);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      summaryTimer.current = setTimeout(finishSummary, reduce ? 500 : 2000); // 2 s (23 Nov 2026)
+      return;
+    }
+    goNow(n);
+  };
+
+  // the loader ends on its own after 2 s, or straight away on a tap (audit 19 Nov 2026)
+  const finishSummary = () => {
+    clearTimeout(summaryTimer.current);
+    setSummarizing(false);
+    goNow(8);
+  };
+
+  const goNow = (n: number) => {
     // Back moves a whole step: from a later step, Explore reopens at question 1 (not the
     // last question), with the earlier answers still picked.
     if (n === 5 && prevStep.current > 5 && !SHOW_QUIZ_RESULT) setQuizIdx(0);
@@ -203,7 +224,9 @@ export default function Flow2() {
     <div className="flex flex-col md:h-[calc(100dvh-56px)] print:h-auto">
       <GhostFlightLayer />
       <FloatingPreviewToast />
-      <div className="no-print"><StepIndicator steps={STEPS} stepsEn={STEPS_EN} current={step} /></div>
+      {summarizing && <SummaryLoader onSkip={finishSummary} />}
+      <div className="no-print"><StepIndicator steps={STEPS} stepsEn={STEPS_EN} current={step} aside={<IrisHelpButton step={step} />} /></div>
+      {!summarizing && <IrisFlowGuide step={step} sub={step === 5 ? quizIdx : 0} />}
 
       {/* ── Full-width split workspace ── */}
       <BackToTop scrollRef={leftPanelRef} threshold={600} />
@@ -573,7 +596,7 @@ function SBrand({ go, draft, updateDraft }: any) {
           </div>
         )}
         <SectionLabel>ต้องการใช้สีและฟอนต์แบบไหน</SectionLabel>
-        <div className="mt-3 grid gap-2.5 md:grid-cols-2">
+        <div data-iris="ci-choice" className="mt-3 grid gap-2.5 md:grid-cols-2">
           <OptionCard
             alignTop
             icon={IconPalette}
@@ -694,7 +717,7 @@ function SuggestedBar({ suggested, onUse, count, max, unit, what, nextLabel }: {
   const sub = suggested ? `เรียงตามที่เว็บ IR ส่วนใหญ่ใช้ เห็นด้วยกด “${nextLabel}” ได้เลย`
     : count === 0 ? `เลือกอย่างน้อย 1 ${unit}` : "ปรับจากที่ AI แนะนำ · กดการ์ดเพื่อเพิ่มหรือเอาออก";
   return (
-    <div className="mb-4">
+    <div data-iris="suggested" className="mb-4">
       <div className="flex items-start gap-3">
         <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ir-accent text-body text-ir-on-accent shadow-[0_0_0_6px_rgba(215,224,39,0.18)]">✦</span>
         <div key={String(suggested) + String(count === 0)} role="status" className="swap-in min-w-0 flex-1">
@@ -1339,6 +1362,20 @@ function CiCaseSwitch({ value, onChange }: { value: CiCase; onChange: (v: CiCase
         ))}
       </div>
     </div>
+  );
+}
+
+// Full-screen pause between Inspiration and the summary: a big IRis "typing", then at 1.2 s
+// it celebrates "สรุปเสร็จแล้ว" until the page moves on at 2 s (IRis placement, 2 Dec 2026).
+function SummaryLoader({ onSkip }: { onSkip: () => void }) {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setDone(true), 1200);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <PageLoader overlay big onSkip={onSkip} title="กำลังสรุปคำตอบของคุณ" done={done ? "สรุปเสร็จแล้ว" : undefined}
+      message={done ? "กำลังเปิดหน้าสรุปแนวทางเว็บไซต์ของคุณ" : "รวบรวมคำตอบทั้งหมด เป็นสรุปแนวทางเว็บไซต์ในหน้าเดียว"} />
   );
 }
 
@@ -2412,7 +2449,7 @@ function S5DesignBlueprint({ go, draft, updateDraft }: any) {
       {mode === "custom" && (
         <>
           {SHOW_CURATED_REFERENCES && <SectionDivider />}
-          <ReferenceEditor draft={draft} updateDraft={updateDraft} />
+          <div data-iris="inspiration"><ReferenceEditor draft={draft} updateDraft={updateDraft} /></div>
         </>
       )}
 
