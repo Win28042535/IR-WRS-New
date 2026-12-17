@@ -68,22 +68,24 @@ export default function SubmittedPage() {
 
           <div className="mt-8 space-y-6">
             {/* plain information, no box: a bordered pill read as a field or a button */}
-            <div className="rise-in border-y border-ir-border-soft py-5 text-center" style={rise(340)}>
-              <p className="text-small text-ir-t3">เลขอ้างอิง</p>
-              <RefPill id={req.id} />
-              <p className="mt-1.5 text-small text-ir-t3">ใช้อ้างอิงเวลาติดต่อทีมเรื่อง Requirement นี้</p>
+            <div className="rise-in border-y border-ir-border-soft py-4 text-center" style={rise(340)}>
+              <p className="flex flex-wrap items-baseline justify-center gap-x-2 text-body">
+                <span className="text-ir-t3">เลขอ้างอิง</span>
+                <RefPill id={req.id} />
+              </p>
+              <p className="mt-1 text-small text-ir-t3">ใช้อ้างอิงเวลาติดต่อทีมเรื่อง Requirement นี้</p>
             </div>
           </div>
 
-          {/* round-2 follow-up: share and download side by side, then one long "เสร็จสิ้น" */}
+          {/* round-2 follow-up: share and download side by side, then "เสร็จสิ้น" as wide as its text */}
           <div className="rise-in no-print mt-8 grid grid-cols-2 gap-3" style={rise(420)}>
             <ShareSheetButton source={req} refNo={req.id} className="w-full" />
             <SaveSheetButton source={req} kind="pdf" refNo={req.id} view="doc" text="ดาวน์โหลด" className="w-full" />
           </div>
-          <div className="rise-in no-print mt-3" style={rise(500)}>
-            <Link href="/" className="group relative flex h-[52px] w-full items-center justify-center rounded-full bg-ir-dark px-14 text-lead font-semibold text-white transition-colors hover:bg-neutral-800 focus-ring">
+          <div className="rise-in no-print mt-5 flex justify-center" style={rise(500)}>
+            <Link href="/" className="group inline-flex h-[52px] items-center gap-3 rounded-full bg-ir-dark pl-6 pr-2 text-lead font-semibold text-white transition-colors hover:bg-neutral-800 focus-ring">
               เสร็จสิ้น
-              <span className="absolute right-2 grid h-9 w-9 place-items-center rounded-full bg-ir-accent text-ir-on-accent transition-transform duration-fast group-hover:translate-x-0.5">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-ir-accent text-ir-on-accent transition-transform duration-fast group-hover:translate-x-0.5">
                 <IconArrowRight width={22} height={22} />
               </span>
             </Link>
@@ -204,7 +206,7 @@ function CopyRef({ id }: { id: string }) {
 // clipboard is blocked, the number is selected so it can be copied by hand.
 function RefPill({ id }: { id: string }) {
   // round-2 follow-up: shown as text only, no copy button and no field-like box
-  return <p className="mt-1 select-all font-mono text-heading font-semibold tracking-wider text-ir-t1">{id}</p>;
+  return <span className="select-all font-mono font-semibold tracking-wide text-ir-t1">{id}</span>;
 }
 
 function Field({ k, v, accent }: { k: string; v: string; accent?: boolean }) {
