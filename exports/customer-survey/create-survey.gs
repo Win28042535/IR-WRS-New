@@ -1507,6 +1507,7 @@ function cleanupResponses() {
 const ROUND2 = {
   start: new Date(2026, 11, 14),
   companies: ['CBG', 'AOT', 'PTG'], // พี่เมจิ, โน่, พี่สิต
+  rename: { PT: 'PTG' }, // ชื่อที่ผู้ทดสอบพิมพ์เอง ให้ตรงกับแท็บส่งลิงก์
   // ลูกค้าที่เผลอตอบฟอร์มภายใน (ฟอร์มภายในสำหรับทีมเท่านั้น)
   notInternal: [{ company: 'AOT', name: 'นายธีรดนย์ ศรีวารี' }],
 };
@@ -1532,6 +1533,19 @@ function applyRound2() {
     colA[r] = c;
     links.getRange(r + 1, 1).setValue(c);
     log.push('ส่งลิงก์: เพิ่ม ' + c + ' แถว ' + (r + 1));
+  });
+
+  [CFG.part1Sheet, CFG.part2Sheet, CFG.part3Sheet, CFG.internalSheet].forEach(n => {
+    const s = book.getSheetByName(n);
+    if (!s || s.getLastRow() < 2) return;
+    const b = s.getRange(2, 2, s.getLastRow() - 1, 1);
+    const names = b.getValues();
+    let changed = false;
+    names.forEach(row => {
+      const to = ROUND2.rename[String(row[0]).trim()];
+      if (to) { log.push(n + ': เปลี่ยนชื่อ ' + row[0] + ' เป็น ' + to); row[0] = to; changed = true; }
+    });
+    if (changed) b.setValues(names);
   });
 
   const sh = book.getSheetByName(CFG.internalSheet);
