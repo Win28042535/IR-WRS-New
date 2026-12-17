@@ -285,17 +285,17 @@ function IrisCoach({ tips, allTips, onDone, onOff }: { tips: Tip[]; allTips: Tip
           </div>
         )}
         {/* user test round 2: nobody found the X or the red link, so both ways out are
-            plain labelled buttons here */}
+            plain labelled buttons here: carry on alone (left), close (right) */}
         <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-ir-border-soft bg-ir-sunken px-[18px] py-2.5">
           <button type="button" onClick={onDone}
             className="inline-flex h-9 items-center rounded-full border border-ir-border bg-white px-4 text-caption font-semibold text-ir-t1 transition-colors hover:border-ir-border-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-accent">
-            ทำเองต่อ
+            ทำต่อด้วยตัวเอง
           </button>
+          {/* "ปิด" still turns the tips off for every step; IRis top right opens them again */}
           <button type="button" onClick={onOff ?? onDone}
-            className="inline-flex h-9 items-center rounded-full border border-ir-border bg-white px-4 text-caption font-semibold text-ir-t1 transition-colors hover:border-ir-border-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-accent">
-            ปิดคำแนะนำ
+            className="ml-auto inline-flex h-9 items-center rounded-full border border-ir-border bg-white px-4 text-caption font-semibold text-ir-t1 transition-colors hover:border-ir-border-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-accent">
+            ปิด
           </button>
-          <span className="ml-auto text-caption text-ir-t3">เปิดดูเองได้ที่มุมบนขวา</span>
         </div>
       </div>
     </div>,

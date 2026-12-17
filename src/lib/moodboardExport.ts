@@ -857,7 +857,7 @@ export function moodboardFilename(company: string, ext: "pdf" | "png") {
   const d = new Date();
   const be = `${d.getFullYear() + 543}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const name = (company || "IR-Plus").trim().replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, "-");
-  return `Moodboard-${name}-${be}.${ext}`;
+  return `Requirement-${name}-${be}.${ext}`; // was "Moodboard-" until the Moodboard view left
 }
 
 export async function saveMoodboard(d: SheetData, kind: "pdf" | "png", view: SheetView = "doc") {
@@ -868,4 +868,12 @@ export async function saveMoodboard(d: SheetData, kind: "pdf" | "png", view: She
     const jpeg = await toBlob(canvas, "image/jpeg", 0.92);
     download(await jpegToPdf(jpeg, canvas.width, canvas.height), moodboardFilename(d.company, "pdf"));
   }
+}
+
+/** The summary as a PDF file, for the share sheet (navigator.share with files). */
+export async function moodboardPdfFile(d: SheetData, view: SheetView = "doc"): Promise<File> {
+  const canvas = await renderMoodboard(d, view);
+  const jpeg = await toBlob(canvas, "image/jpeg", 0.92);
+  const pdf = await jpegToPdf(jpeg, canvas.width, canvas.height);
+  return new File([pdf], moodboardFilename(d.company, "pdf"), { type: "application/pdf" });
 }

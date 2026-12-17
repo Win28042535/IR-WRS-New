@@ -10,10 +10,10 @@ import { LumaChip } from "@/components/AIMascot";
 import { PageLoader } from "@/components/Loader";
 import { CONTACT_DAYS } from "@/lib/data";
 import { BackToTop } from "@/components/BackToTop";
-import { SaveSheetButton } from "@/components/SaveSheetButton";
+import { SaveSheetButton, ShareSheetButton } from "@/components/SaveSheetButton";
 
 // The page after sending: one card, as in the reference flow (27 Nov 2026) — title, thanks
-// with the company name, the reference number to copy, the moodboard to save, "เสร็จสิ้น".
+// with the company name, the reference number, share / download the summary PDF, "เสร็จสิ้น".
 // The earlier layout (dark header, four detail fields, "สิ่งที่จะเกิดขึ้นต่อจากนี้", email line)
 // stays behind SHOW_DETAIL_LAYOUT.
 const SHOW_DETAIL_LAYOUT = false;
@@ -72,39 +72,17 @@ export default function SubmittedPage() {
               <RefPill id={req.id} />
               <p className="mt-2 text-small text-ir-t3">ใช้อ้างอิงเวลาติดต่อทีมเรื่อง Requirement นี้</p>
             </div>
-            {/* user test round 2 (AOT): waited for an email that never came, and didn't know
-                what happens next */}
-            <div className="rise-in" style={rise(380)}>
-              <p className="text-body font-semibold text-ir-t1">ขั้นตอนต่อไป</p>
-              <ol className="mt-2 space-y-2">
-                {[
-                  "ทีม IR Plus อ่านคำตอบและเตรียมแนวทางเบื้องต้น",
-                  `ผู้ดูแลโครงการติดต่อกลับภายใน ${CONTACT_DAYS} ทางอีเมลหรือโทรศัพท์ที่ให้ไว้ เพื่อนัดคุยรายละเอียด`,
-                  "ปรับแนวทางร่วมกันก่อนเริ่มออกแบบ",
-                ].map((s, i) => (
-                  <li key={i} className="flex gap-3 text-small leading-relaxed text-ir-t2">
-                    <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-ir-sunken font-mono text-caption font-semibold text-ir-t1">{i + 1}</span>
-                    <span className="pt-0.5">{s}</span>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-3 rounded-lg bg-ir-sunken px-3.5 py-2.5 text-small leading-relaxed text-ir-t2">
-                ตอนนี้ระบบยังไม่ส่งอีเมลยืนยัน · บันทึก PDF ด้านล่างเก็บไว้ได้เลย พร้อมเลขอ้างอิงในไฟล์
-              </p>
-            </div>
-            <div className="rise-in no-print" style={rise(440)}>
-              <p className="mb-2 text-body font-semibold text-ir-t1">บันทึกเก็บไว้</p>
-              <div className="grid grid-cols-2 gap-3">
-                <SaveSheetButton source={req} kind="pdf" refNo={req.id} view="board" className="w-full" />
-                <SaveSheetButton source={req} kind="png" refNo={req.id} view="board" className="w-full" />
-              </div>
-            </div>
           </div>
 
-          <div className="rise-in no-print mt-8 flex justify-center" style={rise(500)}>
-            <Link href="/" className="group inline-flex h-[52px] min-w-[200px] items-center justify-between gap-3 rounded-full bg-ir-dark pl-6 pr-2 text-lead font-semibold text-white transition-colors hover:bg-neutral-800 focus-ring">
+          {/* round-2 follow-up: share and download side by side, then one long "เสร็จสิ้น" */}
+          <div className="rise-in no-print mt-8 grid grid-cols-2 gap-3" style={rise(420)}>
+            <ShareSheetButton source={req} refNo={req.id} className="w-full" />
+            <SaveSheetButton source={req} kind="pdf" refNo={req.id} view="doc" text="ดาวน์โหลด" className="w-full" />
+          </div>
+          <div className="rise-in no-print mt-3" style={rise(500)}>
+            <Link href="/" className="group relative flex h-[52px] w-full items-center justify-center rounded-full bg-ir-dark px-14 text-lead font-semibold text-white transition-colors hover:bg-neutral-800 focus-ring">
               เสร็จสิ้น
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-ir-accent text-ir-on-accent transition-transform duration-fast group-hover:translate-x-0.5">
+              <span className="absolute right-2 grid h-9 w-9 place-items-center rounded-full bg-ir-accent text-ir-on-accent transition-transform duration-fast group-hover:translate-x-0.5">
                 <IconArrowRight width={22} height={22} />
               </span>
             </Link>
@@ -224,25 +202,10 @@ function CopyRef({ id }: { id: string }) {
 // The reference number in a pill with a copy button inside it (2 s "คัดลอกแล้ว"). Where the
 // clipboard is blocked, the number is selected so it can be copied by hand.
 function RefPill({ id }: { id: string }) {
-  const [copied, setCopied] = useState(false);
-  const numRef = useRef<HTMLSpanElement>(null);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(id);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      const el = numRef.current;
-      if (el) { const range = document.createRange(); range.selectNodeContents(el); const sel = window.getSelection(); sel?.removeAllRanges(); sel?.addRange(range); }
-    }
-  };
+  // round-2 follow-up: the number is shown, no copy button
   return (
-    <div className="mt-2 flex h-12 items-center gap-3 rounded-full border border-ir-border bg-ir-bg pl-5 pr-1.5">
-      <span ref={numRef} className="min-w-0 flex-1 truncate font-mono text-lead font-semibold tracking-wider text-ir-t1">{id}</span>
-      <button type="button" onClick={copy} aria-label={copied ? "คัดลอกเลขอ้างอิงแล้ว" : `คัดลอกเลขอ้างอิง ${id}`} aria-live="polite"
-        className="relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-ir-border bg-white px-3.5 text-small font-semibold text-ir-t1 transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:border-ir-accent hover:bg-primary-50 focus-ring">
-        {copied ? <><IconCheck width={16} height={16} className="text-ir-accent-text" />คัดลอกแล้ว</> : <><svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>คัดลอก</>}
-      </button>
+    <div className="mt-2 flex h-12 items-center rounded-full border border-ir-border bg-ir-bg px-5">
+      <span className="min-w-0 flex-1 select-all truncate font-mono text-lead font-semibold tracking-wider text-ir-t1">{id}</span>
     </div>
   );
 }

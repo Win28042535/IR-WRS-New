@@ -668,7 +668,7 @@ function SuggestedBar({ suggested, onUse, count, max, unit, what, nextLabel }: {
           <button type="button" onClick={onUse}
             className="swap-in inline-flex h-8 items-center gap-1.5 rounded-full border border-ir-border bg-white px-3 text-caption font-semibold text-ir-t1 transition-colors hover:border-ir-border-hi">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-3.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
-            ใช้คำแนะนำของระบบอีกครั้ง
+            คืนค่า
           </button>
         )}
       </div>
@@ -2565,7 +2565,6 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
   const g = useGuide("analyst");
   // which view of the summary is on screen (and in the saved file)
   const [contactOpen, setContactOpen] = useState(false);
-  const [sheetView, setSheetView] = useState<SheetView>("doc"); // document first (2 Dec 2026; was Moodboard)
   // "ใช้ CI เดิม": preview the summary as if their site's colours + font were / weren't read
   // (ciPreview). Starts on what is true — nothing is read yet, so "ไม่ได้".
   const keepCi = keepsCi(draft);
@@ -2582,12 +2581,8 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
   });
 
   // Live site (17 Dec 2026): centred title, the summary on a dark card whose sticky header
-  // holds the เอกสาร / Moodboard switch and the save menu; contact card on the right; send
+  // holds the save button (document only since the round-2 follow-up); contact card on the right; send
   // and back live in the footer like every other step.
-  const views: { v: SheetView; label: string; icon: ReactNode }[] = [
-    { v: "doc", label: "เอกสาร", icon: <><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8M16 13H8M16 17H8" /></> },
-    { v: "board", label: "Moodboard", icon: <><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></> },
-  ];
   return (
     <div className="mx-auto w-full max-w-[76.25rem]">
       <Head n={8} title="ส่งมอบ" sub={SHOW_CONTACT_PANEL ? "ขั้นสุดท้าย · ตรวจสรุปจากคำตอบของคุณ แล้วใส่ช่องทางติดต่อเพื่อส่งให้ทีม IR Plus" : "ขั้นสุดท้าย · ตรวจภาพรวมจากคำตอบของคุณ แล้วยืนยันเพื่อส่งให้ทีม IR Plus"} />
@@ -2603,27 +2598,19 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
               <p className="hidden text-caption text-white/55 min-[819px]:block">รวบรวมจากคำตอบทั้ง {FLOW_STEPS.length - 1} ขั้นก่อนหน้า</p>
             </div>
             <div className="flex w-full items-center justify-between gap-2 min-[819px]:w-auto min-[819px]:grow">
-              <div role="radiogroup" aria-label="ดูสรุปแบบ" className="flex items-center gap-0.5 rounded-full bg-white/10 p-1">
-                {views.map((o) => (
-                  <button key={o.v} type="button" role="radio" aria-checked={sheetView === o.v} onClick={() => setSheetView(o.v)}
-                    className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-caption font-semibold transition-colors min-[819px]:px-3 ${sheetView === o.v ? "bg-white text-ir-t1" : "text-white/70 hover:text-white"}`}>
-                    <svg className="hidden size-3.5 min-[819px]:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{o.icon}</svg>
-                    {o.label}
-                  </button>
-                ))}
-              </div>
-              <SaveSheetMenu source={shown} view={sheetView} />
+              {/* round-2 follow-up: the document only, no เอกสาร / Moodboard switch */}
+              <SaveSheetMenu source={shown} />
             </div>
           </div>
           <div id="deliver-summary" className="overflow-hidden rounded-lg bg-ir-card">
-            <ProjectOverview draft={shown} view={sheetView} />
+            <ProjectOverview draft={shown} view="doc" />
           </div>
         </div>
 
         {SHOW_CONTACT_PANEL && <aside className="no-print flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-6 lg:w-[380px]">
           <section data-iris="contact" className="rounded-xl border border-ir-border bg-white p-5">
             <p className="text-body font-semibold text-ir-t1">ข้อมูลติดต่อ</p>
-            <p className="mt-1 text-caption text-ir-t3">ใช้ติดต่อกลับเรื่องเว็บนี้โดยตรง · ทีม IR Plus จะติดต่อกลับภายใน {CONTACT_DAYS}</p>
+            <p className="mt-1 text-caption text-ir-t3">ทีม IR Plus จะติดต่อกลับภายใน {CONTACT_DAYS}</p>
             <div className="mt-4 space-y-4">
               <F id="contact-name" required label="ชื่อ-นามสกุล" value={draft.name} onChange={(v) => updateDraft({ name: v })} onBlur={() => markTouched("name")} error={showError("name")} placeholder="ชื่อและนามสกุลผู้ประสานงาน" autoComplete="name" />
               <F id="contact-position" required label="ตำแหน่ง" value={draft.position ?? ""} onChange={(v) => updateDraft({ position: v })} onBlur={() => markTouched("position")} error={showError("position")} placeholder="เช่น ผู้จัดการฝ่ายนักลงทุนสัมพันธ์" autoComplete="organization-title" />
