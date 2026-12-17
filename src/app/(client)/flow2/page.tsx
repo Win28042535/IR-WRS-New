@@ -853,7 +853,7 @@ function QuizVisual({ mock, live = false }: { mock: string; live?: boolean }) {
     // 16:9 inset frame. Height comes from the padding-box ratio (56.42% = 677/1200) rather
     // than `aspect-ratio`, which some mobile WebViews don't lock in. Nothing sits on top of
     // the mock — on a phone it's only ~150px wide and every pixel of it is the comparison.
-    <div className={`relative overflow-hidden rounded-sm sm:rounded-md border border-ir-border select-none ${live ? "em-live" : ""}`} style={{ paddingTop: "56.42%" }}>
+    <div className={`relative overflow-hidden rounded-[12px] sm:rounded-[14px] border border-[#e1e3dd] bg-[#f3f4f0] select-none ${live ? "em-live" : ""}`} style={{ paddingTop: "56.42%" }}>
       <div className="absolute inset-0"><ExploreMock id={mock} /></div>
     </div>
   );
@@ -936,16 +936,17 @@ function S2quiz({ q, idx, total, onAnswer, onBack, addTimelineEntry, addNotebook
         expert={g.expert}
         className="mb-5"
       />
-      {/* Question counter — segmented like the step bar above, one segment per question */}
-      <div className="flex items-center gap-3 mb-5">
-        <div className="flex-1 flex gap-1" aria-hidden="true">
-          {Array.from({ length: total }, (_, i) => (
-            <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-base ${i < idx ? "bg-ir-accent" : i === idx ? "bg-ir-dark" : "bg-ir-border"}`} />
-          ))}
+      {/* Live site (17 Dec 2026): one lime progress bar, the question, then A / B */}
+      <div className="mx-auto w-full max-w-[61.25rem]">
+      <div className="mb-2 sm:mb-5">
+        <div className="flex items-center gap-3">
+          <div aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e8eae4]">
+            <div className="h-full rounded-full bg-[#b9e604] transition-all" style={{ width: `${((idx + 1) / total) * 100}%` }} />
+          </div>
+          <span className="text-[11px] font-medium text-[#858981]">ข้อ <span className="font-mono">{idx + 1}/{total}</span></span>
         </div>
-        <span className="font-mono text-small text-ir-t3 shrink-0 tabular-nums">ข้อ {idx + 1}/{total}</span>
+        <p className="mt-2 text-balance text-center text-lg font-semibold tracking-[-0.02em] text-[#242720] sm:mt-5">{q.question}</p>
       </div>
-      <p className="text-center text-heading font-semibold tracking-[-0.02em] text-ir-t1 mb-6 leading-snug" style={{ textWrap: "balance" } as CSSProperties}>{q.question}</p>
       {/* Always two-up, even on phones, so A and B are compared side by side — stacking
           them pushed B below the fold and biased answers toward A. */}
       <div id="quiz-options" className="grid scroll-mt-28 grid-cols-2 gap-2 sm:gap-4">
@@ -956,28 +957,25 @@ function S2quiz({ q, idx, total, onAnswer, onBack, addTimelineEntry, addNotebook
             aria-pressed={pending === letter}
             aria-label={`ตัวเลือก ${letter}: ${o.label}`}
             className={[
-              "group/sel relative flex flex-col rounded-md sm:rounded-xl border p-1 sm:p-2.5 text-left select-none transition-[background-color,border-color,box-shadow,opacity,filter,transform,scale] duration-fast focus-ring",
+              "group relative flex flex-col overflow-hidden rounded-[18px] sm:rounded-[24px] border p-1.5 text-left select-none transition-all sm:p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9e604] focus-visible:ring-offset-2",
               pending === letter
-                ? "wrs-quiz-selected border-ir-select bg-primary-50 shadow-selected"
-                : pending
-                // The other option recedes, but stays tappable to switch.
-                ? "border-ir-border bg-ir-card opacity-70 hover:opacity-100 hover:border-ir-select-soft"
-                : "border-ir-border bg-ir-card hover:border-ir-select-soft hover:bg-primary-50/60 hover:shadow-e2 active:scale-[0.98]",
+                ? "border-[#c5d84f] bg-[#f7fbe3] shadow-[0_0_0_3px_rgba(185,230,4,0.14)]"
+                : "border-[#e1e3dd] bg-white hover:-translate-y-0.5 hover:border-[#c6c9c1]",
             ].join(" ")}>
             {/* Name, then the picture (internal review 18 Nov 2026: no description line, the
                 picture shows the difference itself). The mock is pinned to the card's foot
                 so A and B line up whatever the label length. */}
-            <div className="px-1.5 sm:px-2 pt-1.5 sm:pt-1 pb-2.5 sm:pb-3">
-              {/* phones: badge and select dot share the top row, the label takes the full width
-                  below (beside the badge, Thai labels broke one word per line). The selected
-                  state is the dot, the same as on desktop. */}
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-                <LetterBadge letter={letter} />
-                <span className="order-last w-full min-w-0 text-lead sm:order-none sm:w-auto sm:flex-1 sm:text-heading font-bold tracking-[-0.01em] text-ir-t1 leading-snug"><ThaiWords text={o.label} /></span>
-                <SelectDot on={pending === letter} className="ml-auto sm:ml-0" />
-              </div>
+            {/* the other one fades once one is picked, but stays tappable to switch */}
+            <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-1 pb-2 transition-opacity sm:flex-nowrap sm:pb-3 ${pending && pending !== letter ? "opacity-55 group-hover:opacity-100" : ""}`}>
+              <span className="order-last flex w-full min-w-0 items-center gap-2.5 text-[clamp(1rem,2.4vw,1.5rem)] font-semibold leading-[1.34] tracking-[-0.01em] text-[#171916] sm:order-none sm:w-auto sm:gap-3">
+                <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-[#171916] text-[12px] font-bold leading-none text-white sm:size-7 sm:text-[14px]">{letter}</span>
+                <span className="min-w-0"><ThaiWords text={o.label} /></span>
+              </span>
+              <span aria-hidden="true" className={`ml-auto grid size-7 shrink-0 place-items-center rounded-full border-2 transition-colors sm:size-8 ${pending === letter ? "border-[#c5d84f] bg-[#d6ee3a] text-[#171916]" : "border-[#d7d9d2] bg-white"}`}>
+                {pending === letter && <IcCheck className="size-4" strokeWidth={3} />}
+              </span>
             </div>
-            <div className="mt-auto"><QuizVisual mock={o.mock} live={pending === letter || hovered === letter} /></div>
+            <div className={`mt-auto transition-opacity ${pending && pending !== letter ? "opacity-55 group-hover:opacity-100" : ""}`}><QuizVisual mock={o.mock} live={pending === letter || hovered === letter} /></div>
           </button>
         ))}
       </div>
@@ -1009,9 +1007,10 @@ function S2quiz({ q, idx, total, onAnswer, onBack, addTimelineEntry, addNotebook
           </div>
         )}
       </div>}
-      <p className="mt-4 text-center text-small text-ir-t3" aria-live="polite">
-        {pending ? `เลือก ${pending} แล้ว · กด${isLast ? "ดูผลลัพธ์" : "ข้อถัดไป"}เพื่อไปต่อ หรือกดอีกแบบเพื่อเปลี่ยน` : "เลือกแบบที่ใกล้กับเว็บไซต์ที่อยากได้มากกว่า"}
+      <p className="mt-3 text-balance text-center text-[13px] leading-5 text-[#7a7f75] sm:mt-5" aria-live="polite">
+        {pending ? <><span className="whitespace-nowrap">เลือก {pending} แล้ว · กด{isLast ? "ดูผลลัพธ์" : "ข้อถัดไป"}เพื่อไปต่อ</span> <span className="whitespace-nowrap">หรือกดอีกแบบเพื่อเปลี่ยน</span></> : "เลือกแบบที่ใกล้กับเว็บไซต์ที่อยากได้มากกว่า"}
       </p>
+      </div>
       {/* nothing picked: the button stays clickable and says what's missing, like every other step (user test SCGP) */}
       {quizNudge.field === "quiz-options" && !pending && <div className="-mb-2 mt-3 flex justify-center"><FieldError>เลือกภาพ A หรือ B ก่อน แล้วกด{isLast ? "ดูผลลัพธ์" : "ข้อถัดไป"}</FieldError></div>}
       <StepNav onBack={onBack} next={<NextButton onClick={confirm} blocked={!pending} onBlocked={(b) => quizNudge.nudge("quiz-options", b)}>{isLast ? "ดูผลลัพธ์" : "ข้อถัดไป"}</NextButton>} />

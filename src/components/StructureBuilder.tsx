@@ -291,7 +291,7 @@ export function StructureBuilder({ draft, updateDraft }: { draft: Requirement; u
             </defs>
             <rect width="100%" height="100%" fill="url(#sb-grid)" />
           </svg>
-          <div className="flex items-start gap-3 px-1 pb-3 pt-1">
+          <div data-iris="outline" className="flex items-start gap-3 px-1 pb-3 pt-1">
             <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ir-accent text-body text-ir-on-accent shadow-[0_0_0_6px_rgba(215,224,39,0.14)]">✦</span>
             <div className="min-w-0 flex-1">
               <p className="text-lead font-semibold leading-snug">
@@ -410,7 +410,7 @@ export function StructureBuilder({ draft, updateDraft }: { draft: Requirement; u
             the result card (edit or remove them there), so this list is just "what else can
             go on it" — white cards with a clear "+ เพิ่ม", up to MAX_OPT sections in all.
             A removed AI pick comes back here with its "✦ AI แนะนำ" tag. */}
-        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
+        <div data-iris="section-board" className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
           <div className="px-1 pb-1">
             <p className="text-lead font-semibold text-ir-t1">เพิ่มส่วนอื่นในหน้าหลัก <span className="text-body font-normal text-ir-t3">(ถ้าต้องการ)</span></p>
             <p className="mt-0.5 text-small text-ir-t2">
