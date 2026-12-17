@@ -201,6 +201,7 @@ export interface Requirement {
   flow: FlowType;
   stepScheme?: number;  // numbering flowStep was saved with (see STEP_SCHEME in data.ts)
   flowStep?: number;     // last step reached in the client flow, restored after a reload
+  maxFlowStep?: number;  // furthest step reached: the footer dots can jump back to any step up to it
   quizPicks?: { questionId: string; letter: "A" | "B" }[]; // Explore answers, in question order
   status: RequirementStatus;
   projectId?: string;    // links back to the Sales-created Project

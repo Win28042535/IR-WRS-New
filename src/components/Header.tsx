@@ -39,8 +39,8 @@ export function Header() {
 
   const href = (id: string) => (home ? `#${id}` : `/#${id}`);
 
-  // The homepage draws its own navbar (LandingLive, as on the live site).
-  if (pathname === "/") return null;
+  // The homepage and the form draw their own header (as on the live site).
+  if (pathname === "/" || pathname === "/flow2") return null;
 
   return (
     // Page-colored bar with no rule line (production WRS) — the step pill below carries the

@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState, type ReactNode, type MouseEvent as ReactMouseEvent, type SVGProps } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type MouseEvent as ReactMouseEvent, type SVGProps } from "react";
 import { createPortal } from "react-dom";
 import { IconArrowRight, IconArrowLeft, IconCheck } from "./icons";
 import { RULES } from "@/lib/data";
 import { DUR, EASE } from "@/lib/motion";
 import { useStore } from "@/lib/store";
 
+
+// The form shell's footer (flow2, as on the live site): each step's StepNav renders its
+// Back / Next into this node instead of at the foot of the step.
+const NavSlotContext = createContext<HTMLElement | null>(null);
+export const NavSlotProvider = NavSlotContext.Provider;
 
 // ── Step indicator (production WRS pattern) ──
 // One centered pill carries where you are — the step name plus "3/6" — and a segmented
@@ -305,6 +310,9 @@ export function FieldError({ children }: { children: ReactNode }) {
 // Primary: near-black pill, white label. Disabled keeps a readable label on the muted fill
 // (the step's own guide explains what's missing when it's clicked) instead of fading out.
 // Secondary: borderless muted pill. Hover is a quiet fill change — no scale jump.
+// Back / Next as on the live site: 40px pills, 14px label; on narrow phones both share the row.
+const NAV_BTN = "inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full text-sm font-medium transition-all outline-none focus-visible:ring-3 focus-visible:ring-[#b9e604]/50 active:translate-y-px max-[476px]:min-w-0 max-[476px]:max-w-40 max-[476px]:flex-1 max-[476px]:basis-0 max-[476px]:px-4";
+
 export function NextButton({
   children,
   onClick,
@@ -326,12 +334,11 @@ export function NextButton({
       onClick={(e) => (blocked ? onBlocked?.(e.currentTarget) : onClick?.())}
       disabled={disabled}
       aria-disabled={blocked || undefined}
-      className="group inline-flex items-center gap-2 h-11 pl-5 pr-4 sm:pl-6 sm:pr-5 whitespace-nowrap rounded-full text-lead font-semibold text-white bg-ir-dark hover:bg-neutral-800 active:scale-[0.98] focus-ring transition-[background-color,color,transform] duration-fast disabled:bg-ir-border disabled:text-ir-t3 disabled:cursor-not-allowed disabled:active:scale-100 aria-disabled:bg-ir-border aria-disabled:text-ir-t3 aria-disabled:hover:bg-ir-border"
+      title={blocked ? "กรุณาตอบคำถามในหน้านี้ให้ครบ" : undefined}
+      className={`${NAV_BTN} ${accent ? "bg-[#b9e604] text-[#171a15] hover:bg-[#c8f619]" : "bg-[#171916] text-white hover:bg-black"} px-6 disabled:cursor-not-allowed disabled:bg-[#e1e3de] disabled:text-[#999d95] aria-disabled:bg-[#e1e3de] aria-disabled:text-[#999d95]`}
     >
-      {children}
-      {!accent && (
-        <IconArrowRight width={24} height={24} className="transition-transform duration-fast group-hover:translate-x-0.5 group-disabled:translate-x-0 group-aria-disabled:translate-x-0" />
-      )}
+      <span className="translate-y-px">{children}</span>
+      {!accent && <IconArrowRight width={16} height={16} className="ml-2" />}
     </button>
   );
 }
@@ -340,10 +347,10 @@ export function BackButton({ children, onClick }: { children: ReactNode; onClick
   return (
     <button
       onClick={onClick}
-      className="inline-flex shrink-0 items-center gap-1.5 sm:gap-2 h-11 pl-3 pr-4 sm:pl-4 sm:pr-6 whitespace-nowrap rounded-full text-lead font-medium text-ir-t2 bg-ir-muted hover:bg-ir-border hover:text-ir-t1 active:scale-[0.98] focus-ring transition-[background-color,color,transform] duration-fast"
+      className={`${NAV_BTN} shrink-0 bg-[#f0f1ed] px-5 text-[#4e534b] hover:bg-[#e6e8e1]`}
     >
-      <IconArrowLeft width={24} height={24} />
-      {children}
+      <IconArrowLeft width={16} height={16} className="mr-2" />
+      <span className="translate-y-px">{children}</span>
     </button>
   );
 }
@@ -465,6 +472,7 @@ export function StepNav({
   next: ReactNode;
   nextHint?: ReactNode;
 }) {
+  const slot = useContext(NavSlotContext);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [showFloating, setShowFloating] = useState(false);
 
@@ -475,6 +483,16 @@ export function StepNav({
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  if (slot) {
+    return createPortal(
+      <div data-iris="next" className="flex items-center justify-center gap-2">
+        <BackButton onClick={onBack}>{backLabel}</BackButton>
+        {next}
+      </div>,
+      slot,
+    );
+  }
 
   return (
     <>

@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { BUSINESS_GOALS, QUIZ, REFERENCE_LIKES, RULES, REQUIRED_SECTION_IDS, IR_AUDIENCES, FLOW_STEPS, FLOW_STEPS_EN, CONTACT_DAYS, STEP_SCHEME, SUGGESTED_AUDIENCES, SUGGESTED_GOALS, audienceIsSuggested, goalsAreSuggested, flowStepOf, keepsCi, siteHostOf, audienceById, directionById, sectionById } from "@/lib/data";
 import { ThaiWords } from "@/components/ThaiWords";
 import { rankDirections, buildProfile, profileToDirection, rankProfileDirections } from "@/lib/recommend";
-import { StepIndicator, SectionLabel, SectionDivider, RequiredMark, StepNav, NextButton, BackButton, OptionCard, OptionTag, SelectDot, FieldError, useNudge } from "@/components/ui";
+import { NavSlotProvider, SectionLabel, SectionDivider, RequiredMark, StepNav, NextButton, BackButton, OptionCard, OptionTag, SelectDot, FieldError, useNudge } from "@/components/ui";
 import { IconCheck, IconClose, IconPalette, IconSparkle, IconPlus, IconArrowRight, IconExternalLink, IconGlobe, OPTION_ICONS } from "@/components/icons";
 import { ExploreMock } from "@/components/ExploreMock";
 import { RankPicker } from "@/components/RankPicker";
@@ -73,6 +73,7 @@ export default function Flow2() {
   const [summarizing, setSummarizing] = useState(false);
   const summaryTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const prevStep = useRef(1);
+  const [navSlot, setNavSlot] = useState<HTMLDivElement | null>(null);
   const leftPanelRef = useRef<HTMLDivElement>(null);
   const stepCardRef = useRef<HTMLDivElement>(null);
   const hasNavigated = useRef(false);
@@ -138,6 +139,8 @@ export default function Flow2() {
     );
   }
 
+  const maxStep = Math.max(draft.maxFlowStep ?? 1, step);
+
   const go = (n: number) => {
     if (n === 8 && prevStep.current === 7) {
       if (summarizing) return;
@@ -163,7 +166,7 @@ export default function Flow2() {
     setDir(n > prevStep.current ? "forward" : "backward");
     prevStep.current = n;
     setStep(n);
-    updateDraft({ flowStep: n, stepScheme: STEP_SCHEME });
+    updateDraft({ flowStep: n, maxFlowStep: Math.max(draft.maxFlowStep ?? 1, n), stepScheme: STEP_SCHEME });
   };
 
   const answerQuiz = (option: QuizOption) => {
@@ -217,92 +220,89 @@ export default function Flow2() {
 
   return (
     <ProjectContextProvider>
-    {/* Phones: the document scrolls (address bar can collapse, tap-status-bar-to-top works).
-        From md up: a fixed-height split workspace whose left column scrolls on its own. */}
-    {/* print: drop the fixed-height split and inner scroll, so "บันทึกสรุปเป็น PDF" on the
-        deliver step prints the whole summary, not one viewport of it */}
-    <div className="flex flex-col md:h-[calc(100dvh-56px)] print:h-auto">
-      <GhostFlightLayer />
-      <FloatingPreviewToast />
-      {summarizing && <SummaryLoader onSkip={finishSummary} />}
-      <div className="no-print"><StepIndicator steps={STEPS} stepsEn={STEPS_EN} current={step} aside={<IrisHelpButton step={step} />} /></div>
-      {!summarizing && <IrisFlowGuide step={step} sub={step === 5 ? quizIdx : 0} />}
+    {/* The live site's form shell (17 Dec 2026): one framed page — header with the logo, the
+        step pill in the middle and "ให้ไอริสแนะนำ" on the right; the step scrolls in between;
+        the footer holds Back / Next (each step portals its own StepNav there) and the step dots. */}
+    <div className="ir-flow h-dvh overflow-hidden bg-[#efefec] p-2.5 text-[#1c1d1a] sm:p-4 print:h-auto print:overflow-visible print:bg-white print:p-0">
+      <section className="relative mx-auto flex h-full max-w-[97.5rem] flex-col overflow-hidden rounded-[28px] border border-[#dedfdb] bg-[#fdfdfc] sm:rounded-[34px] print:h-auto print:overflow-visible print:rounded-none print:border-0">
+        <GhostFlightLayer />
+        <FloatingPreviewToast />
+        {summarizing && <SummaryLoader onSkip={finishSummary} />}
+        <header className="no-print relative z-20 flex h-18 shrink-0 items-center justify-between px-5 sm:px-8 lg:px-10">
+          <button type="button" onClick={() => router.push("/")} aria-label="กลับหน้าแรก"
+            className="group flex min-w-0 items-center gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9e604] focus-visible:ring-offset-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/ir-plus.svg" alt="IR Plus" width={73} height={101} className="h-9 w-auto shrink-0 object-contain sm:h-10" />
+            <span className="hidden min-w-0 lg:grid">
+              <span className="text-xs font-semibold text-[#20231d] transition-colors group-hover:text-[#6f8a00]">Website Requirement System</span>
+              <span className="text-[11px] text-[#858a81]">IR Plus by efin</span>
+            </span>
+          </button>
+          <div className="flex min-w-0 items-center"><IrisHelpButton step={step} /></div>
+          <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#e1e2de] bg-white px-4 py-2 text-[10px] font-medium text-[#646960] shadow-[0_5px_16px_rgba(20,20,18,0.04)]">
+            <span className="size-1.5 rounded-full bg-[#b9e604]" />
+            <span className="hidden sm:inline">{STEPS[step - 1]}</span>
+            <span className="font-mono text-[#a0a49b]">{step}/{STEPS.length}</span>
+          </div>
+        </header>
+        {!summarizing && <IrisFlowGuide step={step} sub={step === 5 ? quizIdx : 0} />}
 
-      {/* ── Full-width split workspace ── */}
-      <BackToTop scrollRef={leftPanelRef} threshold={600} />
-      <div className="flex-1 min-h-0 flex md:overflow-hidden print:overflow-visible">
-
-        {/* ── Left: scrollable questionnaire ── */}
+        <BackToTop scrollRef={leftPanelRef} threshold={600} />
+        <NavSlotProvider value={navSlot}>
         <div
           ref={leftPanelRef}
           onScroll={onScrollShowBar}
-          className="ir-scroll w-full min-w-0 md:overflow-y-auto print:overflow-visible"
+          className="scrollbar-soft relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable_both-edges] max-sm:[scrollbar-gutter:auto] max-sm:[scrollbar-width:none]! max-sm:[&::-webkit-scrollbar]:hidden print:overflow-visible"
         >
-          {/* overflow-x clip: the step card slides in 28px from the side, which briefly made the
-              page wider than a phone screen (audit 19 Nov 2026) */}
-          {/* the step card fills the screen below the step bar (24 Nov 2026): one height for
-              every step, so a short step (ทำความเข้าใจ) no longer leaves an empty band under a
-              short card, and Back / Next sit at the card's foot in the same place each time.
-              A longer step grows the card and the page scrolls as before. */}
-          {/* phones scroll the whole page (no fixed-height panel), so there the fill is the screen
-              less the header and step bar (138px). No extra room for the phone bar: it only shows
-              while the card's own buttons are off screen. */}
-          <div className="flex min-h-[calc(100dvh-138px)] flex-col px-5 max-[359px]:px-4 lg:px-7 py-6 md:min-h-full overflow-x-clip">
-            {/* Step 6 (Deliver) breaks out of the single questionnaire card into a wider
-                two-column layout with its own surfaces — so it isn't a card-in-a-card. */}
-            <div className={`mx-auto flex w-full flex-1 flex-col ${step === 8 ? "max-w-[1320px]" : "max-w-[1000px]"}`}>
-              {step === 8 ? (
-                <div
-                  ref={stepCardRef}
-                  tabIndex={-1}
-                  className={`outline-none ${dir === "forward" ? "step-enter-forward" : "step-enter-backward"}`}
-                  key={`${step}-${quizIdx}`}
-                >
-                  <S6Deliver go={go} draft={draft} updateDraft={updateDraft} submit={submit} addTimelineEntry={addTimelineEntry} addNotebookEntry={addNotebookEntry} router={router} />
-                </div>
-              ) : (
-                <div
-                  ref={stepCardRef}
-                  tabIndex={-1}
-                  className={`flex flex-1 flex-col outline-none bg-ir-card border border-ir-border rounded-xl shadow-e1 p-6 md:p-8 ${dir === "forward" ? "step-enter-forward" : "step-enter-backward"}`}
-                  key={`${step}-${quizIdx}-${quizDone}`}
-                >
-                  {step === 1 && <S1 go={go} draft={draft} updateDraft={updateDraft} addTimelineEntry={addTimelineEntry} addNotebookEntry={addNotebookEntry} router={router} />}
-                  {step === 2 && <SBrand go={go} draft={draft} updateDraft={updateDraft} />}
-                  {step === 3 && <S2Audience go={go} draft={draft} updateDraft={updateDraft} addNotebookEntry={addNotebookEntry} />}
-                  {step === 4 && <S2Define go={go} draft={draft} updateDraft={updateDraft} addTimelineEntry={addTimelineEntry} addNotebookEntry={addNotebookEntry} />}
-                  {step === 5 && quizDone && <QuizResult draft={draft} onContinue={() => go(6)} onRetake={retakeQuiz} onChoose={chooseDirection} />}
-                  {step === 5 && !quizDone && <S2quiz q={QUIZ[quizIdx]} idx={quizIdx} total={QUIZ.length} onAnswer={(opt: QuizOption) => { answerQuiz(opt); }} onBack={() => (quizIdx > 0 ? setQuizIdx(quizIdx - 1) : go(4))} addTimelineEntry={addTimelineEntry} addNotebookEntry={addNotebookEntry} quizIdx={quizIdx} answered={answers[quizIdx]?.option} />}
-                  {step === 6 && <S4Structure go={go} draft={draft} updateDraft={updateDraft} />}
-                  {step === 7 && <S5DesignBlueprint go={go} draft={draft} updateDraft={updateDraft} />}
-                </div>
-              )}
+          <div className={`mx-auto flex min-h-full max-w-[76.25rem] flex-col justify-center px-5 py-5 sm:px-8 lg:px-10 ${step === 5 ? "max-sm:pb-3 max-sm:pt-1" : ""}`}>
+            <div
+              ref={stepCardRef}
+              tabIndex={-1}
+              className={`flex flex-col outline-none ${dir === "forward" ? "step-enter-forward" : "step-enter-backward"}`}
+              key={`${step}-${quizIdx}-${quizDone}`}
+            >
+              {step === 1 && <S1 go={go} draft={draft} updateDraft={updateDraft} addTimelineEntry={addTimelineEntry} addNotebookEntry={addNotebookEntry} router={router} />}
+              {step === 2 && <SBrand go={go} draft={draft} updateDraft={updateDraft} />}
+              {step === 3 && <S2Audience go={go} draft={draft} updateDraft={updateDraft} addNotebookEntry={addNotebookEntry} />}
+              {step === 4 && <S2Define go={go} draft={draft} updateDraft={updateDraft} addTimelineEntry={addTimelineEntry} addNotebookEntry={addNotebookEntry} />}
+              {step === 5 && quizDone && <QuizResult draft={draft} onContinue={() => go(6)} onRetake={retakeQuiz} onChoose={chooseDirection} />}
+              {step === 5 && !quizDone && <S2quiz q={QUIZ[quizIdx]} idx={quizIdx} total={QUIZ.length} onAnswer={(opt: QuizOption) => { answerQuiz(opt); }} onBack={() => (quizIdx > 0 ? setQuizIdx(quizIdx - 1) : go(4))} addTimelineEntry={addTimelineEntry} addNotebookEntry={addNotebookEntry} quizIdx={quizIdx} answered={answers[quizIdx]?.option} />}
+              {step === 6 && <S4Structure go={go} draft={draft} updateDraft={updateDraft} />}
+              {step === 7 && <S5DesignBlueprint go={go} draft={draft} updateDraft={updateDraft} />}
+              {step === 8 && <S6Deliver go={go} draft={draft} updateDraft={updateDraft} submit={submit} addTimelineEntry={addTimelineEntry} addNotebookEntry={addNotebookEntry} router={router} />}
             </div>
           </div>
         </div>
-
-      </div>
+        </NavSlotProvider>
+        <footer className="no-print relative z-30 flex h-18 shrink-0 items-center justify-center bg-[#fdfdfc] px-4 sm:px-8">
+          <div ref={setNavSlot} className="flex items-center justify-center gap-2" />
+          <div className="absolute right-6 hidden items-center gap-1 lg:flex">
+            {STEPS.map((name, i) => {
+              const n = i + 1;
+              const open = n <= maxStep;
+              return (
+                <button key={name} type="button" aria-label={`ไปยัง ${name}`} disabled={!open} onClick={() => open && n !== step && go(n)}
+                  className={`h-1.5 rounded-full transition-all ${n === step ? "w-7 bg-[#171916]" : open ? "w-2.5 bg-[#b9e604]" : "w-2.5 bg-[#e0e2dc]"}`} />
+              );
+            })}
+          </div>
+        </footer>
+      </section>
     </div>
     </ProjectContextProvider>
   );
 }
 
 function Head({ n: _n, title, sub, optional, required }: { n: number; title: string; sub?: string; optional?: boolean; required?: boolean }) {
+  // Centered title as on the live site (17 Dec 2026).
   return (
-    // Mobile trims a bit of the dead space above the fold (mb-4 pb-4 vs the desktop mb-5
-    // pb-5) — small on its own, but it stacks with the card's own padding and every
-    // section's spacing, and mobile has the least vertical room to spare.
-    // No rule line under the title — the heading's own size/weight already separates it
-    // from the body below at a glance, so a border here was reinforcing something
-    // typography had already established, not adding a distinction of its own.
-    <div className="mb-4 pb-4 md:mb-5 md:pb-5">
-      <h2 className="text-heading font-semibold text-ir-t1 tracking-tight leading-tight" style={{ textWrap: "balance" } as CSSProperties}>
-        {title}
+    <div className="mx-auto mb-6 max-w-[47.5rem] text-center sm:mb-7">
+      <h2 className="text-balance text-[clamp(1.9rem,3.4vw,3.15rem)] font-medium leading-[1.08] tracking-[-0.045em] text-[#171916]">
+        <ThaiWords text={title} />
         {required && <RequiredMark />}
-        {/* same "(ไม่บังคับ)" as optional fields elsewhere — plain grey text, not a badge */}
-        {optional && <span className="ml-2 whitespace-nowrap text-lead font-normal tracking-normal text-ir-t3">(ไม่บังคับ)</span>}
+        {optional && <span className="ml-2 whitespace-nowrap align-middle text-sm font-normal tracking-normal text-[#a3a79f]">(ไม่บังคับ)</span>}
       </h2>
-      {sub &&<p className="text-lead text-ir-t2 leading-relaxed mt-2">{sub}</p>}
+      {sub && <p className="mx-auto mt-3 max-w-2xl text-balance text-xs leading-5 text-[#767b72] sm:text-sm sm:leading-6"><ThaiWords text={sub} /></p>}
     </div>
   );
 }
