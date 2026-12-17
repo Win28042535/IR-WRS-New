@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { BUSINESS_GOALS, QUIZ, REFERENCE_LIKES, RULES, REQUIRED_SECTION_IDS, IR_AUDIENCES, FLOW_STEPS, FLOW_STEPS_EN, CONTACT_DAYS, STEP_SCHEME, SUGGESTED_AUDIENCES, SUGGESTED_GOALS, audienceIsSuggested, goalsAreSuggested, flowStepOf, keepsCi, siteHostOf, audienceById, directionById, sectionById } from "@/lib/data";
 import { ThaiWords } from "@/components/ThaiWords";
 import { rankDirections, buildProfile, profileToDirection, rankProfileDirections } from "@/lib/recommend";
-import { LinkField, FileField, NoteBox, LIVE_INPUT, IcCheck } from "@/components/LiveRefs";
+import { LinkField, FileField, NoteBox, LIVE_INPUT, IcCheck, LinkCard, LinkDetailDialog, FileDetailDialog, isFileItem } from "@/components/LiveRefs";
 import { NavSlotProvider, SectionLabel, SectionDivider, RequiredMark, StepNav, NextButton, BackButton, OptionCard, OptionTag, SelectDot, FieldError, useNudge } from "@/components/ui";
 import { IconCheck, IconClose, IconPalette, IconSparkle, IconPlus, IconArrowRight, IconExternalLink, IconGlobe, OPTION_ICONS } from "@/components/icons";
 import { ExploreMock } from "@/components/ExploreMock";
@@ -2369,6 +2369,11 @@ function S5DesignBlueprint({ go, draft, updateDraft }: any) {
   // for them.
   const mode: "custom" | "curated" | null = !SHOW_CURATED_REFERENCES ? "custom" : draft?.referenceMode ?? (hasCustom ? "custom" : hasCurated ? "curated" : null);
   const setMode = (m: "custom" | "curated") => updateDraft({ referenceMode: m });
+  const refs: ReferenceItem[] = draft.references ?? [];
+  const setRefs = (next: ReferenceItem[]) => updateDraft({ references: next });
+  const [openLink, setOpenLink] = useState<string | null>(null);
+  const [openFile, setOpenFile] = useState<string | null>(null);
+  const linkItem = openLink ? refs.find((r) => r.id === openLink && r.type === "url") : undefined;
 
   return (
     <div>
@@ -2387,11 +2392,16 @@ function S5DesignBlueprint({ go, draft, updateDraft }: any) {
           a section label + one-line description per group, dividers between groups. */}
       {SHOW_CURATED_REFERENCES && <ReferenceModePicker mode={mode} setMode={setMode} hasCustom={hasCustom} hasCurated={hasCurated} />}
 
+      {/* Live site (17 Dec 2026): links as detail cards (adding one opens "ชอบอะไรในเว็บนี้?"),
+          files with a note each, then a note for the team. */}
       {mode === "custom" && (
-        <>
-          {SHOW_CURATED_REFERENCES && <SectionDivider />}
-          <div data-iris="inspiration"><ReferenceEditor draft={draft} updateDraft={updateDraft} /></div>
-        </>
+        <div data-iris="inspiration" className="mx-auto w-full max-w-[67.5rem] space-y-6">
+          <LinkField label="เว็บไซต์หรือวิดีโอที่ชอบ" optional placeholder="วางลิงก์ที่นี่" items={refs} onChange={setRefs}
+            onAdded={(it) => setOpenLink(it.id)}
+            renderCard={(it, remove) => <LinkCard item={it} onEdit={() => setOpenLink(it.id)} onRemove={remove} />} />
+          <FileField label="รูปภาพหรือเอกสารที่ชอบ" optional items={refs} onChange={setRefs}
+            onOpen={(it) => setOpenFile(it.id)} onAdded={(added) => setOpenFile(added[0].id)} />
+        </div>
       )}
 
       {SHOW_CURATED_REFERENCES && mode === "curated" && (
@@ -2404,18 +2414,22 @@ function S5DesignBlueprint({ go, draft, updateDraft }: any) {
         </>
       )}
 
-      {/* Text-only inspiration (user test AOT: "Note เป็น Text ได้") — describe what they
-          like without needing a link or picture. Available whichever way they chose above. */}
-      <SectionDivider />
-      <NoteField id="inspiration-note" className="mb-6" label="หมายเหตุเพิ่มเติม"
-        hint="หากมีสไตล์ที่ชอบ ลิงก์ Google Drive หรือรายละเอียดที่อยากให้ทีมออกแบบทราบ สามารถระบุไว้ได้เลย"
-        value={draft.inspirationNote ?? ""} onChange={(v) => updateDraft({ inspirationNote: v })}
-        links={draft.noteLinks?.inspiration} onLinksChange={(l) => updateDraft({ noteLinks: { ...draft.noteLinks, inspiration: l } })}
-        placeholder="ระบุสิ่งที่ชอบ…" />
+      <div className="mx-auto mt-8 w-full max-w-[67.5rem]">
+        <NoteBox id="inspiration-note" help="หากมีสไตล์ที่ชอบ ลิงก์ Google Drive หรือรายละเอียดที่อยากให้ทีมออกแบบทราบ สามารถระบุไว้ได้เลย" placeholder="ระบุสิ่งที่ชอบ…"
+          value={draft.inspirationNote ?? ""} onChange={(v) => updateDraft({ inspirationNote: v })} />
+      </div>
+      {linkItem && (
+        <LinkDetailDialog key={linkItem.id} item={linkItem} onClose={() => setOpenLink(null)}
+          onSave={(likes, note) => { setRefs(refs.map((r) => (r.id === linkItem.id ? { ...r, likes: likes.length ? likes : undefined, note: note || undefined } : r))); setOpenLink(null); }} />
+      )}
+      {openFile && refs.some((r) => r.id === openFile) && (
+        <FileDetailDialog files={refs.filter(isFileItem)} openId={openFile} onClose={() => setOpenFile(null)}
+          onSave={(notes) => { setRefs(refs.map((r) => (r.id in notes ? { ...r, note: notes[r.id].trim() || undefined } : r))); setOpenFile(null); }} />
+      )}
 
       <StepNav
         onBack={() => go(6)}
-        next={<NextButton onClick={() => go(8)}>{hasCustom || hasCurated || draft.inspirationNote?.trim() ? "ดูสรุปของคุณ" : "ข้ามไปดูสรุป"}</NextButton>}
+        next={<NextButton onClick={() => go(8)}>{hasCustom || hasCurated || draft.inspirationNote?.trim() ? "ไปดูสรุป" : "ข้ามไปดูสรุป"}</NextButton>}
       />
     </div>
   );

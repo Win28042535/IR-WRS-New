@@ -5,6 +5,7 @@
 // ReferenceItem: links are type "url"; images "image" and PDFs "file" (data-uri).
 
 import { useEffect, useRef, useState, type ReactNode, type SVGProps } from "react";
+import { createPortal } from "react-dom";
 import type { ReferenceItem } from "@/lib/types";
 
 export const LINKS_MAX = 8;
@@ -339,3 +340,219 @@ export function NoteBox({ label = "หมายเหตุเพิ่มเต
 
 // ── text input, live style (cM) ──
 export const LIVE_INPUT = "h-12 w-full rounded-[14px] border border-[#e3e5df] bg-white px-4 text-sm font-medium shadow-[0_1px_3px_rgba(23,25,22,0.05)] outline-none transition-[border-color,box-shadow] placeholder:text-[#a3a79f] hover:border-[#d6d9cf] focus-visible:border-[#a7be42] focus-visible:ring-3 focus-visible:ring-[#b9e604]/20";
+
+// ── step 7: link cards and the detail dialogs (live: "ชอบอะไรในเว็บนี้?") ──
+
+export const LOOK_OPTIONS = ["โทนสี", "ฟอนต์", "การจัดวาง", "ภาพและไอคอน", "ลูกเล่น ภาพเคลื่อนไหว", "ชอบทั้งเว็บ"];
+// sections shown first, then the rest behind "+ ส่วนอื่น" (live: commonReferenceSections)
+export const COMMON_SECTIONS = ["เมนูหลัก", "Hero Section", "ข้อมูลหลักทรัพย์", "ข้อมูลสำคัญทางการเงิน", "ข่าวสารล่าสุด", "เอกสารสำหรับนักลงทุน", "ปฏิทินกิจกรรม", "เกี่ยวกับบริษัท", "ส่วนท้ายเว็บ"];
+export const MORE_SECTIONS = ["ผู้ถือหุ้นใหญ่", "การประชุมผู้ถือหุ้น", "สุขภาพหุ้น", "อีเมลรับข่าวสาร", "สารจากประธานกรรมการ", "ติดต่อนักลงทุนสัมพันธ์", "ประวัติองค์กร", "คณะกรรมการบริษัทและผู้บริหาร", "การพัฒนาที่ยั่งยืน", "การกำกับดูแลกิจการ"];
+const CUSTOM_LIKE_MAX = 50;
+
+/** A saved link in step 7: its picture, host, and what was said about it. */
+export function LinkCard({ item, onEdit, onRemove }: { item: ReferenceItem; onEdit: () => void; onRemove: () => void }) {
+  const host = hostOf(item.value);
+  const likes = item.likes ?? [];
+  const empty = !likes.length && !item.note?.trim();
+  return (
+    <div className={`group relative flex h-full items-start gap-2.5 rounded-[14px] border p-2.5 transition-colors ${empty ? "border-dashed border-[#d6d9d1] bg-white hover:border-[#b7c775]" : "border-[#e3e5df] bg-[#fbfbf9] hover:border-[#c8d58e]"}`}>
+      <button type="button" onClick={onEdit} aria-label={`${empty ? "เพิ่มรายละเอียด" : "ดูและแก้รายละเอียด"} ${host}`}
+        className="absolute inset-0 rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9e604]" />
+      <span className="pointer-events-none relative size-10 shrink-0 overflow-hidden rounded-[9px] border border-[#eceee8] bg-[#f6f7f3]"><LinkThumb url={item.value} small /></span>
+      <span className="pointer-events-none relative min-w-0 flex-1 pr-6 sm:pr-0">
+        <span className="block truncate text-[13px] font-semibold leading-5 text-[#171916] sm:group-hover:pr-14">{host}</span>
+        {empty ? (
+          <span className="flex items-center gap-1 text-[12px] font-medium leading-5 text-[#5b6b16]"><IcPlus className="size-3" strokeWidth={2.4} />เพิ่มรายละเอียด</span>
+        ) : likes.length ? (
+          <span className="mt-0.5 flex min-w-0 items-start gap-1.5 text-[12px] leading-5 text-[#5b6b16]"><span className="line-clamp-2 min-w-0">{likes.join(" · ")}</span></span>
+        ) : (
+          <span className="mt-0.5 flex items-center gap-1 text-[12px] font-medium leading-5 text-[#5b6b16]"><IcCheck className="size-3" strokeWidth={2.6} />มีรายละเอียดแล้ว</span>
+        )}
+      </span>
+      <span className="absolute right-1.5 top-1.5 flex gap-0.5 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+        <a href={item.value} target="_blank" rel="noreferrer noopener" aria-label={`เปิด ${host} ในแท็บใหม่`}
+          className="hidden size-6 place-items-center rounded-full bg-white/90 text-[#81867d] transition-colors hover:bg-[#eef0ea] hover:text-[#171916] sm:grid">
+          <Svg className="size-3.5"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></Svg>
+        </a>
+        <button type="button" aria-label={`นำ ${host} ออก`} onClick={onRemove}
+          className="grid size-6 place-items-center rounded-full bg-white/90 text-[#81867d] transition-colors hover:bg-[#fde8e6] hover:text-[#b42318]">
+          <IcX className="size-3.5" strokeWidth={2.4} />
+        </button>
+      </span>
+    </div>
+  );
+}
+
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" aria-pressed={on} onClick={onClick}
+      className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[14px] transition-[background-color,border-color,box-shadow] ${on ? "border-[#a7be42] bg-[#f3fadb] font-semibold text-[#20241d] shadow-[0_0_0_3px_rgba(185,230,4,0.14)]" : "border-[#e3e5df] bg-white text-[#3d413a] hover:border-[#c8d58e]"}`}>
+      {on && <IcCheck className="size-3.5" strokeWidth={2.6} />}{children}
+    </button>
+  );
+}
+
+function ChipGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-6">
+      <p className="text-[14px] font-semibold text-[#292c27]">{title}</p>
+      <div className="mt-2.5 flex flex-wrap gap-2">{children}</div>
+    </section>
+  );
+}
+
+function Dialog({ titleId, children, onClose }: { titleId: string; children: ReactNode; onClose: () => void }) {
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current(); };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, []);
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
+      <div aria-hidden="true" className="fade-in absolute inset-0 bg-[#0a0a0a]/40 backdrop-blur-[2px]" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-labelledby={titleId}
+        className="sheet-pop relative flex max-h-[92dvh] w-full max-w-[600px] flex-col rounded-t-[24px] bg-[#fcfcfa] shadow-[0_24px_64px_rgba(23,25,22,0.22)] sm:rounded-[28px]">
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function DialogHead({ id, title, sub, onClose }: { id: string; title: string; sub: string; onClose: () => void }) {
+  return (
+    <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
+      <div>
+        <h2 id={id} className="text-[20px] font-semibold leading-8 text-[#171916]">{title}</h2>
+        <p className="text-[14px] leading-5 text-[#777c73]">{sub}</p>
+      </div>
+      <button type="button" aria-label="ปิด" onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-full text-[#5f645b] transition-colors hover:bg-[#eef0ea]"><IcX className="size-4" /></button>
+    </div>
+  );
+}
+
+function DialogFoot({ onSkip, onSave }: { onSkip: () => void; onSave: () => void }) {
+  return (
+    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#eceee8] px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-4 sm:px-7 sm:pb-4">
+      <button type="button" onClick={onSkip} className="inline-flex h-10 items-center rounded-full bg-[#f0f1ed] px-5 text-sm font-medium text-[#4e534b] hover:bg-[#e6e8e1]"><span className="translate-y-px">ข้ามไปก่อน</span></button>
+      <button type="button" onClick={onSave} className="inline-flex h-10 items-center rounded-full bg-[#171916] px-6 text-sm font-medium text-white hover:bg-black"><span className="translate-y-px">บันทึก</span></button>
+    </div>
+  );
+}
+
+const DIALOG_BODY = "scrollbar-soft min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-2 sm:px-7";
+const NOTE_AREA = "block min-h-28 w-full resize-y rounded-[16px] border border-[#e3e5df] bg-white px-4 py-3 text-[14px] leading-6 text-[#171916] outline-none transition-[border-color,box-shadow] placeholder:text-[#a3a79f] focus:border-[#a7be42] focus:shadow-[0_0_0_3px_rgba(185,230,4,0.18)]";
+
+/** "ชอบอะไรในเว็บนี้?": the link, what they like (look + sections + their own), a note. */
+export function LinkDetailDialog({ item, onClose, onSave }: { item: ReferenceItem; onClose: () => void; onSave: (likes: string[], note: string) => void }) {
+  const host = hostOf(item.value);
+  const [title, setTitle] = useState("");
+  const [likes, setLikes] = useState<string[]>(item.likes ?? []);
+  const [note, setNote] = useState(item.note ?? "");
+  const [more, setMore] = useState(false);
+  const [own, setOwn] = useState("");
+  useEffect(() => {
+    let off = false;
+    loadPreview(item.value).then((p) => { if (!off && p?.title) setTitle(p.title); });
+    return () => { off = true; };
+  }, [item.value]);
+  const toggle = (l: string) => setLikes((xs) => (xs.includes(l) ? xs.filter((x) => x !== l) : [...xs, l]));
+  const known = [...LOOK_OPTIONS, ...COMMON_SECTIONS, ...MORE_SECTIONS];
+  const custom = likes.filter((l) => !known.includes(l));
+  const sections = more ? [...COMMON_SECTIONS, ...MORE_SECTIONS, ...custom] : [...COMMON_SECTIONS, ...likes.filter((l) => MORE_SECTIONS.includes(l) || custom.includes(l))];
+  const addOwn = () => {
+    const v = own.trim().replace(/\s+/g, " ").slice(0, CUSTOM_LIKE_MAX);
+    setOwn("");
+    if (v) setLikes((xs) => (xs.includes(v) ? xs : [...xs, v]));
+  };
+  return (
+    <Dialog titleId="link-detail-title" onClose={onClose}>
+      <DialogHead id="link-detail-title" title="ชอบอะไรในเว็บนี้?" sub="เลือกได้หลายข้อ ทีมจะรู้ว่าควรหยิบส่วนไหนมาใช้" onClose={onClose} />
+      <div className={DIALOG_BODY}>
+        <div className="mt-5 flex items-center gap-4 rounded-[18px] border border-[#e3e5df] bg-white p-2.5 pr-4">
+          <span className="relative h-[72px] w-[116px] shrink-0 overflow-hidden rounded-[12px] border border-[#eceee8] bg-[#f6f7f3]"><LinkThumb url={item.value} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[16px] font-semibold leading-6 text-[#171916]">{title || host}</span>
+            <span className="block truncate text-[13px] leading-5 text-[#81867d]">{host}</span>
+          </span>
+          <a href={item.value} target="_blank" rel="noreferrer noopener" className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-[#4e534b] underline-offset-4 hover:underline">
+            เปิดดูเว็บ<Svg className="size-3.5"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></Svg>
+          </a>
+        </div>
+        <div data-iris="link-options">
+          <ChipGroup title="หน้าตาโดยรวม">
+            {LOOK_OPTIONS.map((l) => <Chip key={l} on={likes.includes(l)} onClick={() => toggle(l)}>{l}</Chip>)}
+          </ChipGroup>
+          <ChipGroup title="ส่วนที่อยู่บนหน้าเว็บ">
+            {sections.map((l) => <Chip key={l} on={likes.includes(l)} onClick={() => toggle(l)}>{l}</Chip>)}
+            {more && (
+              <form onSubmit={(e) => { e.preventDefault(); addOwn(); }}
+                className="inline-flex h-9 items-center rounded-full border border-dashed border-[#cfd2c9] bg-white pl-3.5 pr-1 focus-within:border-[#a7be42]">
+                <input value={own} onChange={(e) => setOwn(e.target.value)} maxLength={CUSTOM_LIKE_MAX} placeholder="ไม่มีในรายการ? พิมพ์เอง" aria-label="พิมพ์ชื่อส่วนที่ชอบเอง"
+                  className="w-44 bg-transparent text-[14px] text-[#20241d] outline-none placeholder:text-[#a3a79f]" />
+                <button type="submit" aria-label="เพิ่ม" disabled={!own.trim()} className="grid size-7 place-items-center rounded-full text-[#4e534b] transition-colors hover:bg-[#eef0ea] disabled:opacity-40"><IcPlus className="size-3.5" /></button>
+              </form>
+            )}
+            <button type="button" aria-expanded={more} onClick={() => setMore((m) => !m)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-dashed border-[#cfd2c9] bg-white px-3.5 text-[14px] text-[#81867d] transition-colors hover:border-[#a7be42] hover:text-[#4e534b]">
+              {more ? "ย่อรายการ" : <><IcPlus className="size-3.5" />ส่วนอื่น</>}
+            </button>
+          </ChipGroup>
+        </div>
+        <div data-iris="link-note" className="mt-6 pb-4">
+          <p className="mb-2.5 text-[14px] font-semibold text-[#292c27]">อยากบอกทีมเพิ่ม <span className="whitespace-nowrap font-normal text-[#a3a79f]">(ไม่บังคับ)</span></p>
+          <textarea rows={4} maxLength={NOTE_MAX} aria-label="อยากบอกทีมเพิ่ม" value={note} onChange={(e) => setNote(e.target.value)}
+            placeholder="เช่น ชอบกราฟราคาหุ้นที่เลื่อนดูย้อนหลังได้ แต่อยากได้โทนสีของเราเอง" className={NOTE_AREA} />
+        </div>
+      </div>
+      <DialogFoot onSkip={onClose} onSave={() => onSave(likes, note.trim())} />
+    </Dialog>
+  );
+}
+
+/** "อยากบอกอะไรเกี่ยวกับไฟล์นี้?": one note per file; the strip on top switches files. */
+export function FileDetailDialog({ files, openId, onClose, onSave }: { files: ReferenceItem[]; openId: string; onClose: () => void; onSave: (notes: Record<string, string>) => void }) {
+  const [cur, setCur] = useState(openId);
+  const [notes, setNotes] = useState<Record<string, string>>(() => Object.fromEntries(files.map((f) => [f.id, f.note ?? ""])));
+  const file = files.find((f) => f.id === cur) ?? files[0];
+  if (!file) return null;
+  return (
+    <Dialog titleId="file-note-title" onClose={onClose}>
+      <DialogHead id="file-note-title" title="อยากบอกอะไรเกี่ยวกับไฟล์นี้?" sub="เช่น ชอบส่วนไหน หรืออยากให้ทีมใช้ไฟล์นี้ทำอะไร" onClose={onClose} />
+      <div className={DIALOG_BODY}>
+        {files.length > 1 && (
+          <div data-iris="file-strip" className="mt-5 flex gap-2 overflow-x-auto pb-1">
+            {files.map((f) => (
+              <button key={f.id} type="button" onClick={() => setCur(f.id)} aria-label={f.label} aria-pressed={f.id === cur}
+                className={`relative size-14 shrink-0 overflow-hidden rounded-[10px] border-2 bg-[#f3f4f0] ${f.id === cur ? "border-[#a7be42]" : "border-transparent opacity-70 hover:opacity-100"}`}>
+                {f.type === "file"
+                  ? <span className="grid h-full w-full place-items-center text-[#a3a79f]"><IcFile className="size-5" strokeWidth={1.5} /></span>
+                  // eslint-disable-next-line @next/next/no-img-element
+                  : <img src={f.value} alt="" className="h-full w-full object-cover" />}
+                {notes[f.id]?.trim() && <span aria-hidden="true" className="absolute right-1 top-1 size-2 rounded-full bg-[#b9e604] ring-2 ring-white" />}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="mt-5 overflow-hidden rounded-[18px] border border-[#e3e5df] bg-white">
+          {file.type === "file"
+            ? <div className="grid h-40 place-items-center bg-[#f3f4f0] text-[#a3a79f]"><IcFile className="size-8" strokeWidth={1.5} /></div>
+            // eslint-disable-next-line @next/next/no-img-element
+            : <img src={file.value} alt={file.label ?? ""} className="max-h-64 w-full bg-[#f3f4f0] object-contain" />}
+          <p className="truncate border-t border-[#eceee8] px-3.5 py-2 text-[13px] font-medium text-[#30332e]">{file.label}</p>
+        </div>
+        <div className="mt-6 pb-4">
+          <p className="mb-2.5 text-[14px] font-semibold text-[#292c27]">อยากบอกทีมเพิ่ม <span className="whitespace-nowrap font-normal text-[#a3a79f]">(ไม่บังคับ)</span></p>
+          <textarea key={file.id} rows={4} maxLength={NOTE_MAX} aria-label="อยากบอกทีมเพิ่ม" value={notes[file.id] ?? ""}
+            onChange={(e) => setNotes((n) => ({ ...n, [file.id]: e.target.value }))}
+            placeholder="เช่น ชอบการจัดวางกราฟหน้านี้ หรือชอบโทนสีของภาพนี้" className={NOTE_AREA} />
+        </div>
+      </div>
+      <DialogFoot onSkip={onClose} onSave={() => onSave(notes)} />
+    </Dialog>
+  );
+}
