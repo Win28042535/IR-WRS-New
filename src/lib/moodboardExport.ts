@@ -39,8 +39,12 @@ export type SheetData = {
   swatches: { hex: string; role: string; use: string }[];
   primary: string;
   moodInk: string;
-  /** the cover band's colour */
+  /** the cover band's colour, and the shade its diagonal ends in */
   cover: string;
+  coverEnd: string;
+  /** the soft glow top right of the cover, and the watermark's rising line */
+  coverGlow: string;
+  coverLine: string;
   /** CSS background of the cover band on screen (gradient); the sheet uses `primary` */
   coverBg: string;
   /** what the client attached in the Inspiration step */
@@ -314,13 +318,13 @@ function drawBoardBanner(ctx: CanvasRenderingContext2D, d: SheetData, head: stri
   const H = Math.max(240, 112 + lines.length * LH + 30 + sentH);
   ctx.save(); ctx.beginPath(); ctx.roundRect(M, top, CW, H, 20); ctx.clip();
   const g = ctx.createLinearGradient(M, top, M + CW, top + H);
-  g.addColorStop(0, d.cover); g.addColorStop(1, mixHex(d.cover, "#000000", 0.3));
+  g.addColorStop(0, d.cover); g.addColorStop(1, d.coverEnd);
   ctx.fillStyle = g; ctx.fillRect(M, top, CW, H);
-  const glow = d.ownPending ? "#FFFFFF" : (d.swatches[1]?.hex ?? "#FFFFFF");
+  const glow = d.coverGlow;
   const rg = ctx.createRadialGradient(M + CW, top, 0, M + CW, top, CW * 0.6);
   rg.addColorStop(0, hexA(glow, 0.3)); rg.addColorStop(1, hexA(glow, 0));
   ctx.fillStyle = rg; ctx.fillRect(M, top, CW, H);
-  drawCoverWatermark(ctx, M + CW * 0.42, top, CW * 0.58, H, on, glow);
+  drawCoverWatermark(ctx, M + CW * 0.42, top, CW * 0.58, H, on, d.coverLine);
   ctx.restore();
   if (logoImg) {
     const lw0 = 190, lh0 = 96, lx = M + CW - 40 - lw0, ly = top + 36, pad = 16;
@@ -634,16 +638,16 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   // right — investor data as a watermark, well under the type. Same as the screen.
   const g = ctx.createLinearGradient(0, 0, W, coverH);
   g.addColorStop(0, d.cover);
-  g.addColorStop(1, mixHex(d.cover, "#000000", 0.3));
+  g.addColorStop(1, d.coverEnd);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, coverH);
-  const glow = d.ownPending ? "#FFFFFF" : (d.swatches[1]?.hex ?? "#FFFFFF");
+  const glow = d.coverGlow;
   const rg = ctx.createRadialGradient(W, 0, 0, W, 0, W * 0.75);
   rg.addColorStop(0, hexA(glow, 0.3));
   rg.addColorStop(1, hexA(glow, 0));
   ctx.fillStyle = rg;
   ctx.fillRect(0, 0, W, coverH);
-  drawCoverWatermark(ctx, W * 0.45, 0, W * 0.55, coverH, on, glow);
+  drawCoverWatermark(ctx, W * 0.45, 0, W * 0.55, coverH, on, d.coverLine);
   // logo on a white chip, top right
   if (logoImg) {
     const bw = 300, bh = 150, bx = W - M - bw, by = 80, pad = 22;

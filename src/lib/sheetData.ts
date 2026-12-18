@@ -39,8 +39,11 @@ function namedPalette(dir: any): { hex: string; name: string; main: boolean }[] 
   }));
 }
 
-/** cover band of the summary, screen and PDF / PNG alike (Neutral 800) */
-export const COVER_BAND = "#272B23";
+/** cover band of the summary, screen and PDF / PNG alike: the system's main green
+ *  (Primary 500), shading to Primary 600; dark text on it (18 Dec 2026, was Neutral 800) */
+export const COVER_BAND = "#D7E027";
+export const COVER_BAND_END = "#BCC416";
+export const COVER_INK = "#171A15";
 
 const NEUTRAL_RAMP = ["#F5F5F5", "#D9DBDE", "#B4B7BD", "#8A8F99", "#5A5F6B", "#33383F", "#151823"];
 
@@ -159,9 +162,15 @@ export function sheetData(draft: any): SheetData {
     // three colours only — main, accent, background; text/muted greys add nothing here
     swatches: c.paletteRoles.slice(0, 3).map((r) => ({ hex: r.hex, role: SHEET_ROLE_TH[r.role] ?? r.role, use: r.use })),
     primary: c.primary,
-    // the cover band is a neutral dark, not their colour (user test round 2: CBG, AOT)
+    // the cover band is the system's green, not their colour (user test round 2: CBG, AOT
+    // asked for a neutral band; 18 Dec 2026 the team chose the main green instead)
     cover: COVER_BAND,
-    moodInk: "#FFFFFF",
+    coverEnd: COVER_BAND_END,
+    // a white glow top right and the watermark line in the ink: a client colour on the
+    // green read muddy
+    coverGlow: "#FFFFFF",
+    coverLine: COVER_INK,
+    moodInk: COVER_INK,
     coverBg: c.moodBg,
     inspiration: {
       links: ((draft.references ?? []) as { type: string }[]).filter((r) => r.type === "url").length,

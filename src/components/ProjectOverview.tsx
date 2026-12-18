@@ -69,9 +69,8 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
   // a long run-on Thai phrase breaks between words, and a long headline steps down a size
   const title = d.tagline ?? moods.join(" · ");
   const titleLong = headlineIsLong(title);
-  // the glow and the watermark line: the direction's accent, or white when the colours
-  // come from their own website (not known here)
-  const coverGlow = d.ownPending ? "#FFFFFF" : (d.swatches[1]?.hex ?? "#FFFFFF");
+  // the glow top right of the green cover (white); the watermark line is in the ink
+  const coverGlow = d.coverGlow;
   // the headline, shared by the doc cover band and the moodboard banner tile
   const headline = (fontSize: string, className = "") => (
     <h3 className={`font-bold leading-[1.15] tracking-[-0.02em] ${className}`} style={{ ...head, color: d.moodInk, fontSize, textWrap: "balance" } as CSSProperties}>{/* each phrase stays whole; a long Thai run breaks between words (the browser segments Thai) */}
@@ -92,8 +91,8 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
           line on the right (investor data) under the type. The PDF / PNG draws the same. */}
       {view === "doc" && (
       <div className="relative isolate overflow-hidden px-6 pb-7 pt-6 md:px-10 md:pb-9 md:pt-8"
-        style={{ color: d.moodInk, background: `radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, ${coverGlow} 30%, transparent), transparent 60%), linear-gradient(135deg, ${d.cover}, color-mix(in srgb, ${d.cover} 70%, #000))` }}>
-        <CoverWatermark accent={coverGlow} />
+        style={{ color: d.moodInk, background: `radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, ${coverGlow} 30%, transparent), transparent 60%), linear-gradient(135deg, ${d.cover}, ${d.coverEnd})` }}>
+        <CoverWatermark accent={d.coverLine} />
         {/* their logo, on a white chip so a dark or transparent logo still shows; above the
             text on a phone, beside it from sm up (a float squeezed the kicker into two lines) */}
         {d.logo && (
@@ -127,7 +126,7 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
 
       {view === "board" ? (
         // the moodboard has its own banner: the same headline and moods, as tiles
-        <MoodboardTiles d={d} glow={coverGlow} watermark={<CoverWatermark accent={coverGlow} />}
+        <MoodboardTiles d={d} glow={coverGlow} watermark={<CoverWatermark accent={d.coverLine} />}
           headline={headline(titleLong ? "clamp(24px, 4.4cqw, 36px)" : "clamp(28px, 5.6cqw, 46px)", "mt-1.5")} />
       ) : (
       <div className="px-6 md:px-10">

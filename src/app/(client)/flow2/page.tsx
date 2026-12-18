@@ -660,9 +660,10 @@ function SuggestedBar({ suggested, onUse, count, max, unit, what, nextLabel }: {
     : count === 0 ? "กดการ์ดด้านล่างเพื่อเลือก การ์ดแรกที่กดคือลำดับที่ 1" : "เรียงจากบนลงล่าง · ลากที่ ⋮⋮ เพื่อสลับลำดับ";
   return (
     // user test round 2 (PTG): the full-width box stood out more than the cards, so it is a
-    // small tag on one line now, the same weight as the rest
+    // small tag on one line now, the same weight as the rest. The text side keeps 16rem: on a
+    // phone the count and "กลับเป็นค่าแนะนำ" drop to their own line instead of squeezing it
     <div data-iris="suggested" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <div key={String(suggested) + String(count === 0)} role="status" className="swap-in flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+      <div key={String(suggested) + String(count === 0)} role="status" className="swap-in flex min-w-0 flex-[1_1_16rem] flex-wrap items-center gap-x-2.5 gap-y-1">
         <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-ir-accent-soft px-2.5 text-caption font-semibold text-ir-accent-text">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="size-3.5"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z" /></svg>
           {title}
@@ -675,7 +676,7 @@ function SuggestedBar({ suggested, onUse, count, max, unit, what, nextLabel }: {
           <button type="button" onClick={onUse}
             className="swap-in inline-flex h-8 items-center gap-1.5 rounded-full border border-ir-border bg-white px-3 text-caption font-semibold text-ir-t1 transition-colors hover:border-ir-border-hi">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-3.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
-            คืนค่า
+            กลับเป็นค่าแนะนำ
           </button>
         )}
       </div>
