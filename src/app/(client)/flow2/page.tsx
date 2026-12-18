@@ -26,7 +26,7 @@ import type { SheetView } from "@/lib/moodboardExport";
 import { ProjectOverview } from "@/components/ProjectOverview";
 import { CI_FROM_SITE } from "@/lib/ciCopy";
 import { withCiCase, CI_SAMPLE, type CiCase } from "@/lib/ciPreview";
-import { useCiDemoCase, ciDemoCase } from "@/lib/ciDemo";
+import { useCiDemoCase, ciDemoCase, setCiDemoCase } from "@/lib/ciDemo";
 import { PageLoader, Spinner } from "@/components/Loader";
 import AIJourneyGuide from "@/components/AIJourneyGuide";
 import { IrisFlowGuide, IrisHelpButton } from "@/components/IrisGuide";
@@ -568,6 +568,12 @@ function SBrand({ go, draft, updateDraft }: any) {
   const [askLink] = useState(!siteHost);
   const ciList: ReferenceItem[] = draft.ciAssets ?? [];
   const setCiList = (next: ReferenceItem[]) => updateDraft({ ciAssets: next });
+  // A new CI needs at least one picture or file of it (logo, colours, CI guide), 18 Dec 2026:
+  // without one the team had nothing to start from. Links don't count.
+  const nudge = useNudge();
+  const ciFiles = ciList.filter(isFileItem).length;
+  const needsFile = !keepCi && ciFiles === 0;
+  const fileErr = nudge.field === "ci-files-field" && needsFile;
   const choices = [
     { id: "yes", label: "ใช้ CI เดิม", Icon: IconPalette,
       desc: siteHost ? `ใช้สี ฟอนต์ และโลโก้แบบเดิมจากเว็บไซต์ปัจจุบัน · ${siteHost}` : "ใส่ลิงก์เว็บไซต์ปัจจุบันด้านบนก่อน จึงเลือกข้อนี้ได้" },
@@ -625,8 +631,13 @@ function SBrand({ go, draft, updateDraft }: any) {
         <div data-iris="ci-extra" className="space-y-8">
           {!keepCi && (
             <>
+              {/* the file comes first and is required; what CI means, in one line, above it */}
+              <div id="ci-files-field">
+                <p className="mb-3 text-sm leading-6 text-ir-t2">CI คือโลโก้ สี และฟอนต์ขององค์กร แนบโลโก้หรือชุดสีอย่างน้อย 1 รูป ส่วนที่ไม่ได้แนบ ทีมจะเสนอให้</p>
+                <FileField label="โลโก้หรือชุดสี" optional={false} items={ciList} onChange={setCiList} />
+                {fileErr && <FieldError>แนบโลโก้หรือชุดสีอย่างน้อย 1 รูป (PNG, JPG, WEBP หรือ PDF)</FieldError>}
+              </div>
               <LinkField label="แนบลิงก์" optional placeholder="วางลิงก์ เช่น โลโก้ คู่มือ หรือ Google Drive" items={ciList} onChange={setCiList} />
-              <FileField label="รูปหรือไฟล์" optional items={ciList} onChange={setCiList} />
             </>
           )}
           <div data-iris="ci-note">
@@ -641,7 +652,7 @@ function SBrand({ go, draft, updateDraft }: any) {
         </div>
       </div>
 
-      <StepNav onBack={() => go(1)} next={<NextButton onClick={() => go(3)}>ถัดไป</NextButton>} />
+      <StepNav onBack={() => go(1)} next={<NextButton onClick={() => go(3)} blocked={needsFile} onBlocked={(b) => nudge.nudge("ci-files-field", b)}>ถัดไป</NextButton>} />
     </>
   );
 }
@@ -660,9 +671,10 @@ function SuggestedBar({ suggested, onUse, count, max, unit, what, nextLabel }: {
     : count === 0 ? "กดการ์ดด้านล่างเพื่อเลือก การ์ดแรกที่กดคือลำดับที่ 1" : "เรียงจากบนลงล่าง · ลากที่ ⋮⋮ เพื่อสลับลำดับ";
   return (
     // user test round 2 (PTG): the full-width box stood out more than the cards, so it is a
-    // small tag on one line now, the same weight as the rest
+    // small tag on one line now, the same weight as the rest. The text side keeps 16rem: on a
+    // phone the count and "กลับเป็นค่าแนะนำ" drop to their own line instead of squeezing it
     <div data-iris="suggested" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <div key={String(suggested) + String(count === 0)} role="status" className="swap-in flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+      <div key={String(suggested) + String(count === 0)} role="status" className="swap-in flex min-w-0 flex-[1_1_16rem] flex-wrap items-center gap-x-2.5 gap-y-1">
         <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-ir-accent-soft px-2.5 text-caption font-semibold text-ir-accent-text">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="size-3.5"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z" /></svg>
           {title}
@@ -675,7 +687,7 @@ function SuggestedBar({ suggested, onUse, count, max, unit, what, nextLabel }: {
           <button type="button" onClick={onUse}
             className="swap-in inline-flex h-8 items-center gap-1.5 rounded-full border border-ir-border bg-white px-3 text-caption font-semibold text-ir-t1 transition-colors hover:border-ir-border-hi">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-3.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
-            คืนค่า
+            กลับเป็นค่าแนะนำ
           </button>
         )}
       </div>
@@ -2611,7 +2623,21 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
               <p className="text-balance text-body font-semibold text-white">สรุปผลจากคำตอบ<span className="whitespace-nowrap">ของคุณ</span></p>
               <p className="hidden text-caption text-white/55 min-[819px]:block">รวบรวมจากคำตอบทั้ง {FLOW_STEPS.length - 1} ขั้นก่อนหน้า</p>
             </div>
-            <div className="flex w-full items-center justify-between gap-2 min-[819px]:w-auto min-[819px]:grow">
+            <div className="flex w-full items-center justify-between gap-3 min-[819px]:w-auto min-[819px]:grow min-[819px]:justify-end">
+              {/* demo switch (18 Dec 2026): off = their site's colours + font couldn't be read
+                  (the demo's start), on = they were read. Only with "ใช้ CI เดิม"; same setting as ?ci=fail / ?ci=ok,
+                  so the PDF / PNG and the page after sending match. */}
+              {keepCi && (
+                <label className="inline-flex cursor-pointer items-center gap-2.5 text-caption font-medium text-white/80">
+                  <span className="relative inline-flex">
+                    <input type="checkbox" role="switch" className="peer sr-only" checked={ciCase === "found"}
+                      onChange={(e) => setCiDemoCase(e.target.checked ? "found" : "pending")} />
+                    <span aria-hidden="true" className="h-6 w-10 rounded-full bg-white/20 transition-colors peer-checked:bg-ir-accent peer-focus-visible:ring-2 peer-focus-visible:ring-ir-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-ir-dark" />
+                    <span aria-hidden="true" className="absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4" />
+                  </span>
+                  <span>ตัวอย่าง: ดึงสี/ฟอนต์ได้</span>
+                </label>
+              )}
               {/* round-2 follow-up: the document only, no เอกสาร / Moodboard switch */}
               <SaveSheetMenu source={shown} />
             </div>

@@ -86,7 +86,7 @@ function Banner({ d, headline, watermark, glow }: { d: SheetData; headline: Reac
   return (
     <div className="grid gap-3">
       <div className="relative isolate min-w-0 overflow-hidden rounded-md p-5 max-[359px]:p-4 @2xl:p-6"
-        style={{ color: d.moodInk, background: `radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, ${glow} 30%, transparent), transparent 60%), linear-gradient(135deg, ${d.cover}, color-mix(in srgb, ${d.cover} 70%, #000))` }}>
+        style={{ color: d.moodInk, background: `radial-gradient(120% 150% at 100% 100%, ${glow} 0%, color-mix(in srgb, ${glow} 55%, transparent) 30%, transparent 62%), linear-gradient(135deg, ${d.cover}, ${d.coverEnd})` }}>
         {watermark}
         {d.logo && (
           <span className="mb-3 grid h-11 w-22 place-items-center rounded-md bg-white p-2 shadow-e1 @md:float-right @md:mb-0 @md:ml-4">

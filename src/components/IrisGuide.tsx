@@ -73,16 +73,18 @@ interface Tip { target: string; title: string; body: string; when?: (c: GuideCtx
 
 const refTips = (kind: "branding" | "inspiration", only: (c: GuideCtx) => boolean, links: (c: GuideCtx) => boolean, files: (c: GuideCtx) => boolean): Tip[] => {
   const b = kind === "branding";
-  return [
+  const tips: Tip[] = [
     { target: '[data-iris="links"]', when: (c) => only(c) && !links(c), title: b ? "มีลิงก์ CI ไหม" : "มีเว็บที่ชอบไหม",
       body: b ? "วางลิงก์โลโก้ คู่มือ CI หรือโฟลเดอร์ Google Drive แล้วกด Enter เพิ่มได้หลายลิงก์" : "วางลิงก์เว็บที่ชอบแล้วกด Enter หน้าต่างให้ใส่รายละเอียดจะเปิดขึ้นเอง" },
     { target: '[data-iris="links"]', when: (c) => only(c) && links(c), title: b ? "ลิงก์ CI ที่คุณแนบไว้" : "เว็บที่คุณแนบไว้",
       body: b ? "อยากเพิ่มลิงก์ วางในช่องด้านล่างแล้วกด Enter กด × เพื่อเอาออก" : "กดที่กล่องเพื่อดูหรือแก้รายละเอียดที่บอกไว้ อยากเพิ่มลิงก์ วางในช่องด้านล่างแล้วกด Enter" },
     { target: '[data-iris="files"]', when: (c) => only(c) && !files(c), title: b ? "มีไฟล์โลโก้หรือคู่มือไหม" : "มีภาพหรือเอกสารไหม",
-      body: b ? "ลากไฟล์โลโก้ คู่มือ CI หรือชุดสีมาวาง แนบหลายไฟล์พร้อมกันได้" : "ลากภาพหน้าจอ รายงานประจำปี หรือเอกสารมาวาง แนบหลายไฟล์พร้อมกันได้" },
+      body: b ? "ข้อนี้ต้องแนบอย่างน้อย 1 รูป ลากไฟล์โลโก้ ชุดสี หรือคู่มือ CI มาวาง แนบหลายไฟล์พร้อมกันได้" : "ลากภาพหน้าจอ รายงานประจำปี หรือเอกสารมาวาง แนบหลายไฟล์พร้อมกันได้" },
     { target: '[data-iris="files"]', when: (c) => only(c) && files(c), title: b ? "ไฟล์ CI ที่คุณแนบไว้" : "ไฟล์ที่คุณแนบไว้",
       body: b ? "แนบเพิ่มได้ด้วยการลากมาวาง กด × เพื่อเอาออก" : "กดที่ไฟล์เพื่อเขียนหรือแก้รายละเอียด แนบเพิ่มได้ด้วยการลากมาวาง" },
   ];
+  // step 2 shows the (required) files before the links since 18 Dec 2026; tips follow the page
+  return b ? [...tips.slice(2), ...tips.slice(0, 2)] : tips;
 };
 const ciNone = (c: GuideCtx) => c.ci === "";
 const ciNew = (c: GuideCtx) => c.ci === "new";
@@ -99,8 +101,8 @@ const TIPS: Record<number, Tip[]> = {
     { target: '[data-iris="ci-choice"]', when: ciNone, title: "แบบที่ 1: ใช้ CI เดิม", body: "ใช้สี ฟอนต์ และโลโก้แบบเดิมของบริษัท ระบบอ่านจากเว็บไซต์ปัจจุบันให้เอง (ต้องใส่ลิงก์เว็บไซต์ไว้ก่อน)" },
     { target: '[data-iris="ci-choice"]', when: (c) => c.ci === "existing", title: "คุณเลือกใช้ CI เดิม", body: "ระบบใช้สี ฟอนต์ และโลโก้แบบเดิมของบริษัท อ่านจากเว็บไซต์ปัจจุบันหรือโลโก้ในระบบให้เอง" },
     { target: '[data-iris="ci-extra"]', when: (c) => c.ci === "existing", title: "อยากปรับจาก CI เดิมตรงไหน", body: "เขียนบอกทีมออกแบบได้ เช่น อยากให้สีสดขึ้น หรือเปลี่ยนฟอนต์หัวข้อ ไม่บังคับ" },
-    { target: '[data-iris="ci-choice"]', when: ciNone, title: "แบบที่ 2: ใช้ CI ใหม่", body: "อยากให้เว็บต่างจาก CI เดิม จะปรับบางส่วนหรือทั้งหมดก็ได้ แนบลิงก์หรือไฟล์ CI ที่มีให้ทีมดู" },
-    { target: '[data-iris="ci-choice"]', when: ciNew, title: "คุณเลือกใช้ CI ใหม่", body: "แนบลิงก์หรือไฟล์ CI ที่มีให้ทีมดูด้านล่าง มีอะไรอยากบอกเพิ่ม เขียนในหมายเหตุ ไม่บังคับทุกข้อ" },
+    { target: '[data-iris="ci-choice"]', when: ciNone, title: "แบบที่ 2: ใช้ CI ใหม่", body: "อยากให้เว็บต่างจาก CI เดิม จะปรับบางส่วนหรือทั้งหมดก็ได้ แนบโลโก้หรือชุดสีอย่างน้อย 1 รูปให้ทีมดู" },
+    { target: '[data-iris="ci-choice"]', when: ciNew, title: "คุณเลือกใช้ CI ใหม่", body: "แนบโลโก้หรือชุดสีอย่างน้อย 1 รูปด้านล่าง ข้อนี้ต้องแนบ ส่วนลิงก์และหมายเหตุไม่บังคับ" },
     ...refTips("branding", ciNew, (c) => c.brandingLinks, (c) => c.brandingFiles),
     { target: '[data-iris="ci-note"]', when: ciNew, title: "เขียนบอกทีมเพิ่ม", body: "หากมีโทนสีหรือฟอนต์ในใจ หรืออยากบอกว่าลิงก์และไฟล์ที่แนบคืออะไร เขียนไว้ตรงนี้ได้เลย" },
     { target: '[data-iris="ci-choice"]', when: ciNone, title: "ถึงตาคุณแล้ว", body: "เลือกแบบที่ต้องการได้เลย ถ้าใส่ลิงก์เว็บไซต์ไว้ ระบบเลือก “ใช้ CI เดิม” ให้ก่อนแล้ว" },
@@ -255,18 +257,32 @@ function IrisCoach({ tips, allTips, onDone, onOff }: { tips: Tip[]; allTips: Tip
         <div aria-hidden="true" className="absolute inset-0 bg-[rgba(23,25,22,0.58)]" />
       )}
       <div ref={cardRef} role="dialog" aria-modal="true" aria-labelledby="iris-tip-title" aria-describedby="iris-tip-body"
-        className="absolute overflow-hidden rounded-xl bg-white shadow-e2 transition-[top,left] duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={cardStyle}>
+        className="absolute overflow-hidden rounded-xl bg-white pb-[18px] shadow-e2 transition-[top,left] duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" style={cardStyle}>
+        {/* Two ways out (18 Dec 2026). The X top right, the same as the sent popup, closes
+            this step's tips only: the next step's still open by themselves the first time.
+            "ทำต่อด้วยตัวเอง" bottom left, where a tour's "skip" sits, turns them off from here
+            on; IRis top right brings them back. Round 2 nobody found the old faint X, so this
+            one is the popup's full-size button. */}
+        <button type="button" onClick={onDone} aria-label="ปิดคำแนะนำ" title="ปิด"
+          className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full text-ir-t3 transition-colors hover:bg-ir-sunken hover:text-ir-t1 focus-ring">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+        </button>
         <div className="flex items-start gap-3 px-[18px] pt-[18px]">
           <Bloop ref={bloop} size={60} className="shrink-0" quiet decorative />
-          <div className="min-w-0 flex-1 pt-0.5">
+          <div className="min-w-0 flex-1 pr-8 pt-0.5">
             <p id="iris-tip-title" className="text-lead font-semibold leading-6 text-ir-t1">{tip.title}</p>
             <p id="iris-tip-body" className="mt-1 text-body leading-6 text-ir-t2">{tip.body}</p>
+            {/* which tip of how many, under the text (the bottom left is the way out) */}
+            <span className="mt-3 flex items-center gap-[5px]" role="img" aria-label={`ข้อที่ ${i + 1} จาก ${list.length}`}>
+              {list.map((_, n) => <i key={n} className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${n === i ? "w-[18px] bg-ir-dark" : "w-1.5 bg-ir-border"}`} />)}
+            </span>
           </div>
         </div>
-        <div className={`flex items-center gap-1 px-[18px] pt-3.5 `}>
-          <span className="mr-auto flex items-center gap-[5px]" role="img" aria-label={`ข้อที่ ${i + 1} จาก ${list.length}`}>
-            {list.map((_, n) => <i key={n} className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${n === i ? "w-[18px] bg-ir-dark" : "w-1.5 bg-ir-border"}`} />)}
-          </span>
+        <div className="flex flex-wrap items-center gap-1 px-[18px] pt-3.5">
+          <button type="button" onClick={onOff ?? onDone} title="ปิดคำแนะนำในขั้นต่อจากนี้ กด IRis มุมขวาบนเพื่อเปิดอีกครั้ง"
+            className="mr-auto inline-flex h-9 items-center whitespace-nowrap rounded-full border border-ir-border bg-white px-3.5 text-caption font-semibold text-ir-t1 transition-colors hover:border-ir-border-hi hover:bg-ir-sunken focus-ring">
+            ทำต่อด้วยตัวเอง
+          </button>
           {i > 0 && (
             <button type="button" onClick={() => setI(i - 1)}
               className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-caption font-semibold text-ir-t2 transition-colors hover:bg-ir-sunken hover:text-ir-t1">
@@ -284,19 +300,6 @@ function IrisCoach({ tips, allTips, onDone, onOff }: { tips: Tip[]; allTips: Tip
               className="text-caption font-medium text-ir-t2 underline underline-offset-4 transition-colors hover:text-ir-t1">ดูคำแนะนำทั้งหมดตั้งแต่ต้น</button>
           </div>
         )}
-        {/* user test round 2: nobody found the X or the red link, so both ways out are
-            plain labelled buttons here: carry on alone (left), close (right) */}
-        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-ir-border-soft bg-ir-sunken px-[18px] py-2.5">
-          <button type="button" onClick={onDone}
-            className="inline-flex h-9 items-center rounded-full border border-ir-border bg-white px-4 text-caption font-semibold text-ir-t1 transition-colors hover:border-ir-border-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-accent">
-            ทำต่อด้วยตัวเอง
-          </button>
-          {/* "ปิด" still turns the tips off for every step; IRis top right opens them again */}
-          <button type="button" onClick={onOff ?? onDone}
-            className="ml-auto inline-flex h-9 items-center rounded-full border border-ir-border bg-white px-4 text-caption font-semibold text-ir-t1 transition-colors hover:border-ir-border-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ir-accent">
-            ปิด
-          </button>
-        </div>
       </div>
     </div>,
     document.body,

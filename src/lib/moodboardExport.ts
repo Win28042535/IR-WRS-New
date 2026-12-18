@@ -39,8 +39,12 @@ export type SheetData = {
   swatches: { hex: string; role: string; use: string }[];
   primary: string;
   moodInk: string;
-  /** the cover band's colour */
+  /** the cover band's colour, and the shade its diagonal ends in */
   cover: string;
+  coverEnd: string;
+  /** the soft glow top right of the cover, and the watermark's rising line */
+  coverGlow: string;
+  coverLine: string;
   /** CSS background of the cover band on screen (gradient); the sheet uses `primary` */
   coverBg: string;
   /** what the client attached in the Inspiration step */
@@ -314,13 +318,14 @@ function drawBoardBanner(ctx: CanvasRenderingContext2D, d: SheetData, head: stri
   const H = Math.max(240, 112 + lines.length * LH + 30 + sentH);
   ctx.save(); ctx.beginPath(); ctx.roundRect(M, top, CW, H, 20); ctx.clip();
   const g = ctx.createLinearGradient(M, top, M + CW, top + H);
-  g.addColorStop(0, d.cover); g.addColorStop(1, mixHex(d.cover, "#000000", 0.3));
+  g.addColorStop(0, d.cover); g.addColorStop(1, d.coverEnd);
   ctx.fillStyle = g; ctx.fillRect(M, top, CW, H);
-  const glow = d.ownPending ? "#FFFFFF" : (d.swatches[1]?.hex ?? "#FFFFFF");
-  const rg = ctx.createRadialGradient(M + CW, top, 0, M + CW, top, CW * 0.6);
-  rg.addColorStop(0, hexA(glow, 0.3)); rg.addColorStop(1, hexA(glow, 0));
+  const glow = d.coverGlow;
+  // the main green rises from the bottom-right corner, as on screen
+  const rg = ctx.createRadialGradient(M + CW, top + H, 0, M + CW, top + H, CW * 0.7);
+  rg.addColorStop(0, hexA(glow, 1)); rg.addColorStop(0.48, hexA(glow, 0.55)); rg.addColorStop(1, hexA(glow, 0));
   ctx.fillStyle = rg; ctx.fillRect(M, top, CW, H);
-  drawCoverWatermark(ctx, M + CW * 0.42, top, CW * 0.58, H, on, glow);
+  drawCoverWatermark(ctx, M + CW * 0.42, top, CW * 0.58, H, on, d.coverLine);
   ctx.restore();
   if (logoImg) {
     const lw0 = 190, lh0 = 96, lx = M + CW - 40 - lw0, ly = top + 36, pad = 16;
@@ -588,10 +593,14 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   const ui = resolveStack("var(--font-plex), 'IBM Plex Sans Thai', system-ui, sans-serif");
   const head = resolveStack(d.fontStack);
   const body = resolveStack(d.bodyStack);
-  // Make sure the faces are ready before drawing (canvas won't wait for them).
+  // Make sure the faces are ready before drawing (canvas won't wait for them). Google
+  // Fonts split each face by script: a load with no text fetches only the Latin part, and
+  // the Thai headline was drawn in a fallback face (18 Dec 2026). Load with Thai text.
+  const TH = "ข้อมูลนักลงทุนที่ครบถ้วน เป็นระบบ และตรวจสอบได้ ABC 123";
+  const sample = `${d.tagline ?? ""} ${d.mainMood ?? ""} ${TH}`;
   await Promise.all([
-    document.fonts.load(`400 40px ${ui}`), document.fonts.load(`600 40px ${ui}`),
-    document.fonts.load(`700 40px ${head}`), document.fonts.load(`400 40px ${head}`), document.fonts.load(`400 40px ${body}`),
+    document.fonts.load(`400 40px ${ui}`, TH), document.fonts.load(`500 40px ${ui}`, TH), document.fonts.load(`600 40px ${ui}`, TH),
+    document.fonts.load(`700 40px ${head}`, sample), document.fonts.load(`400 40px ${head}`, TH), document.fonts.load(`400 40px ${body}`, TH),
   ]).catch(() => undefined);
   const imgs = await Promise.all(d.shots.slice(0, 6).map((s) => loadImage(s.url)));
   const logoImg = d.logo ? await loadImage(d.logo) : null;
@@ -629,21 +638,23 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   const moodH = hasMoods ? 60 + 54 + (d.mainMood ? 74 : 0) + (d.supportMoods.length ? 58 : 0) : 0;
   // the old company line above the kicker is gone, so the cover starts higher and is shorter
   const coverH = 220 + titleLines.length * LH + sentH + moodH + 100;
-  // Layered, not one flat block (19 Nov 2026): a diagonal from the main colour to a lighter
-  // shade, a soft glow of the accent top right, and a faint grid with a rising line on the
+  // Layered, not one flat block (19 Nov 2026): a pale diagonal, the main green rising from
+  // the bottom right (18 Dec 2026), and a faint grid with a rising line on the
   // right — investor data as a watermark, well under the type. Same as the screen.
   const g = ctx.createLinearGradient(0, 0, W, coverH);
   g.addColorStop(0, d.cover);
-  g.addColorStop(1, mixHex(d.cover, "#000000", 0.3));
+  g.addColorStop(1, d.coverEnd);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, coverH);
-  const glow = d.ownPending ? "#FFFFFF" : (d.swatches[1]?.hex ?? "#FFFFFF");
-  const rg = ctx.createRadialGradient(W, 0, 0, W, 0, W * 0.75);
-  rg.addColorStop(0, hexA(glow, 0.3));
+  const glow = d.coverGlow;
+  // the main green rises from the bottom-right corner, as on screen
+  const rg = ctx.createRadialGradient(W, coverH, 0, W, coverH, W * 0.7);
+  rg.addColorStop(0, hexA(glow, 1));
+  rg.addColorStop(0.48, hexA(glow, 0.55));
   rg.addColorStop(1, hexA(glow, 0));
   ctx.fillStyle = rg;
   ctx.fillRect(0, 0, W, coverH);
-  drawCoverWatermark(ctx, W * 0.45, 0, W * 0.55, coverH, on, glow);
+  drawCoverWatermark(ctx, W * 0.45, 0, W * 0.55, coverH, on, d.coverLine);
   // logo on a white chip, top right
   if (logoImg) {
     const bw = 300, bh = 150, bx = W - M - bw, by = 80, pad = 22;
@@ -687,6 +698,10 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   else {
   // ── chapters: hairline, "01  title", then content full width (reads like the phone view)
   y = coverH + 20;
+  // numbered as drawn: a colour / font section still to come from their site is left out
+  // and said once in a small card at the end, as on screen
+  let chapterNo = 0;
+  const num = () => String(++chapterNo).padStart(2, "0");
   const chapter = (n: string, title: string) => {
     y += 70;
     ctx.fillStyle = LINE; ctx.fillRect(M, y, CW, 2);
@@ -697,7 +712,7 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   };
 
   // 01 answers — one block each: the question muted, the answer strong under it
-  chapter("01", "คำตอบของคุณ");
+  chapter(num(), "คำตอบของคุณ");
   if (d.answers.length) {
     d.answers.forEach((a, i) => {
       if (i) { ctx.fillStyle = "rgba(0,0,0,0.07)"; ctx.fillRect(M, y + 26, CW, 2); }
@@ -710,11 +725,8 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   } else { y += 70; font(400, 38); text("ยังไม่ได้ตอบคำถามสำรวจแนวทาง", M, y, MUTED); }
 
   // 02 colours — three flat fields
-  chapter("02", "สี");
-  if (d.ownPending) {
-    y += 70; font(600, 42); text(CI_FROM_SITE.colorTitle, M, y);
-    font(400, 36); wrap(ctx, CI_FROM_SITE.colorBody(d.ciSite), CW, 3).forEach((ln) => { y += 56; text(ln, M, y, "#6F6A5E"); });
-  } else {
+  if (!d.ownPending) {
+    chapter(num(), "สี");
     y += 40;
     const gap = 24, sw = (CW - gap * 2) / 3, fh = 240;
     d.swatches.slice(0, 3).forEach((s, i) => {
@@ -726,16 +738,13 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
     });
     y += fh + 104;
     y += 64; font(400, 32); text(d.colorSource, M, y, MUTED);
+    if (d.ciAssets) { y += 56; font(400, 32); text(`CI ที่แนบ · ${d.ciAssets} · ส่วนที่ไม่ได้แนบ ทีมเสนอให้`, M, y, MUTED); }
+    if (d.ciNote) { font(400, 32); wrap(ctx, `หมายเหตุ · ${d.ciNote}`, CW, 3).forEach((ln) => { y += 52; text(ln, M, y, MUTED); }); }
   }
-  if (d.ciAssets) { y += 56; font(400, 32); text(`CI ที่แนบ · ${d.ciAssets} · ส่วนที่ไม่ได้แนบ ทีมเสนอให้`, M, y, MUTED); }
-  if (d.ciNote) { font(400, 32); wrap(ctx, `หมายเหตุ · ${d.ciNote}`, CW, 3).forEach((ln) => { y += 52; text(ln, M, y, MUTED); }); }
 
-  // 03 font
-  chapter("03", "ตัวอักษร");
-  if (d.fontPending) {
-    y += 70; font(600, 42); text(CI_FROM_SITE.fontTitle, M, y);
-    font(400, 36); wrap(ctx, CI_FROM_SITE.fontBody(d.ciSite), CW, 3).forEach((ln) => { y += 56; text(ln, M, y, "#6F6A5E"); });
-  } else {
+  // font
+  if (!d.fontPending) {
+    chapter(num(), "ตัวอักษร");
     y += 120; font(700, 110, head); text(d.fontName, M, y);
     // "ตัวอย่างฟอนต์" chip above the sample sentence
     y += 44; font(600, 26);
@@ -749,7 +758,7 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   // 04 photos — 2 × 2, captioned
   const hasShots = imgs.length > 0;
   if (hasShots) {
-    chapter("04", "แนวภาพ");
+    chapter(num(), "แนวภาพ");
     if (d.visualMood) { font(400, 38); wrap(ctx, d.visualMood, CW, 3).forEach((ln) => { y += 58; text(ln, M, y, "#4A473F"); }); }
     y += 40;
     const cols = 3, gap = 24, pw = (CW - gap * (cols - 1)) / cols, ph = pw * 0.75;
@@ -769,7 +778,7 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   }
 
   // 05 homepage — one numbered list, top to bottom
-  chapter(hasShots ? "05" : "04", "หน้าหลัก");
+  chapter(num(), "หน้าหลัก");
   if (d.sections.length) {
     d.sections.forEach((name, i) => {
       y += 72;
@@ -782,6 +791,23 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
     if (!v) continue;
     y += 40;
     font(400, 36); wrap(ctx, `${k} · ${v}`, CW, 4).forEach((ln) => { y += 56; text(ln, M, y, "#4A473F"); });
+  }
+
+  // colours / font still to come from their site: one small grey card, as on screen
+  if (d.ownPending || d.fontPending) {
+    font(400, 30);
+    const lines = [
+      ...wrap(ctx, CI_FROM_SITE.pendingBody(d.ownPending, d.fontPending, d.ciSite), CW - 96, 3),
+      ...(d.ownPending && d.ciNote ? wrap(ctx, `หมายเหตุ · ${d.ciNote}`, CW - 96, 2) : []),
+    ];
+    const top = y + 70, h = 48 + 44 + lines.length * 44 + 32;
+    ctx.fillStyle = "rgba(0,0,0,0.04)"; ctx.beginPath(); ctx.roundRect(M, top, CW, h, 14); ctx.fill();
+    ctx.strokeStyle = MUTED; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(M + 46, top + 60, 13, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = MUTED; ctx.fillRect(M + 44.5, top + 52, 3, 9); ctx.fillRect(M + 44.5, top + 65, 3, 3);
+    font(600, 32); text(CI_FROM_SITE.pendingTitle(d.ownPending, d.fontPending), M + 80, top + 72);
+    font(400, 30); lines.forEach((ln, i) => text(ln, M + 80, top + 72 + 44 * (i + 1), "#6F6A5E"));
+    y = top + h - 20;
   }
 
   }
@@ -842,7 +868,7 @@ async function jpegToPdf(jpeg: Blob, imgW: number, imgH: number): Promise<Blob> 
   return new Blob(parts as BlobPart[], { type: "application/pdf" });
 }
 
-function download(blob: Blob, filename: string) {
+export function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -855,7 +881,9 @@ function download(blob: Blob, filename: string) {
 
 export function moodboardFilename(company: string, ext: "pdf" | "png") {
   const d = new Date();
-  const be = `${d.getFullYear() + 543}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  // day-month-year, the Thai year in two digits (18-12-69): shorter than 2569-12-18
+  const two = (n: number) => String(n).padStart(2, "0");
+  const be = `${two(d.getDate())}-${two(d.getMonth() + 1)}-${two((d.getFullYear() + 543) % 100)}`;
   const name = (company || "IR-Plus").trim().replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, "-");
   return `Requirement-${name}-${be}.${ext}`; // was "Moodboard-" until the Moodboard view left
 }
@@ -868,6 +896,22 @@ export async function saveMoodboard(d: SheetData, kind: "pdf" | "png", view: She
     const jpeg = await toBlob(canvas, "image/jpeg", 0.92);
     download(await jpegToPdf(jpeg, canvas.width, canvas.height), moodboardFilename(d.company, "pdf"));
   }
+}
+
+/** Both files and a small picture of the top, from one render: the sent popup's file card
+ *  shows the name, size and thumbnail before anything is saved (18 Dec 2026). */
+export async function sheetFiles(d: SheetData): Promise<{ pdf: Blob; png: Blob; thumb: string; pdfName: string; pngName: string }> {
+  const canvas = await renderMoodboard(d, "doc");
+  const png = await toBlob(canvas, "image/png");
+  const pdf = await jpegToPdf(await toBlob(canvas, "image/jpeg", 0.92), canvas.width, canvas.height);
+  // thumbnail: the top of the page at 3:4, 240px wide
+  const tw = 240, th = 320;
+  const t = document.createElement("canvas");
+  t.width = tw; t.height = th;
+  const tctx = t.getContext("2d")!;
+  tctx.imageSmoothingQuality = "high";
+  tctx.drawImage(canvas, 0, 0, canvas.width, Math.min(canvas.height, (canvas.width * th) / tw), 0, 0, tw, th);
+  return { pdf, png, thumb: t.toDataURL("image/jpeg", 0.85), pdfName: moodboardFilename(d.company, "pdf"), pngName: moodboardFilename(d.company, "png") };
 }
 
 /** The summary as a PDF file, for the share sheet (navigator.share with files). */

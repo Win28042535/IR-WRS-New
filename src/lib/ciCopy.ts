@@ -17,4 +17,9 @@ export const CI_FROM_SITE = {
   /** step 2, after the keep-CI pick */
   linkPending: (host: string) => `รับลิงก์แล้ว · ทีมจะเก็บสี ฟอนต์ และโลโก้จาก ${host} ให้เอง ไม่ต้องเตรียมไฟล์เพิ่ม`,
   linkFound: (host: string) => `พบสีและฟอนต์จาก ${host} แล้ว · ดูได้ในหน้าสรุป ทีมจะตรวจอีกครั้ง`,
+  // ── not read yet: one small card at the end of the summary (18 Dec 2026; it stood in place
+  // of the สี / ตัวอักษร sections and pushed the real content down) ──
+  pendingTitle: (color: boolean, font: boolean) => (color && font ? "สีและฟอนต์จากเว็บไซต์เดิม" : color ? "สีจากเว็บไซต์เดิม" : "ฟอนต์จากเว็บไซต์เดิม"),
+  pendingBody: (color: boolean, font: boolean, s?: string) =>
+    `ทีมจะเก็บ${color && font ? "สีและฟอนต์" : color ? "ค่าสี" : "ฟอนต์"}จาก ${site(s)} มาเติมให้ตอนคุยรายละเอียด · มีไฟล์ CI หรือคู่มือ ส่งให้ทีมภายหลังได้`,
 };

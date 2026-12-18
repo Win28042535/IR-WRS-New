@@ -1,7 +1,7 @@
 "use client";
 // ── Structure step: pick + order homepage sections (production WRS #story DNA) ──────
 //   recommendation — first visit fills the outline with the top recommended sections (≤5);
-//                         a note says so, with "↺ คืนค่า" once they edit it
+//                         a note says so, with "↺ กลับเป็นค่าแนะนำ" once they edit it
 //   sources (left)     — "แนะนำสำหรับคุณ" (the top picks, no extra tag) then "เพิ่มได้"; the
 //                         "+" disc turns into the black rank number once the section is in
 //   outline (right)    — "หน้าแรก · เรียงจากบนลงล่าง" n/max: dashed empty slots, filled rows (bold,
@@ -312,7 +312,7 @@ export function StructureBuilder({ draft, updateDraft }: { draft: Requirement; u
             {!isRecommended && recList.length > 0 && (
               <button type="button" onClick={resetToRec}
                 className="inline-flex h-11 items-center rounded-full bg-white px-3 text-caption font-semibold text-ir-t1 transition-colors hover:bg-ir-accent focus-ring">
-                ↺ คืนค่า
+                ↺ กลับเป็นค่าแนะนำ
               </button>
             )}
             {SHOW_CLEAR_ALL && optional.length > 0 && (

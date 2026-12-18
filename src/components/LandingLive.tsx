@@ -122,9 +122,9 @@ export function LandingLive() {
         </a>
         <div className="nb-links invisible" aria-hidden="true" />
         <div className="nb-end">
-          {/* user test round 2: a second start button up here made people unsure which to press,
-              so it shows only when there is work to go back to */}
-          {flow.inProgress && <button type="button" className="btn btn-ink btn-sm" onClick={start}>{label}</button>}
+          {/* No start / resume button up here (18 Dec 2026): with work saved it was a second
+              "ทำต่อ" beside the hero's, and people weren't sure which to press. The hero's button
+              is the only one; the page is one screen, so it is always in view. */}
         </div>
       </nav>
       <header className="hero hero-only" id="hero">
