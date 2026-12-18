@@ -30,7 +30,7 @@ const CFG = {
   // ตรงกับ 8 หน้าในระบบ (FLOW_STEPS ใน src/lib/data.ts)
   stages: ['1 ทำความเข้าใจ', '2 สีและฟอนต์ของแบรนด์', '3 กลุ่มเป้าหมาย', '4 กำหนดเป้าหมาย',
     '5 สำรวจแนวทาง', '6 จัดข้อมูลบนหน้าหลัก', '7 เพิ่มเติมแรงบันดาลใจ', '8 ส่งมอบ', 'ไม่มี ผ่านได้ทุกหน้า'],
-  minCompanies: 3, // ทดสอบรอบ 2 มีผู้ทดสอบ 3 บริษัท (เดิม 5)
+  minCompanies: 5, // ต่ำกว่านี้แสดงเป็นผลนำร่อง ไม่ให้เกรด (ทดสอบรอบ 2 มี 3 บริษัท)
   navy: '#1F3A5F',
   input: '#FFF4CC',
   soft: '#EEF3F8',
@@ -344,7 +344,7 @@ function buildKpiSheet(book) {
 }
 
 function gradeFormula(cell, countCell) {
-  return '=IF(' + cell + '="","",IF(' + (countCell || '$B$6') + '<' + CFG.minCompanies + ',"ยังไม่ให้เกรด (ตอบไม่ถึง ' + CFG.minCompanies +
+  return '=IF(' + cell + '="","",IF(' + (countCell || '$B$6') + '<' + CFG.minCompanies + ',"ผลนำร่อง "&' + (countCell || '$B$6') + '&" บริษัท · ยังไม่ให้เกรด (ต้องมี ' + CFG.minCompanies +
     ' บริษัท)",IFS(' + cell + '>=85,"A",' + cell + '>=70,"B",' + cell + '>=55,"C",TRUE,"D")))';
 }
 
@@ -1282,12 +1282,13 @@ function addGuide(book) {
   k.getRange('M5:M7').setNumberFormat('0.00');
   k.getRange('L5:L6').setFontWeight('bold');
   k.getRange('N5:N7').setHorizontalAlignment('center');
-  k.getRange('L8').setValue('ส่วน A อยู่แถว 8 · ส่วน B แถว 32 · ส่วน C แถว 54').setFontColor('#5F6B7A');
+  k.getRange('L8').setValue('ส่วน A อยู่แถว 8 · ส่วน B แถว 32 · ส่วน C แถว 54 · รายบริษัท L11').setFontColor('#5F6B7A');
   k.getRange('L4:N7').setBorder(true, true, true, true, true, true, '#C9D3DE', SpreadsheetApp.BorderStyle.SOLID);
   const rules = k.getConditionalFormatRules().filter(r => r.getRanges().every(x => x.getColumn() < 12));
   [['A', '#D9EAD3'], ['B', '#DDEBF7'], ['C', '#FFF2CC'], ['D', '#F4CCCC']].forEach(x => rules.push(
-    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(x[0]).setBackground(x[1]).setRanges([k.getRange('N5:N6')]).build()));
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(x[0]).setBackground(x[1]).setRanges([k.getRange('N5:N6'), k.getRange('N13:N' + (12 + CFG.rows))]).build()));
   k.setConditionalFormatRules(rules);
+  addCompanyScores(k);
   k.setColumnWidth(11, 24);
   k.setColumnWidth(12, 200);
   k.setColumnWidth(13, 90);
@@ -1562,4 +1563,45 @@ function applyRound2() {
     if (hit(v[i][0], v[i][1])) { sh.deleteRow(i + 1); log.push('คำตอบภายใน: ลบแถว ' + v[i][1]); }
   }
   Logger.log(log.join('\n') + '\nเกรดส่วน A: ' + k.getRange('B20').getDisplayValue() + ' ' + k.getRange('C20').getDisplayValue());
+}
+
+// คะแนนส่วน A รายบริษัท (KPI L11:N212) ใช้เป้าหมายและน้ำหนักเดียวกับตาราง KPI ส่วน A
+// ช่วยดูว่าเกรดรวมมาจากบริษัทไหน โดยเฉพาะตอนผู้ตอบยังน้อย (ผลนำร่อง)
+function addCompanyScores(k) {
+  const co = "'" + CFG.companySheet + "'!";
+  const last = CFG.rows + 1;
+  const end = 12 + CFG.rows;
+  const rng = x => co + x + '2:' + x + last;
+  // คอลัมน์ในแท็บรายบริษัท คู่กับแถวของข้อนั้นในตาราง KPI
+  const map = [['C', 10], ['D', 11], ['E', 12], ['F', 13], ['H', 14], ['I', 15], ['J', 16]];
+  const pts = map.map(([x, r]) => 'IF(' + rng(x) + '="",0,IF(' + rng(x) + '<0,0,IF(' + rng(x) + '/$D$' + r + '>1,100,' +
+    rng(x) + '/$D$' + r + '*100)))*$F$' + r).join('+');
+  const wts = map.map(([x, r]) => 'IF(' + rng(x) + '="",0,$F$' + r + ')').join('+');
+  k.getRange('L11:N' + end).clear();
+  k.getRange('L11').setValue('คะแนนส่วน A รายบริษัท (ผลนำร่อง ดูประกอบเกรดรวม)').setFontWeight('bold');
+  k.getRange('L12:N12').setValues([['บริษัท', 'คะแนน', 'เกรด (ถ้าคิดบริษัทเดียว)']]);
+  styleHeader(k.getRange('L12:N12'));
+  k.getRange('L13').setFormula('=IFERROR(FILTER({' + rng('A') + ',ARRAYFORMULA(IFERROR((' + pts + ')/(' + wts + '),""))},' +
+    rng('A') + '<>""),"")');
+  const m = 'M13:M' + end;
+  k.getRange('N13').setFormula('=ARRAYFORMULA(IF(' + m + '="","",IF(' + m + '>=85,"A",IF(' + m + '>=70,"B",IF(' + m +
+    '>=55,"C","D")))))');
+  k.getRange(m).setNumberFormat('0.00');
+  k.getRange('N13:N' + end).setHorizontalAlignment('center');
+}
+
+// มุมมองผลนำร่อง: เกรดรวมกลับไปใช้เกณฑ์ CFG.minCompanies (5 บริษัท) ระหว่างนี้แสดงคะแนนเป็นผลนำร่อง
+// และเพิ่มตารางคะแนนรายบริษัทในแท็บ KPI รันซ้ำได้
+function showPilot() {
+  const book = SpreadsheetApp.openById(TEST_SHEET_ID);
+  const k = book.getSheetByName(CFG.kpiSheet);
+  const used = k.getRange('L11:N' + (12 + CFG.rows)).getValues().some(r => r.some(v => v !== ''));
+  if (used && k.getRange('L12').getValue() !== 'บริษัท') throw new Error('KPI L11:N มีข้อมูลอื่นอยู่ ไม่เขียนทับ');
+  k.getRange('C20').setFormula(gradeFormula('B20'));
+  k.getRange('C52').setFormula(gradeFormula('B52', '$B$33'));
+  addGuide(book); // หมายเหตุเกณฑ์, กล่องสรุป และตารางรายบริษัท
+  SpreadsheetApp.flush();
+  const rows = k.getRange('L13:N20').getDisplayValues().filter(r => r[0] !== '');
+  Logger.log('ส่วน A: ' + k.getRange('B20').getDisplayValue() + ' · ' + k.getRange('C20').getDisplayValue() + '\n' +
+    rows.map(r => r.join(' ')).join('\n'));
 }
