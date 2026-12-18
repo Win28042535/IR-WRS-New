@@ -84,14 +84,20 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
     d.inspiration.files ? `${d.inspiration.files} ไฟล์` : "",
   ].filter(Boolean).join(" · ");
 
+  // chapters are numbered as shown: a colour or font section still to come from their
+  // website is left out and said once in a small card at the end
+  let chapterNo = 0;
+  const num = () => String(++chapterNo).padStart(2, "0");
+  const pending = d.ownPending || d.fontPending;
+
   return (
     <section aria-label="ภาพรวมผลลัพธ์" className="cursor-default overflow-clip rounded-sm bg-[#FBFAF6] text-[#2B2A26] ring-1 ring-black/[0.06]">
-      {/* cover — layered, not one flat block (19 Nov 2026): a diagonal from the main colour
-          to a lighter shade, a soft accent glow top right, and a faint grid with a rising
+      {/* cover — layered, not one flat block (19 Nov 2026): a pale green diagonal
+          under the type, the main green rising from the bottom right (18 Dec 2026), and a faint grid with a rising
           line on the right (investor data) under the type. The PDF / PNG draws the same. */}
       {view === "doc" && (
       <div className="relative isolate overflow-hidden px-6 pb-7 pt-6 md:px-10 md:pb-9 md:pt-8"
-        style={{ color: d.moodInk, background: `radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, ${coverGlow} 30%, transparent), transparent 60%), linear-gradient(135deg, ${d.cover}, ${d.coverEnd})` }}>
+        style={{ color: d.moodInk, background: `radial-gradient(120% 150% at 100% 100%, ${coverGlow} 0%, color-mix(in srgb, ${coverGlow} 55%, transparent) 30%, transparent 62%), linear-gradient(135deg, ${d.cover}, ${d.coverEnd})` }}>
         <CoverWatermark accent={d.coverLine} />
         {/* their logo, on a white chip so a dark or transparent logo still shows; above the
             text on a phone, beside it from sm up (a float squeezed the kicker into two lines) */}
@@ -130,7 +136,7 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
           headline={headline(titleLong ? "clamp(24px, 4.4cqw, 36px)" : "clamp(28px, 5.6cqw, 46px)", "mt-1.5")} />
       ) : (
       <div className="px-6 md:px-10">
-        <Chapter n="01" title="คำตอบของคุณ">
+        <Chapter n={num()} title="คำตอบของคุณ">
           {d.answers.length ? (
             <dl className="divide-y divide-black/[0.07]">
               {/* the question muted, the answer strong under it (28 Nov 2026) */}
@@ -147,10 +153,8 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
           ) : <p className="text-body text-[#8A8578]">ยังไม่ได้ตอบคำถามสำรวจแนวทาง</p>}
         </Chapter>
 
-        <Chapter n="02" title="สี">
-          {d.ownPending ? (
-            <p className="text-lead leading-relaxed"><span className="font-semibold">{CI_FROM_SITE.colorTitle}</span> <span className="text-[#6F6A5E]">· {CI_FROM_SITE.colorBody(d.ciSite)}</span></p>
-          ) : (
+        {!d.ownPending && (
+        <Chapter n={num()} title="สี">
             <>
               <div className="grid grid-cols-3">
                 {d.swatches.map((s) => (
@@ -163,15 +167,13 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
               </div>
               <p className="mt-3 text-small text-[#8A8578]">{d.colorSource}</p>
             </>
-          )}
           {d.ciAssets && <p className="mt-2 text-small"><span className="text-[#8A8578]">CI ที่แนบ · </span>{d.ciAssets} <span className="text-[#8A8578]">· ส่วนที่ไม่ได้แนบ ทีมเสนอให้</span></p>}
           {d.ciNote && <p className="mt-2 text-small"><span className="text-[#8A8578]">หมายเหตุ · </span>{d.ciNote}</p>}
         </Chapter>
+        )}
 
-        <Chapter n="03" title="ตัวอักษร">
-          {d.fontPending ? (
-            <p className="text-lead leading-relaxed"><span className="font-semibold">{CI_FROM_SITE.fontTitle}</span> <span className="text-[#6F6A5E]">· {CI_FROM_SITE.fontBody(d.ciSite)}</span></p>
-          ) : (
+        {!d.fontPending && (
+        <Chapter n={num()} title="ตัวอักษร">
             <>
               <p className="font-bold leading-tight" style={{ ...head, fontSize: "clamp(32px, 6vw, 48px)" }}>{d.fontName}</p>
               {/* sample text, labelled so it isn't read as content (user test SCGP) */}
@@ -181,11 +183,11 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
               <p className="mt-2 text-small text-[#8A8578]">{d.foundFontNote ?? "ฟอนต์ตัวอย่างที่เข้ากับแนวทาง · สรุปอีกครั้งเมื่อคุยรายละเอียด"}</p>
               {d.fontInterest && <p className="mt-2 text-body"><span className="text-[#8A8578]">ลูกค้าสนใจ · </span><span className="font-semibold">{d.fontInterest}</span></p>}
             </>
-          )}
         </Chapter>
+        )}
 
         {d.shots.length > 0 && (
-          <Chapter n="04" title="แนวภาพ">
+          <Chapter n={num()} title="แนวภาพ">
             {d.visualMood && <p className="mb-4 text-body leading-relaxed text-[#4A473F]">{d.visualMood}</p>}
             {/* photos without captions: a caption per photo read as a promise of that exact shot (user test CBG) */}
             {/* labelled as samples so they don't read as something to click or pick (user test AOT) */}
@@ -202,7 +204,7 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
           </Chapter>
         )}
 
-        <Chapter n={d.shots.length ? "05" : "04"} title="หน้าหลัก">
+        <Chapter n={num()} title="หน้าหลัก">
           {d.sections.length ? (
             <ol className="grid gap-x-8 sm:grid-cols-2">
               {d.sections.map((name, i) => (
@@ -220,6 +222,17 @@ export function ProjectOverview({ draft, view = "doc" }: { draft: any; view?: Sh
             </p>
           )}
         </Chapter>
+
+        {pending && (
+          <div role="note" className="mb-6 flex gap-3 rounded-md bg-black/[0.04] px-4 py-3.5">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-4 shrink-0 text-[#8A8578]"><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></svg>
+            <div className="min-w-0 text-small leading-relaxed">
+              <p className="font-semibold">{CI_FROM_SITE.pendingTitle(d.ownPending, d.fontPending)}</p>
+              <p className="text-[#6F6A5E]">{CI_FROM_SITE.pendingBody(d.ownPending, d.fontPending, d.ciSite)}</p>
+              {d.ownPending && d.ciNote && <p className="mt-1 text-[#6F6A5E]">หมายเหตุ · {d.ciNote}</p>}
+            </div>
+          </div>
+        )}
 
         <p className="border-t border-black/[0.08] py-5 text-small text-[#8A8578]">
           เอกสารสรุปแนวทางจากคำตอบของคุณ ไม่ใช่งานออกแบบจริง · ทีม IR Plus จะคุยรายละเอียดกับคุณอีกครั้ง

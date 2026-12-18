@@ -26,7 +26,7 @@ import type { SheetView } from "@/lib/moodboardExport";
 import { ProjectOverview } from "@/components/ProjectOverview";
 import { CI_FROM_SITE } from "@/lib/ciCopy";
 import { withCiCase, CI_SAMPLE, type CiCase } from "@/lib/ciPreview";
-import { useCiDemoCase, ciDemoCase } from "@/lib/ciDemo";
+import { useCiDemoCase, ciDemoCase, setCiDemoCase } from "@/lib/ciDemo";
 import { PageLoader, Spinner } from "@/components/Loader";
 import AIJourneyGuide from "@/components/AIJourneyGuide";
 import { IrisFlowGuide, IrisHelpButton } from "@/components/IrisGuide";
@@ -568,6 +568,12 @@ function SBrand({ go, draft, updateDraft }: any) {
   const [askLink] = useState(!siteHost);
   const ciList: ReferenceItem[] = draft.ciAssets ?? [];
   const setCiList = (next: ReferenceItem[]) => updateDraft({ ciAssets: next });
+  // A new CI needs at least one picture or file of it (logo, colours, CI guide), 18 Dec 2026:
+  // without one the team had nothing to start from. Links don't count.
+  const nudge = useNudge();
+  const ciFiles = ciList.filter(isFileItem).length;
+  const needsFile = !keepCi && ciFiles === 0;
+  const fileErr = nudge.field === "ci-files-field" && needsFile;
   const choices = [
     { id: "yes", label: "ใช้ CI เดิม", Icon: IconPalette,
       desc: siteHost ? `ใช้สี ฟอนต์ และโลโก้แบบเดิมจากเว็บไซต์ปัจจุบัน · ${siteHost}` : "ใส่ลิงก์เว็บไซต์ปัจจุบันด้านบนก่อน จึงเลือกข้อนี้ได้" },
@@ -625,8 +631,13 @@ function SBrand({ go, draft, updateDraft }: any) {
         <div data-iris="ci-extra" className="space-y-8">
           {!keepCi && (
             <>
+              {/* the file comes first and is required; what CI means, in one line, above it */}
+              <div id="ci-files-field">
+                <p className="mb-3 text-sm leading-6 text-ir-t2">CI คือโลโก้ สี และฟอนต์ขององค์กร แนบโลโก้หรือชุดสีอย่างน้อย 1 รูป ส่วนที่ไม่ได้แนบ ทีมจะเสนอให้</p>
+                <FileField label="โลโก้หรือชุดสี" optional={false} items={ciList} onChange={setCiList} />
+                {fileErr && <FieldError>แนบโลโก้หรือชุดสีอย่างน้อย 1 รูป (PNG, JPG, WEBP หรือ PDF)</FieldError>}
+              </div>
               <LinkField label="แนบลิงก์" optional placeholder="วางลิงก์ เช่น โลโก้ คู่มือ หรือ Google Drive" items={ciList} onChange={setCiList} />
-              <FileField label="รูปหรือไฟล์" optional items={ciList} onChange={setCiList} />
             </>
           )}
           <div data-iris="ci-note">
@@ -641,7 +652,7 @@ function SBrand({ go, draft, updateDraft }: any) {
         </div>
       </div>
 
-      <StepNav onBack={() => go(1)} next={<NextButton onClick={() => go(3)}>ถัดไป</NextButton>} />
+      <StepNav onBack={() => go(1)} next={<NextButton onClick={() => go(3)} blocked={needsFile} onBlocked={(b) => nudge.nudge("ci-files-field", b)}>ถัดไป</NextButton>} />
     </>
   );
 }
@@ -2612,7 +2623,21 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
               <p className="text-balance text-body font-semibold text-white">สรุปผลจากคำตอบ<span className="whitespace-nowrap">ของคุณ</span></p>
               <p className="hidden text-caption text-white/55 min-[819px]:block">รวบรวมจากคำตอบทั้ง {FLOW_STEPS.length - 1} ขั้นก่อนหน้า</p>
             </div>
-            <div className="flex w-full items-center justify-between gap-2 min-[819px]:w-auto min-[819px]:grow">
+            <div className="flex w-full items-center justify-between gap-3 min-[819px]:w-auto min-[819px]:grow min-[819px]:justify-end">
+              {/* demo switch (18 Dec 2026): off = their site's colours + font couldn't be read
+                  (the demo's start), on = they were read. Only with "ใช้ CI เดิม"; same setting as ?ci=fail / ?ci=ok,
+                  so the PDF / PNG and the page after sending match. */}
+              {keepCi && (
+                <label className="inline-flex cursor-pointer items-center gap-2.5 text-caption font-medium text-white/80">
+                  <span className="relative inline-flex">
+                    <input type="checkbox" role="switch" className="peer sr-only" checked={ciCase === "found"}
+                      onChange={(e) => setCiDemoCase(e.target.checked ? "found" : "pending")} />
+                    <span aria-hidden="true" className="h-6 w-10 rounded-full bg-white/20 transition-colors peer-checked:bg-ir-accent peer-focus-visible:ring-2 peer-focus-visible:ring-ir-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-ir-dark" />
+                    <span aria-hidden="true" className="absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4" />
+                  </span>
+                  <span>ตัวอย่าง: ดึงสี/ฟอนต์ได้</span>
+                </label>
+              )}
               {/* round-2 follow-up: the document only, no เอกสาร / Moodboard switch */}
               <SaveSheetMenu source={shown} />
             </div>

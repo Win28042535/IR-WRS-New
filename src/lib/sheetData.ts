@@ -39,11 +39,39 @@ function namedPalette(dir: any): { hex: string; name: string; main: boolean }[] 
   }));
 }
 
-/** cover band of the summary, screen and PDF / PNG alike: the system's main green
- *  (Primary 500), shading to Primary 600; dark text on it (18 Dec 2026, was Neutral 800) */
-export const COVER_BAND = "#D7E027";
-export const COVER_BAND_END = "#BCC416";
+/** cover band of the summary, screen and PDF / PNG alike (18 Dec 2026, was Neutral 800).
+ *  The full green behind the text glared and the text sank into it, so the band is a pale
+ *  green (Primary 50 → 100) under the type and the main green (Primary 500) rises from the
+ *  bottom-right corner, behind the chart line (Primary 800), about a third of the band. */
+export const COVER_BAND = "#FAFBE8";
+export const COVER_BAND_END = "#EEF4C2";
+export const COVER_GREEN = "#D7E027";
+export const COVER_LINE_INK = "#6E7800";
 export const COVER_INK = "#171A15";
+
+function mix(a: string, b: string, t: number) {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+/** The cover in the company's main colour (18 Dec 2026): read from their site, or the
+ *  palette of the direction. Same build as the green: a light tint of it under the type
+ *  (12 → 28%), the colour rising from the bottom right (about 68%, so a dark navy or red
+ *  doesn't swallow the text) and the chart line in the colour itself (no top bar: dropped
+ *  18 Dec 2026, the tint alone carries the brand). A light
+ *  main colour (yellow, sky) washes out as a tint: it rises at full strength instead, and
+ *  the line is drawn a shade darker so it still shows. The ink stays dark. */
+export function coverColours(primary: string) {
+  if (!/^#[0-9a-f]{6}$/i.test(primary)) return null;
+  const light = isLightHex(primary);
+  return {
+    cover: mix("#FFFFFF", primary, 0.12),
+    coverEnd: mix("#FFFFFF", primary, 0.28),
+    coverGlow: light ? primary.toUpperCase() : mix("#FFFFFF", primary, 0.68),
+    coverLine: light ? mix(primary, "#000000", 0.45) : primary.toUpperCase(),
+  };
+}
 
 const NEUTRAL_RAMP = ["#F5F5F5", "#D9DBDE", "#B4B7BD", "#8A8F99", "#5A5F6B", "#33383F", "#151823"];
 
@@ -162,14 +190,10 @@ export function sheetData(draft: any): SheetData {
     // three colours only — main, accent, background; text/muted greys add nothing here
     swatches: c.paletteRoles.slice(0, 3).map((r) => ({ hex: r.hex, role: SHEET_ROLE_TH[r.role] ?? r.role, use: r.use })),
     primary: c.primary,
-    // the cover band is the system's green, not their colour (user test round 2: CBG, AOT
-    // asked for a neutral band; 18 Dec 2026 the team chose the main green instead)
-    cover: COVER_BAND,
-    coverEnd: COVER_BAND_END,
-    // a white glow top right and the watermark line in the ink: a client colour on the
-    // green read muddy
-    coverGlow: "#FFFFFF",
-    coverLine: COVER_INK,
+    // the cover: the company's main colour once it is known (read from their site, or the
+    // direction's palette); the system's green while their colours are still to come
+    // (round 2: CBG, AOT asked for a calm band; 18 Dec 2026 the main green, then this)
+    ...((!c.ownPending && coverColours(c.primary)) || { cover: COVER_BAND, coverEnd: COVER_BAND_END, coverGlow: COVER_GREEN, coverLine: COVER_LINE_INK }),
     moodInk: COVER_INK,
     coverBg: c.moodBg,
     inspiration: {

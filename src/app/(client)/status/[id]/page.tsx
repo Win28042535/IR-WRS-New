@@ -10,7 +10,7 @@ import { LumaChip } from "@/components/AIMascot";
 import { PageLoader } from "@/components/Loader";
 import { CONTACT_DAYS } from "@/lib/data";
 import { BackToTop } from "@/components/BackToTop";
-import { SaveSheetButton, ShareSheetButton } from "@/components/SaveSheetButton";
+import { SaveSheetButton, ShareSheetButton, SaveFileCard } from "@/components/SaveSheetButton";
 import { ProjectOverview } from "@/components/ProjectOverview";
 
 // The page after sending: the sent summary (read only) with a popup on top — title, thanks
@@ -244,20 +244,14 @@ function SentDialog({ req, frozen, onClose }: { req: any; frozen: boolean; onClo
           </p>
         </div>
 
-        {/* plain information, no box: a bordered pill read as a field or a button */}
-        <div className="rise-in mt-8 border-y border-ir-border-soft py-4 text-center" style={rise(340)}>
-          <p className="flex flex-wrap items-baseline justify-center gap-x-2 text-body">
-            <span className="text-ir-t3">เลขอ้างอิง</span>
-            <RefPill id={req.id} />
-          </p>
+        {/* the summary as a file card (18 Dec 2026): PDF / PNG, then "บันทึก" (the deliver
+            step's word). Under it, the bottom row: "แชร์" a plain secondary button bottom
+            left, "เสร็จสิ้น" the one main button bottom right */}
+        <div className="rise-in no-print mt-5" style={rise(420)}>
+          <SaveFileCard source={req} refNo={req.id} />
         </div>
-
-        {/* share / download kept quiet; "เสร็จสิ้น" is the one main button */}
-        <div className="rise-in no-print mt-4 flex items-center justify-center gap-2" style={rise(420)}>
-          <ShareSheetButton source={req} refNo={req.id} quiet />
-          <SaveSheetButton source={req} kind="pdf" refNo={req.id} view="doc" text="ดาวน์โหลด" quiet />
-        </div>
-        <div className="rise-in no-print mt-5 flex justify-center" style={rise(500)}>
+        <div className="rise-in no-print mt-5 flex items-center justify-between gap-2" style={rise(480)}>
+          <ShareSheetButton source={req} refNo={req.id} quiet="ghost" />
           <FinishLink />
         </div>
       </div>
@@ -265,10 +259,6 @@ function SentDialog({ req, frozen, onClose }: { req: any; frozen: boolean; onClo
   );
 }
 
-function RefPill({ id }: { id: string }) {
-  // round-2 follow-up: shown as text only, no copy button and no field-like box
-  return <span className="select-all font-mono font-semibold tracking-wide text-ir-t1">{id}</span>;
-}
 
 function Field({ k, v, accent }: { k: string; v: string; accent?: boolean }) {
   return (

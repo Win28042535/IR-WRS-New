@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type ReactNode, type SVGProps } from "react";
 import { createPortal } from "react-dom";
 import type { ReferenceItem } from "@/lib/types";
+import { RequiredMark } from "@/components/ui";
 
 export const LINKS_MAX = 8;
 export const FILES_MAX = 20;
@@ -101,7 +102,7 @@ function FieldLabel({ label, optional }: { label: string; optional?: boolean }) 
   return (
     <p className="text-caption font-semibold text-ir-t2">
       {label}
-      {optional && <span className="ml-1.5 whitespace-nowrap font-normal text-ir-disabled">(ไม่บังคับ)</span>}
+      {optional ? <span className="ml-1.5 whitespace-nowrap font-normal text-ir-disabled">(ไม่บังคับ)</span> : <RequiredMark />}
     </p>
   );
 }
