@@ -239,13 +239,6 @@ export function SaveFileCard({ source, refNo }: { source: any; refNo?: string })
         ) : failed ? null : <Spinner size={18} />}
       </div>
       <div className="min-w-0 self-center sm:self-start">
-        {/* the reference number belongs to this summary, so it heads the card: small and
-            grey, under the file name in weight */}
-        {refNo && (
-          <p className="mb-1 text-caption text-ir-t3">
-            เลขอ้างอิง <span className="select-all font-mono font-semibold tracking-wide text-ir-t2">{refNo}</span>
-          </p>
-        )}
         {/* the name breaks only after a dash, never inside the date */}
         <p className="line-clamp-2 text-[17px] font-semibold leading-snug text-ir-t1 sm:text-[18px]">
           {files ? name.split("-").map((part, i, all) => <Fragment key={i}>{part}{i < all.length - 1 && <>-<wbr /></>}</Fragment>) : failed ? "เตรียมไฟล์ไม่สำเร็จ" : "กำลังเตรียมไฟล์…"}

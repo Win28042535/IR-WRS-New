@@ -244,6 +244,19 @@ function SentDialog({ req, frozen, onClose }: { req: any; frozen: boolean; onClo
           </p>
         </div>
 
+        {/* the reference number as a soft note (18 Dec 2026), the same build as the summary's
+            "not read yet" card: grey fill, no rules. It says what the number is for, so it
+            reads as something to keep, not a stray code */}
+        <div role="note" className="rise-in mt-7 flex gap-3 rounded-md bg-black/[0.04] px-4 py-3.5 text-left" style={rise(340)}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="mt-[3px] size-4 shrink-0 text-ir-t3"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>
+          <div className="min-w-0 text-small leading-relaxed">
+            <p className="font-semibold text-ir-t1">
+              เลขอ้างอิง <span className="select-all whitespace-nowrap font-mono tracking-wide">{req.id}</span>
+            </p>
+            <p className="text-ir-t3">เก็บเลขนี้ไว้ สำหรับใช้แจ้งทีม IR Plus <span className="whitespace-nowrap">เมื่อติดต่อสอบถาม</span>หรือ<span className="whitespace-nowrap">ติดตามความคืบหน้าด้วย</span></p>
+          </div>
+        </div>
+
         {/* the summary as a file card (18 Dec 2026): PDF / PNG, then "บันทึก" (the deliver
             step's word). Under it, the bottom row: "แชร์" a plain secondary button bottom
             left, "เสร็จสิ้น" the one main button bottom right */}
