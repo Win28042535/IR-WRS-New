@@ -295,14 +295,14 @@ export function StructureBuilder({ draft, updateDraft }: { draft: Requirement; u
             <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ir-accent text-body text-ir-on-accent shadow-[0_0_0_6px_rgba(215,224,39,0.14)]">✦</span>
             <div className="min-w-0 flex-1">
               <p className="text-lead font-semibold leading-snug">
-                {isRecommended ? "หน้าหลักที่ AI จัดให้คุณ" : optional.length === 0 ? "หน้าหลักของคุณ (ยังว่าง)" : "หน้าหลักของคุณ · ปรับจากที่ AI จัดให้"}
+                <ThaiWords text={isRecommended ? "หน้าหลักที่ AI จัดให้คุณ" : optional.length === 0 ? "หน้าหลักของคุณ (ยังว่าง)" : "หน้าหลักของคุณ · ปรับจากที่ AI จัดให้"} />
               </p>
               <p className="mt-0.5 text-small leading-snug text-white/70">
-                {isRecommended
+                <ThaiWords text={isRecommended
                   ? "เรียงตามลำดับที่เว็บ IR ส่วนใหญ่ใช้ เห็นด้วยกด “ใช้หน้าหลักนี้” ได้เลย"
                   : optional.length === 0
                     ? `เลือกจากรายการ “เพิ่มส่วนอื่น” อย่างน้อย ${MIN_OPT} ส่วน`
-                    : "เรียงจากบนลงล่าง · ลากที่ ⋮⋮ เพื่อสลับลำดับ"}
+                    : "เรียงจากบนลงล่าง · ลากที่ ⋮⋮ เพื่อสลับลำดับ"} />
               </p>
             </div>
           </div>
@@ -333,7 +333,7 @@ export function StructureBuilder({ draft, updateDraft }: { draft: Requirement; u
                 return (
                   <li key="next-slot" ref={(el) => { slotRefs.current[i] = el; }} className="flex min-h-11 items-center gap-2 rounded-md border border-dashed border-white/25 px-2 text-small text-white/60">
                     <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-dashed border-white/35 text-caption">+</span>
-                    {optional.length === 0 ? "ยังไม่มีส่วน · เลือกจากรายการ “เพิ่มส่วนอื่น”" : "เพิ่มส่วนอื่นได้จากรายการ “เพิ่มส่วนอื่น”"}
+                    <span className="min-w-0"><ThaiWords text={optional.length === 0 ? "ยังไม่มีส่วน · เลือกจากรายการ “เพิ่มส่วนอื่น”" : "เพิ่มส่วนอื่นได้จากรายการ “เพิ่มส่วนอื่น”"} /></span>
                   </li>
                 );
               }
@@ -412,9 +412,9 @@ export function StructureBuilder({ draft, updateDraft }: { draft: Requirement; u
             A removed AI pick comes back here with its "✦ AI แนะนำ" tag. */}
         <div data-iris="section-board" className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
           <div className="px-1 pb-1">
-            <p className="text-lead font-semibold text-ir-t1">เพิ่มส่วนอื่นในหน้าหลัก <span className="text-body font-normal text-ir-t3">(ถ้าต้องการ)</span></p>
+            <p className="text-lead font-semibold text-ir-t1"><ThaiWords text="เพิ่มส่วนอื่นในหน้าหลัก" /> <span className="text-body font-normal text-ir-t3">(ถ้าต้องการ)</span></p>
             <p className="mt-0.5 text-small text-ir-t2">
-              {full ? `ครบ ${MAX_OPT} ส่วนแล้ว · เอาส่วนอื่นออกจากหน้าหลักก่อน ถ้าต้องการเปลี่ยน` : `กด “เพิ่ม” ได้สูงสุด ${MAX_OPT} ส่วน`}
+              <ThaiWords text={full ? `ครบ ${MAX_OPT} ส่วนแล้ว · เอาส่วนอื่นออกจากหน้าหลักก่อน ถ้าต้องการเปลี่ยน` : `กด “เพิ่ม” ได้สูงสุด ${MAX_OPT} ส่วน`} />
             </p>
           </div>
           {addable.length === 0 && <p className="px-1 text-small text-ir-t3">ใส่ครบทุกส่วนแล้ว</p>}

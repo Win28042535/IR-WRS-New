@@ -13,6 +13,10 @@ const COMPOUNDS = [
   "ความโปร่งใส", "ผู้ถือหุ้น", "หมวดหมู่", "ศักยภาพ", "มาตรฐาน", "ดิจิทัล", "ปรับตัว", "จดจำ",
   "เรื่องราว", "ข้อมูล", "องค์กร", "ธุรกิจ", "สังคม", "การรับรู้", "แบรนด์", "สื่อสาร",
   "พื้นที่ว่าง", "โดดเด่น", "เคลื่อนไหว", "นักวิเคราะห์", "ผู้กำกับดูแล", "สถาบัน", "รายย่อย", "เป้าหมาย", "งบการเงิน", "การเงิน",
+  // UI words split on phones (responsive audit, 18 Dec 2026: "หน้า|หลัก", "อย่าง|น้อย", "ส่วน|อื่น")
+  "หน้าหลัก", "อย่างน้อย", "ส่วนอื่น", "เพิ่มส่วนอื่น", "เว็บไซต์", "แนวทาง", "แรงบันดาลใจ", "เพิ่มเติม", "ช่องทาง",
+  "ติดต่อ", "กลุ่มเป้าหมาย", "ผู้ชม", "ทำความเข้าใจ", "ส่งมอบ", "ค่าแนะนำ", "ลำดับ", "รายการ",
+  "สูงสุด", "ต้องการ", "เลือกได้", "จัดให้", "ส่วนใหญ่", "ด้านบน", "ล่วงหน้า", "ความคืบหน้า",
 ];
 const SET = new Set(COMPOUNDS);
 const MAX_PARTS = 5;
@@ -34,5 +38,16 @@ export function thaiUnits(s: string): string[] {
     out.push(w.slice(i, i + take).join(""));
     i += take;
   }
-  return out;
+  // an opening quote or bracket goes with the word after it, a closing one with the word
+  // before, so a line never ends on “ or starts with ” (18 Dec 2026)
+  const glued: string[] = [];
+  let lead = "";
+  for (const u of out) {
+    if (/^[“‘(\["']+$/.test(u)) { lead += u; continue; }
+    if (/^[”’)\]"',.:;!?…]+$/.test(u) && glued.length && !lead) { glued[glued.length - 1] += u; continue; }
+    glued.push(lead + u);
+    lead = "";
+  }
+  if (lead) glued.push(lead);
+  return glued;
 }
