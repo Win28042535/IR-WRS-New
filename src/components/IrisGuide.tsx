@@ -136,8 +136,8 @@ const TIPS: Record<number, Tip[]> = {
     { target: '[data-iris="next"]', when: (c) => c.inspirationLinks || c.inspirationFiles, title: "ไปดูสรุป", body: "แนบครบแล้วกดไปต่อ สิ่งที่แนบจะอยู่ในสรุปที่ส่งให้ทีม" },
   ],
   8: [
-    { target: '[data-iris="summary-tabs"]', title: "แบบที่ 1: เอกสาร", body: "สรุปคำตอบทั้งหมดเป็นหน้าเอกสาร อ่านง่าย ส่งต่อให้ทีมในบริษัทดูได้" },
-    { target: '[data-iris="summary-tabs"]', title: "แบบที่ 2: Moodboard", body: "ดูสี ฟอนต์ และภาพรวมของเว็บไซต์ในหน้าเดียว บันทึกเป็น PDF หรือ PNG ได้" },
+    // one summary since the Moodboard view left (the "แบบที่ 1 / 2" tips were stale)
+    { target: '[data-iris="summary-tabs"]', title: "สรุปแนวทางเว็บไซต์ของคุณ", body: "รวมคำตอบ แนวภาพ หน้าหลัก สี และฟอนต์ไว้ในหน้าเดียว บันทึกเป็น PDF หรือ PNG ส่งต่อให้ทีมในบริษัทได้" },
     { target: '[data-iris="contact"]', title: "ใส่ช่องทางติดต่อแล้วส่ง", body: "กรอกชื่อ ตำแหน่ง และอีเมล แล้วกดส่ง ทีม IR Plus จะติดต่อกลับภายใน 3 วันทำการ" },
   ],
 };

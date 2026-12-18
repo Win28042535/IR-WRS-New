@@ -9,7 +9,7 @@ export function CiDemoBadge() {
   const ciCase = useCiDemoCase();
   if (ciCase !== "pending") return null;
   return (
-    <div className="no-print pointer-events-none fixed bottom-3 left-3 z-[10003] rounded-full bg-ir-dark/90 px-3 py-1.5 text-caption font-semibold text-white shadow-e2">
+    <div className="no-print pointer-events-none fixed bottom-[88px] left-3 z-[10003] rounded-full bg-ir-dark/90 px-3 py-1.5 text-caption font-semibold text-white shadow-e2">
       เดโม: ดึง CI ไม่ได้
     </div>
   );

@@ -468,7 +468,7 @@ export function StepNav({
   nextHint,
 }: {
   onBack: () => void;
-  backLabel?: string;
+  backLabel?: ReactNode;
   next: ReactNode;
   nextHint?: ReactNode;
 }) {

@@ -253,7 +253,7 @@ function SentDialog({ req, frozen, onClose }: { req: any; frozen: boolean; onClo
             <p className="font-semibold text-ir-t1">
               เลขอ้างอิง <span className="select-all whitespace-nowrap font-mono tracking-wide">{req.id}</span>
             </p>
-            <p className="text-ir-t3">เก็บเลขนี้ไว้ สำหรับใช้แจ้งทีม IR Plus <span className="whitespace-nowrap">เมื่อติดต่อสอบถาม</span>หรือ<span className="whitespace-nowrap">ติดตามความคืบหน้าด้วย</span></p>
+            <p className="text-ir-t3">เก็บเลขนี้ไว้ ใช้สำหรับแจ้งทีม IR Plus <span className="whitespace-nowrap">เมื่อต้องการสอบถาม</span>หรือ<span className="whitespace-nowrap">ติดตามความคืบหน้า</span></p>
           </div>
         </div>
 

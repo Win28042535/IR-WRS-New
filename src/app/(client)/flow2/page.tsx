@@ -141,7 +141,16 @@ export default function Flow2() {
     );
   }
 
-  const maxStep = Math.max(draft.maxFlowStep ?? draft.flowStep ?? 1, step);
+  // The step dots go no further than the first step with a required answer missing (18 Dec
+  // 2026): before, a dot could jump past "ใช้ CI ใหม่" with no file, which "ถัดไป" blocks.
+  // Same checks as each step's "ถัดไป".
+  const ciHost = siteHostOf(draft.website);
+  const gate =
+    !(draft.company?.trim() && draft.projectType) ? 1
+    : !(draft.hasCorporateIdentity === "yes" && ciHost) && !(draft.ciAssets ?? []).some(isFileItem) ? 2
+    : !draft.primaryAudience ? 3
+    : Infinity;
+  const maxStep = Math.min(Math.max(draft.maxFlowStep ?? draft.flowStep ?? 1, step), Math.max(gate, step));
 
   const go = (n: number) => {
     if (n === 8 && prevStep.current === 7) {
@@ -2670,12 +2679,12 @@ function S6Deliver({ go, draft, updateDraft, submit, addTimelineEntry, addNotebo
       </div>
 
       {SHOW_CONTACT_PANEL && (
-        <StepNav onBack={() => go(7)} backLabel="ย้อนกลับไปแก้ไข"
+        <StepNav onBack={() => go(7)} backLabel={<><span className="sm:hidden">ย้อนกลับ</span><span className="hidden sm:inline">ย้อนกลับไปแก้ไข</span></>}
           next={
             <NextButton accent blocked={REQUIRE_CONTACT && !contactComplete} onBlocked={doSubmit} disabled={submitting} onClick={doSubmit}>
               <span className="inline-flex items-center gap-2">
                 {submitting ? <Spinner size={16} /> : <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 21.7a.5.5 0 0 0 .9-.1l6.5-19a.5.5 0 0 0-.6-.6l-19 6.5a.5.5 0 0 0-.1.9l7.9 3.2a2 2 0 0 1 1.1 1.1z" /><path d="m21.9 2.1-10.9 10.9" /></svg>}
-                {submitting ? "กำลังส่ง..." : "ยืนยันและส่งให้ทีม IR Plus"}
+                {submitting ? "กำลังส่ง..." : <><span className="sm:hidden">ส่งให้ทีม IR Plus</span><span className="hidden sm:inline">ยืนยันและส่งให้ทีม IR Plus</span></>}
               </span>
             </NextButton>
           } />
