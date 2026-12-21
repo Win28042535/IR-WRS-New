@@ -9,7 +9,7 @@ import { closedSession } from "@/lib/closedSession";
 export function ClosedGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const blocked = !!closedSession() && pathname !== "/done";
+  const blocked = !!closedSession() && pathname !== "/done" && !pathname.startsWith("/s/"); // a shared summary link still opens
   useEffect(() => {
     if (blocked) router.replace("/done");
   }, [blocked, router]);
