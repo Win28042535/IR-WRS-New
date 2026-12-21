@@ -191,7 +191,7 @@ const sizeText = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed
  *  is a two-way switch and "บันทึก" saves the one picked straight away. "บันทึก" is an outline
  *  button: "เสร็จสิ้น" under the card stays the popup's one main button. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function SaveFileCard({ source, refNo }: { source: any; refNo?: string }) {
+export function SaveFileCard({ source, refNo, showRef }: { source: any; refNo?: string; showRef?: boolean }) {
   const pick = chosenThaiFont(source);
   useGoogleFont(pick.source === "selected" ? previewFamily(pick.family) : undefined, [400, 500, 600, 700]);
   useGoogleFont(BODY_FONT, [400, 600]);
@@ -229,9 +229,25 @@ export function SaveFileCard({ source, refNo }: { source: any; refNo?: string })
     timer.current = setTimeout(() => setSaved(false), 3000);
   };
   return (
-    // phone: picture + name on top, PDF / PNG and บันทึก across the card under them;
-    // from sm the controls sit under the name, beside the picture (as in a chat attachment)
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 rounded-2xl border border-ir-border-soft bg-white p-3 text-left sm:p-4">
+    <div className="overflow-hidden rounded-2xl border border-ir-border-soft bg-white text-left">
+    {/* the reference number heads the card (21 Dec 2026): it is printed in the file being
+        saved, and it is what the client quotes to follow the work up */}
+    {showRef && refNo && (
+      <div className="flex gap-3 bg-black/[0.04] px-4 py-3">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="mt-1 size-4 shrink-0 text-ir-t3"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>
+        <div className="min-w-0">
+          <p className="text-small text-ir-t2">
+            เลขอ้างอิง <span className="select-all whitespace-nowrap font-mono text-[17px] font-semibold tracking-wide text-ir-t1">{refNo}</span>
+          </p>
+          <p className="mt-0.5 text-small leading-relaxed text-ir-t3">
+            บันทึกไฟล์นี้ไว้ <span className="whitespace-nowrap">และใช้เลขอ้างอิงนี้</span><span className="whitespace-nowrap">เมื่อสอบถาม</span>หรือ<span className="whitespace-nowrap">ติดตามความคืบหน้า</span>
+          </p>
+        </div>
+      </div>
+    )}
+    {/* phone: picture + name on top, PDF / PNG and บันทึก across the card under them;
+        from sm the controls sit under the name, beside the picture (as in a chat attachment) */}
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 p-3 sm:p-4">
       <div className="grid h-[92px] w-[69px] shrink-0 place-items-center overflow-hidden rounded-md bg-ir-sunken shadow-e1 ring-1 ring-black/[0.06] sm:row-span-2">
         {files ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -264,6 +280,7 @@ export function SaveFileCard({ source, refNo }: { source: any; refNo?: string })
             {saved ? "บันทึกแล้ว" : "บันทึก"}
           </button>
         </div>
+    </div>
     </div>
   );
 }

@@ -604,6 +604,7 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   ]).catch(() => undefined);
   const imgs = await Promise.all(d.shots.slice(0, 6).map((s) => loadImage(s.url)));
   const logoImg = d.logo ? await loadImage(d.logo) : null;
+  const brandImg = await loadImage("/ir-plus.svg");
 
   // Draw on a tall scratch canvas, then crop to the content's real height.
   const c = document.createElement("canvas");
@@ -817,22 +818,47 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   ctx.fillStyle = LINE; ctx.fillRect(M, y, CW, 2);
   font(400, 30);
   wrap(ctx, "เอกสารสรุปแนวทางจากคำตอบของคุณ ไม่ใช่งานออกแบบจริง · ทีม IR Plus จะคุยรายละเอียดกับคุณอีกครั้ง", CW, 3).forEach((ln, i) => { y += i ? 44 : 70; text(ln, M, y, MUTED); });
-  // the reference number (after sending) or "ฉบับร่าง", and when this copy was downloaded,
-  // so a saved file can be traced back later
+  // when this copy was downloaded (the reference number moved to the header, 21 Dec 2026),
+  // or "ฉบับร่าง" before sending, so a saved file can be traced back later
   const now = new Date();
   const when = `${now.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })} ${now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}`;
-  y += 52; text(`${d.refNo ? `Ref. No. ${d.refNo}` : "ฉบับร่าง (ยังไม่ได้ส่ง)"} · ดาวน์โหลดเมื่อ ${when} · IR Plus by efin`, M, y, MUTED);
+  y += 52; text(`${d.refNo ? "" : "ฉบับร่าง (ยังไม่ได้ส่ง) · "}ดาวน์โหลดเมื่อ ${when} · IR Plus by efin`, M, y, MUTED);
   y += 110;
 
+  // ── header strip above the sheet, as on the live site (21 Dec 2026): IR Plus and the
+  // system name on the left; the document name, the date and "รหัส <ref>" top right
+  const HH = 168;
+  const contentH = Math.min(y, c.height);
   // crop — never shorter than an A4 page so it still prints as one
-  const outH = Math.round(Math.max(y, W * 1.414));
+  const outH = Math.round(Math.max(HH + contentH, W * 1.414));
   const out = document.createElement("canvas");
   out.width = W;
   out.height = outH;
   const o = out.getContext("2d")!;
   o.fillStyle = PAPER;
   o.fillRect(0, 0, W, outH);
-  o.drawImage(c, 0, 0, W, Math.min(outH, c.height), 0, 0, W, Math.min(outH, c.height));
+  o.textBaseline = "alphabetic";
+  const ofont = (w: number, px: number, fam = ui) => { o.font = `${w} ${px}px ${fam}`; };
+  let bx = M;
+  if (brandImg) {
+    const bh = 72, bw = (brandImg.naturalWidth / brandImg.naturalHeight) * bh || bh;
+    o.drawImage(brandImg, M, (HH - bh) / 2, bw, bh);
+    bx = M + bw + 24;
+  }
+  o.textAlign = "left";
+  ofont(600, 28); o.fillStyle = INK; o.fillText("Website Requirement System", bx, HH / 2 - 4);
+  ofont(400, 24); o.fillStyle = MUTED; o.fillText("IR Plus by efin", bx, HH / 2 + 32);
+  o.textAlign = "right";
+  const dateLong = new Intl.DateTimeFormat("th-TH", { dateStyle: "long" }).format(now);
+  const lines: [number, number, string, string, string?][] = [
+    [600, 26, "เอกสารสรุป", INK],
+    [400, 24, dateLong, MUTED],
+    ...(d.refNo ? [[500, 22, `รหัส ${d.refNo}`, MUTED, "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace"] as [number, number, string, string, string]] : []),
+  ];
+  const top = HH / 2 - (lines.length * 34) / 2 + 26;
+  lines.forEach(([w, px, t, col, fam], i) => { ofont(w, px, fam); o.fillStyle = col; o.fillText(t, W - M, top + i * 34); });
+  o.textAlign = "left";
+  o.drawImage(c, 0, 0, W, contentH, 0, HH, W, contentH);
   return out;
 }
 

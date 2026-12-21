@@ -10,6 +10,7 @@ import { LumaChip } from "@/components/AIMascot";
 import { PageLoader } from "@/components/Loader";
 import { CONTACT_DAYS } from "@/lib/data";
 import { BackToTop } from "@/components/BackToTop";
+import { closeSession } from "@/lib/closedSession";
 import { SaveSheetButton, ShareSheetButton, SaveFileCard } from "@/components/SaveSheetButton";
 import { ProjectOverview } from "@/components/ProjectOverview";
 
@@ -189,16 +190,19 @@ function SentSummary({ req, onShowRef }: { req: any; onShowRef: () => void }) {
             className="inline-flex h-10 items-center rounded-full px-3 text-small font-semibold text-ir-t2 transition-colors hover:bg-ir-sunken hover:text-ir-t1 focus-ring">
             ดูเลขอ้างอิง
           </button>
-          <FinishLink />
+          <FinishLink req={req} />
         </div>
       </div>
     </div>
   );
 }
 
-function FinishLink() {
+// "เสร็จสิ้น" closes the link (21 Dec 2026): it goes to the closed page, replacing this one
+// so Back can't reopen the form; only a refresh starts over (demo)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function FinishLink({ req }: { req: any }) {
   return (
-    <Link href="/" className="group inline-flex h-[52px] items-center gap-3 rounded-full bg-ir-dark pl-6 pr-2 text-lead font-semibold text-white transition-colors hover:bg-neutral-800 focus-ring">
+    <Link href="/done" replace onClick={() => closeSession({ id: req.id, company: req.company ?? "" })} className="group inline-flex h-[52px] items-center gap-3 rounded-full bg-ir-dark pl-6 pr-2 text-lead font-semibold text-white transition-colors hover:bg-neutral-800 focus-ring">
       เสร็จสิ้น
       <span className="grid h-9 w-9 place-items-center rounded-full bg-ir-accent text-ir-on-accent transition-transform duration-fast group-hover:translate-x-0.5">
         <IconArrowRight width={22} height={22} />
@@ -244,28 +248,15 @@ function SentDialog({ req, frozen, onClose }: { req: any; frozen: boolean; onClo
           </p>
         </div>
 
-        {/* the reference number as a soft note (18 Dec 2026), the same build as the summary's
-            "not read yet" card: grey fill, no rules. It says what the number is for, so it
-            reads as something to keep, not a stray code */}
-        <div role="note" className="rise-in mt-7 flex gap-3 rounded-md bg-black/[0.04] px-4 py-3.5 text-left" style={rise(340)}>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="mt-[3px] size-4 shrink-0 text-ir-t3"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>
-          <div className="min-w-0 text-small leading-relaxed">
-            <p className="font-semibold text-ir-t1">
-              เลขอ้างอิง <span className="select-all whitespace-nowrap font-mono tracking-wide">{req.id}</span>
-            </p>
-            <p className="text-ir-t3">เก็บเลขนี้ไว้ ใช้สำหรับแจ้งทีม IR Plus <span className="whitespace-nowrap">เมื่อต้องการสอบถาม</span>หรือ<span className="whitespace-nowrap">ติดตามความคืบหน้า</span></p>
-          </div>
-        </div>
-
         {/* the summary as a file card (18 Dec 2026): PDF / PNG, then "บันทึก" (the deliver
             step's word). Under it, the bottom row: "แชร์" a plain secondary button bottom
             left, "เสร็จสิ้น" the one main button bottom right */}
-        <div className="rise-in no-print mt-5" style={rise(420)}>
-          <SaveFileCard source={req} refNo={req.id} />
+        <div className="rise-in no-print mt-7" style={rise(380)}>
+          <SaveFileCard source={req} refNo={req.id} showRef />
         </div>
         <div className="rise-in no-print mt-5 flex items-center justify-between gap-2" style={rise(480)}>
           <ShareSheetButton source={req} refNo={req.id} quiet="ghost" />
-          <FinishLink />
+          <FinishLink req={req} />
         </div>
       </div>
     </div>
