@@ -1,44 +1,33 @@
-"use client";
-// The shared summary (21 Dec 2026): what a "แชร์" link opens — the sent summary, read only,
-// with no form, popup or buttons. On the live site it would be served for anyone with the
-// link; the demo keeps requirements in this browser, so it opens only on the device that sent it.
-import { useSyncExternalStore } from "react";
-import { useParams } from "next/navigation";
-import { useStore } from "@/lib/store";
-import { PageLoader } from "@/components/Loader";
-import { ProjectOverview } from "@/components/ProjectOverview";
+// A shared summary link (21 Dec 2026). The page itself is the read-only summary (client side,
+// from this browser's requirements); here on the server it gets the title and the preview
+// picture the link carries, so Facebook / LINE / X / LinkedIn show a card with the summary.
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { SharedSummary } from "@/components/SharedSummary";
+import { readSharePreview } from "@/lib/sharePreview";
 
-export default function SharedSummaryPage() {
-  const params = useParams<{ id: string }>();
-  const requirements = useStore((s) => s.requirements);
-  // the requirements live in this browser: wait for it before saying "not found"
-  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
-  if (!mounted) return <PageLoader title="กำลังเปิดสรุป" />;
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ [key: string]: string | string[] | undefined }> };
 
-  const req = requirements.find((r) => r.id === params.id);
-  if (!req) {
-    return (
-      <main className="mx-auto max-w-xl px-6 py-24 text-center">
-        <h1 className="text-title font-semibold text-ir-t1">ไม่พบสรุปนี้</h1>
-        <p className="mt-2 text-body leading-relaxed text-ir-t2">
-          ลิงก์อาจไม่ถูกต้อง หรือสรุปนี้ยังไม่เปิดให้ดู <span className="whitespace-nowrap">กรุณาสอบถามผู้ที่ส่งลิงก์ให้คุณ</span>
-        </p>
-        <p className="mt-4 text-small text-ir-t3">เดโม: ลิงก์สรุปเปิดได้เฉพาะเครื่องที่ส่ง Requirement</p>
-      </main>
-    );
-  }
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ id }, sp, h] = await Promise.all([params, searchParams, headers()]);
+  const one = (k: string) => { const v = sp[k]; return Array.isArray(v) ? v[0] : v; };
+  const p = readSharePreview(one);
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  const q = new URLSearchParams();
+  for (const k of ["c", "t", "k", "e", "l", "s"]) { const v = one(k); if (v) q.set(k, v); }
+  const image = `${proto}://${host}/api/og?${q.toString()}`;
+  const title = `สรุปแนวทางเว็บไซต์ IR${p.company ? ` · ${p.company}` : ""}`;
+  const description = [p.title, `เลขอ้างอิง ${decodeURIComponent(id)}`, "IR Plus · Website Requirement System"].filter(Boolean).join(" · ");
+  return {
+    title,
+    description,
+    openGraph: { type: "website", title, description, siteName: "IR Plus", images: [{ url: image, width: 1200, height: 630, alt: title }] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
+}
 
-  return (
-    <main className="mx-auto w-full max-w-[64rem] px-4 pb-16 pt-8 sm:px-6">
-      <p className="text-small font-medium text-ir-t3">
-        สรุป Requirement เว็บไซต์ IR · <span className="font-mono font-semibold text-ir-t2">{req.id}</span>
-      </p>
-      <h1 className="mt-1 text-heading font-semibold tracking-tight text-ir-t1">{req.company || "สรุป Requirement"}</h1>
-      <div className="mt-5 rounded-2xl bg-ir-dark p-2 shadow-e2 max-sm:-mx-4 max-sm:rounded-none sm:p-2.5">
-        <div className="overflow-hidden rounded-lg bg-ir-card">
-          <ProjectOverview draft={req} view="doc" />
-        </div>
-      </div>
-    </main>
-  );
+export default async function SharedSummaryPage({ params }: Props) {
+  const { id } = await params;
+  return <SharedSummary id={decodeURIComponent(id)} />;
 }

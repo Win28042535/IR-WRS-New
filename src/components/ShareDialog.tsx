@@ -1,17 +1,20 @@
 "use client";
 // "แชร์" (21 Dec 2026), after YouTube's share window, in our own look: a row of round app
 // tiles (scrolls sideways, with arrows where it overflows), then the link with "คัดลอก".
-// Apps that post or chat (LINE, Facebook, X, LinkedIn) take a link, not a file, so they share
-// the read-only summary page /s/<ref>. "บันทึกรูป" is for posts that need a picture
-// (Instagram and the like); "อื่นๆ" is the device's own share menu with the PDF, only where
-// the device can share files. Phones get a sheet from the bottom, wider screens a dialog.
+// Every app gets the link to the read-only summary /s/<ref>; the link carries the preview
+// (company, headline, colours) so Facebook / LINE / X / LinkedIn show a card with a picture.
+// LINE and Messenger open their own pick-who-to-send-to screen: on phones the app itself;
+// on computers LINE's web share page, and Messenger (no App ID yet) copies the link and opens
+// the chats. Saving the file stays on the card's "บันทึก". Phones: a sheet from the bottom.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IconCheck } from "@/components/icons";
-import { Spinner } from "@/components/Loader";
-import { sheetData } from "@/lib/sheetData";
+import { shareLink } from "@/lib/shareLink";
 
-type Tile = { key: string; label: string; bg: string; fg: string; icon: React.ReactNode; href?: string; run?: () => Promise<void> };
+// With a Facebook App ID, Messenger on computers opens its own "send to" dialog too
+const FB_APP_ID = process.env.NEXT_PUBLIC_FB_APP_ID;
+
+type Tile = { key: string; label: string; bg: string; fg: string; icon: React.ReactNode; href?: string; run?: () => void };
 
 const enc = encodeURIComponent;
 
@@ -32,23 +35,21 @@ const LinkedInMark = (
 );
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 const MailMark = <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true" {...stroke}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>;
-const ImageMark = <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true" {...stroke}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.8" /><path d="m21 16-5-5-9 9" /></svg>;
-const MoreMark = <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="18.5" cy="12" r="1.8" /></svg>;
+const MessengerMark = (
+  <svg viewBox="0 0 24 24" className="size-7" aria-hidden="true">
+    <path fill="#fff" d="M12 2.6c-5.3 0-9.4 3.9-9.4 9.1 0 2.7 1.1 5.1 3 6.7v3.1l2.9-1.6c1.1.3 2.3.5 3.5.5 5.3 0 9.4-3.9 9.4-9.1S17.3 2.6 12 2.6Z" />
+    <path fill="#8A3FFC" d="m6.5 14.6 3.2-5 2.8 2.2 3.1-2.2-3.2 5-2.8-2.2-3.1 2.2Z" />
+  </svg>
+);
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function ShareDialog({ source, refNo, onClose }: { source: any; refNo?: string; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLDivElement>(null);
   // opened only after a click, so the browser is there to ask
-  const [link] = useState(() => `${window.location.origin}/s/${refNo ?? ""}`);
-  const [canShareFiles] = useState(() => {
-    try {
-      const probe = new File([new Blob(["x"], { type: "application/pdf" })], "x.pdf", { type: "application/pdf" });
-      return typeof navigator.canShare === "function" && navigator.canShare({ files: [probe] });
-    } catch { return false; }
-  });
+  const [link] = useState(() => shareLink(window.location.origin, source, refNo));
+  const [phone] = useState(() => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)));
   const [copied, setCopied] = useState(false);
-  const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [edge, setEdge] = useState({ start: true, end: true });
 
@@ -73,24 +74,31 @@ export function ShareDialog({ source, refNo, onClose }: { source: any; refNo?: s
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [measure, canShareFiles]);
+  }, [measure]);
 
   const flash = (t: string) => { setNote(t); setTimeout(() => setNote(""), 2600); };
 
-  const files = async () => {
-    await document.fonts.ready;
-    const { sheetFiles } = await import("@/lib/moodboardExport");
-    return sheetFiles({ ...sheetData(source), refNo });
-  };
-  const withBusy = (key: string, fn: () => Promise<void>) => async () => {
-    if (busy) return;
-    setBusy(key);
-    try { await fn(); } catch (e) { if ((e as Error)?.name !== "AbortError") flash("ทำรายการไม่สำเร็จ ลองอีกครั้ง"); }
-    setBusy(null);
+  // Messenger on a computer without an App ID: copy the link, then open the chats to paste it
+  const messengerByCopy = () => {
+    const done = navigator.clipboard?.writeText(link);
+    window.open("https://www.facebook.com/messages/", "_blank", "noopener,noreferrer");
+    Promise.resolve(done).then(() => flash("คัดลอกลิงก์แล้ว วางในแชท Messenger ได้เลย"), () => flash("คัดลอกลิงก์ในช่องด้านล่าง แล้ววางในแชท Messenger"));
   };
 
   const tiles: Tile[] = [
-    { key: "line", label: "LINE", bg: "#06C755", fg: "#fff", icon: LineMark, href: `https://social-plugins.line.me/lineit/share?url=${enc(link)}&text=${enc(title)}` },
+    {
+      key: "line", label: "LINE", bg: "#06C755", fg: "#fff", icon: LineMark,
+      // phone: the LINE app's own friends-and-groups picker; computer: LINE's web share page
+      href: phone ? `https://line.me/R/share?text=${enc(`${title}\n${link}`)}` : `https://social-plugins.line.me/lineit/share?url=${enc(link)}&text=${enc(title)}`,
+    },
+    {
+      key: "messenger", label: "Messenger", bg: "linear-gradient(135deg, #0A7CFF 0%, #A033FF 60%, #FF5C87 100%)", fg: "#fff", icon: MessengerMark,
+      ...(phone
+        ? { href: `fb-messenger://share/?link=${enc(link)}` }
+        : FB_APP_ID
+          ? { href: `https://www.facebook.com/dialog/send?app_id=${FB_APP_ID}&link=${enc(link)}&redirect_uri=${enc(window.location.origin)}` }
+          : { run: messengerByCopy }),
+    },
     { key: "facebook", label: "Facebook", bg: "#1877F2", fg: "#fff", icon: FacebookMark, href: `https://www.facebook.com/sharer/sharer.php?u=${enc(link)}` },
     { key: "x", label: "X", bg: "#0F1419", fg: "#fff", icon: XMark, href: `https://x.com/intent/post?text=${enc(title)}&url=${enc(link)}` },
     { key: "linkedin", label: "LinkedIn", bg: "#0A66C2", fg: "#fff", icon: LinkedInMark, href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(link)}` },
@@ -98,27 +106,6 @@ export function ShareDialog({ source, refNo, onClose }: { source: any; refNo?: s
       key: "email", label: "อีเมล", bg: "var(--color-ir-sunken, #EFEEEA)", fg: "currentColor", icon: MailMark,
       href: `mailto:?subject=${enc(`สรุป Requirement เว็บไซต์ IR${refNo ? ` · ${refNo}` : ""}`)}&body=${enc(`${title}\n${link}${refNo ? `\n\nเลขอ้างอิง ${refNo}` : ""}`)}`,
     },
-    {
-      key: "image", label: "บันทึกรูป", bg: "var(--color-ir-sunken, #EFEEEA)", fg: "currentColor", icon: ImageMark,
-      run: async () => {
-        const f = await files();
-        const png = new File([f.png], f.pngName, { type: "image/png" });
-        if (typeof navigator.canShare === "function" && navigator.canShare({ files: [png] })) {
-          await navigator.share({ files: [png], title });
-        } else {
-          const { download } = await import("@/lib/moodboardExport");
-          download(f.png, f.pngName);
-          flash("บันทึกรูปแล้ว นำไปโพสต์ได้เลย");
-        }
-      },
-    },
-    ...(canShareFiles ? [{
-      key: "more", label: "อื่นๆ", bg: "var(--color-ir-sunken, #EFEEEA)", fg: "currentColor", icon: MoreMark,
-      run: async () => {
-        const f = await files();
-        await navigator.share({ files: [new File([f.pdf], f.pdfName, { type: "application/pdf" })], title, text: link });
-      },
-    }] : []),
   ];
 
   const copy = async () => {
@@ -155,16 +142,16 @@ export function ShareDialog({ source, refNo, onClose }: { source: any; refNo?: s
               const face = (
                 <>
                   <span className="grid size-14 place-items-center rounded-full transition-transform duration-fast group-hover:scale-105" style={{ background: t.bg, color: t.fg }}>
-                    {busy === t.key ? <Spinner size={20} /> : t.icon}
+                    {t.icon}
                   </span>
                   <span className="text-small font-medium text-ir-t2 group-hover:text-ir-t1">{t.label}</span>
                 </>
               );
               const cls = "group flex w-[72px] shrink-0 flex-col items-center gap-2 rounded-2xl py-2 focus-ring";
               return t.href ? (
-                <a key={t.key} href={t.href} target={t.key === "email" ? undefined : "_blank"} rel="noopener noreferrer" className={cls}>{face}</a>
+                <a key={t.key} href={t.href} target={t.href.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer" className={cls}>{face}</a>
               ) : (
-                <button key={t.key} type="button" onClick={withBusy(t.key, t.run!)} aria-busy={busy === t.key} className={cls}>{face}</button>
+                <button key={t.key} type="button" onClick={t.run} className={cls}>{face}</button>
               );
             })}
           </div>
