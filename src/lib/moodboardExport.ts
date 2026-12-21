@@ -797,7 +797,7 @@ export async function renderMoodboard(d: SheetData, view: SheetView = "doc"): Pr
   if (d.ownPending || d.fontPending) {
     font(400, 30);
     const lines = [
-      ...wrap(ctx, CI_FROM_SITE.pendingBody(d.ownPending, d.fontPending, d.ciSite), CW - 96, 3),
+      ...wrap(ctx, CI_FROM_SITE.pendingBody(d.ownPending, d.fontPending), CW - 96, 3),
       ...(d.ownPending && d.ciNote ? wrap(ctx, `หมายเหตุ · ${d.ciNote}`, CW - 96, 2) : []),
     ];
     const top = y + 70, h = 48 + 44 + lines.length * 44 + 32;

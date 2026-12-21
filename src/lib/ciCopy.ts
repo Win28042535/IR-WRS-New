@@ -20,6 +20,7 @@ export const CI_FROM_SITE = {
   // ── not read yet: one small card at the end of the summary (18 Dec 2026; it stood in place
   // of the สี / ตัวอักษร sections and pushed the real content down) ──
   pendingTitle: (color: boolean, font: boolean) => (color && font ? "สีและฟอนต์จากเว็บไซต์เดิม" : color ? "สีจากเว็บไซต์เดิม" : "ฟอนต์จากเว็บไซต์เดิม"),
-  pendingBody: (color: boolean, font: boolean, s?: string) =>
-    `ทีมจะเก็บ${color && font ? "สีและฟอนต์" : color ? "ค่าสี" : "ฟอนต์"}จาก ${site(s)} มาเติมให้ตอนคุยรายละเอียด · มีไฟล์ CI หรือคู่มือ ส่งให้ทีมภายหลังได้`,
+  // 21 Dec 2026: no site name in it
+  pendingBody: (color: boolean, font: boolean) =>
+    `ทีมออกแบบจะตรวจสอบ${color && font ? "สีและฟอนต์" : color ? "สี" : "ฟอนต์"}จากเว็บไซต์เดิมให้ หากมีไฟล์ CI หรือคู่มือแบรนด์ สามารถส่งเพิ่มเติมภายหลังได้`,
 };

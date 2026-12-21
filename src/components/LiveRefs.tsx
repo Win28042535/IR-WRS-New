@@ -210,10 +210,12 @@ function readFile(file: File) {
 }
 
 /** Drop zone, then a grid of file tiles with "เพิ่มไฟล์". Images and PDFs, 5 MB each, max 20.
- *  `onOpen` (step 7) makes each tile open its details; `onAdded` gets the new items. */
-export function FileField({ items, onChange, label = "รูปภาพหรือเอกสาร", optional = true, onOpen, onAdded }: {
+ *  `onOpen` (step 7) makes each tile open its details; `onAdded` gets the new items.
+ *  `images` (the new-CI step, 21 Dec 2026): pictures only, no PDF, with its own drop text. */
+export function FileField({ items, onChange, label = "รูปภาพหรือเอกสาร", optional = true, onOpen, onAdded, images }: {
   items: ReferenceItem[]; onChange: (next: ReferenceItem[]) => void; label?: string; optional?: boolean;
   onOpen?: (item: ReferenceItem) => void; onAdded?: (added: ReferenceItem[]) => void;
+  images?: { drop: string; hint: string };
 }) {
   const files = items.filter(isFileItem);
   const [error, setError] = useState("");
@@ -226,12 +228,12 @@ export function FileField({ items, onChange, label = "รูปภาพหร�
   const add = async (list: FileList | File[]) => {
     const all = Array.from(list);
     if (!all.length) return;
-    const ok = all.filter((f) => FILE_TYPES.includes(f.type) && f.size <= FILE_MAX_BYTES);
+    const ok = all.filter((f) => FILE_TYPES.includes(f.type) && (!images || f.type.startsWith("image/")) && f.size <= FILE_MAX_BYTES);
     const names = new Set(files.map((f) => f.label));
     const fresh = ok.filter((f) => !names.has(f.name));
     const room = Math.max(0, FILES_MAX - files.length);
     const take = fresh.slice(0, room);
-    setError(ok.length < all.length ? "บางไฟล์ไม่ได้เพิ่ม รองรับ PNG, JPG, WEBP และ PDF ขนาดไม่เกิน 5 MB" : fresh.length > room ? `เพิ่มได้สูงสุด ${FILES_MAX} ไฟล์` : "");
+    setError(ok.length < all.length ? (images ? "บางไฟล์ไม่ได้เพิ่ม รองรับ PNG, JPG และ WEBP ขนาดไม่เกิน 5 MB" : "บางไฟล์ไม่ได้เพิ่ม รองรับ PNG, JPG, WEBP และ PDF ขนาดไม่เกิน 5 MB") : fresh.length > room ? `เพิ่มได้สูงสุด ${FILES_MAX} ไฟล์` : "");
     if (!take.length) return;
     const added: ReferenceItem[] = [];
     for (const f of take) {
@@ -247,7 +249,7 @@ export function FileField({ items, onChange, label = "รูปภาพหร�
   const remove = (id: string) => { onChange(items.filter((r) => r.id !== id)); setError(""); };
   const isFiles = (e: React.DragEvent) => Array.from(e.dataTransfer.types).includes("Files");
   const picker = (
-    <input type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf" className="sr-only"
+    <input type="file" multiple accept={images ? ".jpg,.jpeg,.png,.webp" : ".jpg,.jpeg,.png,.webp,.pdf"} className="sr-only"
       onChange={(e) => { if (e.target.files) add(e.target.files); e.target.value = ""; }} />
   );
 
@@ -307,8 +309,8 @@ export function FileField({ items, onChange, label = "รูปภาพหร�
           <label className={`flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-ir-border bg-ir-card px-6 py-5 text-center transition-colors hover:border-ir-select-soft hover:bg-ir-accent-soft ${over ? "invisible" : ""}`}>
             {picker}
             <span className="grid size-11 place-items-center rounded-full bg-ir-accent-soft"><IcImage className="size-5" /></span>
-            <span className="mt-3 text-xs font-semibold">ลากรูปหรือไฟล์ PDF มาวางที่นี่ หรือ <span className="underline underline-offset-2">เลือกจากเครื่อง</span></span>
-            <span className="mt-1 text-[10px] text-ir-t3">รองรับ PNG, JPG, WEBP และ PDF (ไม่เกิน 5 MB) · เพิ่มได้หลายไฟล์พร้อมกัน</span>
+            <span className="mt-3 text-xs font-semibold">{images ? images.drop : "ลากรูปหรือไฟล์ PDF มาวางที่นี่"} หรือ <span className="underline underline-offset-2">เลือกจากเครื่อง</span></span>
+            <span className="mt-1 text-[10px] text-ir-t3">{images ? images.hint : "รองรับ PNG, JPG, WEBP และ PDF (ไม่เกิน 5 MB) · เพิ่มได้หลายไฟล์พร้อมกัน"}</span>
           </label>
         )}
         {over && (

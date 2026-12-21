@@ -147,7 +147,7 @@ export default function Flow2() {
   const ciHost = siteHostOf(draft.website);
   const gate =
     !(draft.company?.trim() && draft.projectType) ? 1
-    : !(draft.hasCorporateIdentity === "yes" && ciHost) && !(draft.ciAssets ?? []).some(isFileItem) ? 2
+    : !(draft.hasCorporateIdentity === "yes" && ciHost) && !(draft.ciAssets ?? []).some((r: ReferenceItem) => r.type === "image") ? 2
     : !draft.primaryAudience ? 3
     : Infinity;
   const maxStep = Math.min(Math.max(draft.maxFlowStep ?? draft.flowStep ?? 1, step), Math.max(gate, step));
@@ -580,7 +580,7 @@ function SBrand({ go, draft, updateDraft }: any) {
   // A new CI needs at least one picture or file of it (logo, colours, CI guide), 18 Dec 2026:
   // without one the team had nothing to start from. Links don't count.
   const nudge = useNudge();
-  const ciFiles = ciList.filter(isFileItem).length;
+  const ciFiles = ciList.filter((r) => r.type === "image").length;
   const needsFile = !keepCi && ciFiles === 0;
   const fileErr = nudge.field === "ci-files-field" && needsFile;
   const choices = [
@@ -643,8 +643,9 @@ function SBrand({ go, draft, updateDraft }: any) {
               {/* the file comes first and is required; what CI means, in one line, above it */}
               <div id="ci-files-field">
                 <p className="mb-3 text-sm leading-6 text-ir-t2">CI คือโลโก้ สี และฟอนต์ขององค์กร แนบโลโก้หรือชุดสีอย่างน้อย 1 รูป ส่วนที่ไม่ได้แนบ ทีมจะเสนอให้</p>
-                <FileField label="โลโก้หรือชุดสี" optional={false} items={ciList} onChange={setCiList} />
-                {fileErr && <FieldError>แนบโลโก้หรือชุดสีอย่างน้อย 1 รูป (PNG, JPG, WEBP หรือ PDF)</FieldError>}
+                <FileField label="โลโก้หรือชุดสี" optional={false} items={ciList} onChange={setCiList}
+                  images={{ drop: "ลากรูปโลโก้หรือชุดสีมาวางที่นี่", hint: "รองรับ PNG, JPG และ WEBP อย่างน้อย 1 รูป · เพิ่มได้หลายไฟล์พร้อมกัน" }} />
+                {fileErr && <FieldError>แนบโลโก้หรือชุดสีอย่างน้อย 1 รูป (PNG, JPG หรือ WEBP)</FieldError>}
               </div>
               <LinkField label="แนบลิงก์" optional placeholder="วางลิงก์ เช่น โลโก้ คู่มือ หรือ Google Drive" items={ciList} onChange={setCiList} />
             </>
