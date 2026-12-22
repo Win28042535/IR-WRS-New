@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { reopenSession } from "@/lib/closedSession";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FULL_HOME_ENABLED, useHomeMode } from "@/lib/useHomeMode";
@@ -45,7 +46,7 @@ export function Header() {
     // Page-colored bar with no rule line (production WRS) — the step pill below carries the
     // separation, so a border here would just be a second horizontal line.
     <header ref={menuRef} className="h-14 sticky top-0 z-50 bg-ir-bg/85 backdrop-blur-md flex items-center justify-between gap-3 px-5 lg:px-7">
-      <Link href="/" className="flex min-h-11 min-w-0 items-center gap-3 group focus-ring rounded-sm -ml-1.5 px-1.5">
+      <Link href="/" onClick={reopenSession} className="flex min-h-11 min-w-0 items-center gap-3 group focus-ring rounded-sm -ml-1.5 px-1.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/irplus-logo.jpg" alt="IR PLUS by efin" width={32} height={32} className="rounded-sm shrink-0" />
         {/* Narrow phones show the logo only, so the menu and start buttons fit. */}

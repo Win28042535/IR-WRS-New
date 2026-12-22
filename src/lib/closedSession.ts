@@ -13,3 +13,8 @@ export function closeSession(c: ClosedSession) {
 export function closedSession(): ClosedSession | null {
   return closed;
 }
+
+/** The header logo (22 Dec 2026): goes home from any page, the closed one too, as a refresh would. */
+export function reopenSession() {
+  closed = null;
+}
