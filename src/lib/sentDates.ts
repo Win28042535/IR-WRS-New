@@ -8,4 +8,3 @@ const DATE = new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeZone: "
 /** When it was sent (createdAt is when the draft was started, updatedAt moves with the status). */
 export const sentAt = (req: Requirement) => req.versions?.[0]?.at ?? req.updatedAt;
 export const sentDate = (req: Requirement) => DATE.format(sentAt(req));
-export const sentLinkUntil = (req: Requirement) => DATE.format(sentAt(req) + SENT_LINK_DAYS * 86_400_000);

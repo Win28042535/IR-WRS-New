@@ -1,7 +1,7 @@
 "use client";
 // The closed page (21 Dec 2026), as on the live site: after "เสร็จสิ้น" the link has been
 // used, so this is all it shows. It says only the final state and what can still be done —
-// the popup before it already gave the contact time and the file to keep.
+// the page before it already gave the reference number, the contact time and the file to keep.
 // Opened fresh (a refresh, or typed in) there is nothing closed, so it goes back to the start.
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -28,10 +28,6 @@ export default function DonePage() {
         </h1>
         <p className="mt-3 text-lead leading-relaxed text-ir-t2">
           ลิงก์นี้ส่งได้ครั้งเดียว หากต้องการแก้ไขคำตอบ <span className="whitespace-nowrap">กรุณาติดต่อทีม IR Plus</span> <span className="whitespace-nowrap">เพื่อขอเปิดรอบใหม่</span>
-        </p>
-        <p className="mt-7 flex flex-wrap items-baseline gap-x-3 rounded-2xl bg-ir-sunken px-5 py-4 text-body">
-          <span className="text-ir-t3">เลขอ้างอิง</span>
-          <span className="select-all whitespace-nowrap font-mono font-semibold tracking-wide text-ir-t1">{closed.id}</span>
         </p>
       </section>
     </main>

@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useStore } from "@/lib/store";
 import { nextStepText, fmtDate } from "@/components/requirement";
-import { IconArrowRight, IconCheck } from "@/components/icons";
+import { IconCheck } from "@/components/icons";
 import { LumaChip } from "@/components/AIMascot";
 import { PageLoader } from "@/components/Loader";
 import { CONTACT_DAYS } from "@/lib/data";
@@ -13,11 +13,13 @@ import { BackToTop } from "@/components/BackToTop";
 import { SaveSheetButton } from "@/components/SaveSheetButton";
 import { SentFrame } from "@/components/SentFrame";
 import { CopyReference, SubmittedSummary } from "@/components/SubmittedSummary";
-import { sentDate, sentLinkUntil } from "@/lib/sentDates";
+import { sentDate } from "@/lib/sentDates";
 
-// The page after sending, laid out as on the live site (24 Dec 2026): a full page with the
-// message, "ดูคำตอบของคุณ" and "แชร์" on the left and the summary file on the right. The popup
-// with "เสร็จสิ้น" is gone, so nothing sends to the closed page (/done) now; its code is kept.
+// The page after sending (24 Dec 2026). Left, in reading order: sent, who got it and when they
+// call back, the reference number and date, "บันทึกเอกสาร" / "แชร์", why to keep the file.
+// Right: the summary file's preview. Saving leads to FinishDialog (sharing does not), whose "เสร็จสิ้น"
+// closes the link (/done). The live site's layout, the baseline, is the commit before this one;
+// its "ดูคำตอบของคุณ" page (/status/[id]/answers) is kept but nothing links to it.
 // The earlier layout (dark header, four detail fields, "สิ่งที่จะเกิดขึ้นต่อจากนี้", email line)
 // stays behind SHOW_DETAIL_LAYOUT.
 const SHOW_DETAIL_LAYOUT = false;
@@ -167,14 +169,7 @@ function SentPage({ req, frozen }: { req: any; frozen: boolean }) {
   return (
     <SentFrame>
       <div className="rise-in mx-auto flex min-h-full max-w-[68rem] flex-col justify-center px-5 pb-10 pt-4 sm:px-8 lg:pb-18">
-        <SubmittedSummary req={req} footnote={`เปิดลิงก์เดิมกลับมาดูได้ถึง ${sentLinkUntil(req)}`}
-          action={
-            <Link href={`/status/${encodeURIComponent(req.id)}/answers`}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ir-accent px-6 text-body font-semibold text-ir-on-accent transition-colors hover:bg-ir-accent-hi focus-ring">
-              ดูคำตอบของคุณ
-              <IconArrowRight width={18} height={18} />
-            </Link>
-          }>
+        <SubmittedSummary req={req}>
           <span aria-hidden="true" className="grid size-14 place-items-center rounded-full bg-ir-accent text-ir-on-accent">
             <IconCheck width={28} height={28} />
           </span>
@@ -184,9 +179,9 @@ function SentPage({ req, frozen }: { req: any; frozen: boolean }) {
             </span>
           </h1>
           <p className="mt-4 text-pretty text-body leading-relaxed text-ir-t2">
-            ขอบคุณที่ส่งข้อมูลให้เรา ทีม IR Plus ได้รับ Requirement ของ{" "}
-            {req.company ? <span className="font-semibold text-ir-t1">{req.company}</span> : "คุณ"}{" "}
-            แล้ว และจะติดต่อกลับภายใน <span className="whitespace-nowrap">{CONTACT_DAYS}</span>
+            IR Plus ได้รับ Requirement ของ{" "}
+            {req.company ? <span className="font-semibold text-ir-t1">{req.company}</span> : "คุณ"} แล้ว
+            <span className="block">ทีมงานจะติดต่อกลับภายใน <span className="whitespace-nowrap">{CONTACT_DAYS}</span></span>
           </p>
           <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-small text-ir-t3">
             <dt>เลขอ้างอิง</dt>
