@@ -39,8 +39,8 @@ export function Header() {
 
   const href = (id: string) => (home ? `#${id}` : `/#${id}`);
 
-  // The homepage and the form draw their own header (as on the live site).
-  if (pathname === "/" || pathname === "/flow2") return null;
+  // The homepage, the form and the pages after sending draw their own header (as on the live site).
+  if (pathname === "/" || pathname === "/flow2" || pathname.startsWith("/status/")) return null;
 
   return (
     // Page-colored bar with no rule line (production WRS) — the step pill below carries the

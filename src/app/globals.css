@@ -201,6 +201,11 @@
 }
 .ir-grad-text { background-image: linear-gradient(100deg, #4D5700 0%, #6E7800 45%, #8F9705 100%); }
 .ir-grad-text-dark { background-image: linear-gradient(100deg, #D7E027 0%, #EEF46A 55%, #F3F78F 100%); }
+/* title of the page after sending: the live site's gradient, drifting slowly */
+.ir-sent-title { color: transparent; background: linear-gradient(100deg, #8F9705 0%, #B5BD0C 35%, #D7E027 65%, #E9F05C 100%) 0 0 / 130% 100%; -webkit-background-clip: text; background-clip: text; padding-block: 0.08em; animation: ir-sent-title 6s ease-in-out infinite alternate; }
+@keyframes ir-sent-title { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .ir-sent-title { animation: none; } }
+@media (forced-colors: active) { .ir-sent-title { color: CanvasText; background: none; } }
 @media (forced-colors: active) { .ir-grad-text, .ir-grad-text-dark { color: CanvasText; background: none; } }
 
 /* ── Dark theme (toggle by adding class `dark` to <html>) — Dark Theme Ready ── */

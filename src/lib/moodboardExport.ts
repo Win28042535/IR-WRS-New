@@ -930,13 +930,13 @@ export async function sheetFiles(d: SheetData): Promise<{ pdf: Blob; png: Blob; 
   const canvas = await renderMoodboard(d, "doc");
   const png = await toBlob(canvas, "image/png");
   const pdf = await jpegToPdf(await toBlob(canvas, "image/jpeg", 0.92), canvas.width, canvas.height);
-  // thumbnail: the top of the page at 3:4, 240px wide
-  const tw = 240, th = 320;
+  // preview on the page after sending: the top of the page, square, sharp at 2x
+  const tw = 960, th = 960;
   const t = document.createElement("canvas");
   t.width = tw; t.height = th;
   const tctx = t.getContext("2d")!;
   tctx.imageSmoothingQuality = "high";
-  tctx.drawImage(canvas, 0, 0, canvas.width, Math.min(canvas.height, (canvas.width * th) / tw), 0, 0, tw, th);
+  tctx.drawImage(canvas, 0, 0, canvas.width, canvas.width, 0, 0, tw, th);
   return { pdf, png, thumb: t.toDataURL("image/jpeg", 0.85), pdfName: moodboardFilename(d.company, "pdf"), pngName: moodboardFilename(d.company, "png") };
 }
 

@@ -1,14 +1,15 @@
 "use client";
-// "แชร์" (21 Dec 2026), after YouTube's share window, in our own look: a row of round app
-// tiles (scrolls sideways, with arrows where it overflows), then the link with "คัดลอก".
+// "แชร์" (21 Dec 2026), laid out as on the live site (24 Dec 2026): a grid of round app tiles,
+// then the link with "คัดลอก". "อื่นๆ" sends the file itself, where the device can share files.
 // Every app gets the link to the read-only summary /s/<ref>; the link carries the preview
 // (company, headline, colours) so Facebook / LINE / X / LinkedIn show a card with a picture.
 // LINE and Messenger open their own pick-who-to-send-to screen: on phones the app itself;
 // on computers LINE's web share page, and Messenger (no App ID yet) copies the link and opens
-// the chats. Saving the file stays on the card's "บันทึก". Phones: a sheet from the bottom.
-import { useCallback, useEffect, useRef, useState } from "react";
+// the chats. Saving the file stays on the card's "บันทึก".
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IconCheck } from "@/components/icons";
+import { SENT_LINK_DAYS } from "@/lib/sentDates";
 import { shareLink } from "@/lib/shareLink";
 
 // With a Facebook App ID, Messenger on computers opens its own "send to" dialog too
@@ -43,15 +44,13 @@ const MessengerMark = (
 );
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function ShareDialog({ source, refNo, onClose }: { source: any; refNo?: string; onClose: () => void }) {
+export function ShareDialog({ source, refNo, onClose, onShareFile }: { source: any; refNo?: string; onClose: () => void; onShareFile?: () => void }) {
   const box = useRef<HTMLDivElement>(null);
-  const row = useRef<HTMLDivElement>(null);
   // opened only after a click, so the browser is there to ask
   const [link] = useState(() => shareLink(window.location.origin, source, refNo));
   const [phone] = useState(() => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)));
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState("");
-  const [edge, setEdge] = useState({ start: true, end: true });
 
   const company: string = source?.company || "";
   const title = `สรุปแนวทางเว็บไซต์ IR${company ? ` ของ ${company}` : ""}`;
@@ -64,17 +63,6 @@ export function ShareDialog({ source, refNo, onClose }: { source: any; refNo?: s
     window.addEventListener("keydown", onKey, true);
     return () => { window.removeEventListener("keydown", onKey, true); prev?.focus?.(); };
   }, [onClose]);
-
-  const measure = useCallback(() => {
-    const el = row.current;
-    if (!el) return;
-    setEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 });
-  }, []);
-  useEffect(() => {
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [measure]);
 
   const flash = (t: string) => { setNote(t); setTimeout(() => setNote(""), 2600); };
 
@@ -108,6 +96,11 @@ export function ShareDialog({ source, refNo, onClose }: { source: any; refNo?: s
     },
   ];
 
+  if (onShareFile) tiles.push({
+    key: "more", label: "อื่นๆ", bg: "var(--color-ir-sunken, #EFEEEA)", fg: "currentColor", run: onShareFile,
+    icon: <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true" {...stroke}><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg>,
+  });
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -119,14 +112,11 @@ export function ShareDialog({ source, refNo, onClose }: { source: any; refNo?: s
     }
   };
 
-  const nudge = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * 220, behavior: "smooth" });
-
   return createPortal(
-    <div className="client-mode fixed inset-0 z-[60] flex items-end justify-center bg-[rgba(23,25,22,0.45)] sm:items-center sm:px-4"
+    <div className="client-mode fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-[rgba(23,25,22,0.45)] p-3 sm:p-4"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="share-title"
-        className="rise-in relative w-full max-w-[520px] rounded-t-3xl bg-ir-card px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 shadow-e2 outline-none sm:rounded-3xl sm:px-8 sm:py-8">
-        <span aria-hidden="true" className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-ir-border sm:hidden" />
+        className="rise-in relative w-full max-w-[37rem] rounded-3xl bg-ir-card p-5 shadow-e2 outline-none sm:p-8">
         <div className="flex items-center justify-between gap-3">
           <h2 id="share-title" className="text-title font-semibold tracking-tight text-ir-t1">แชร์สรุป Requirement</h2>
           <button type="button" onClick={onClose} aria-label="ปิด" title="ปิด"
@@ -135,42 +125,32 @@ export function ShareDialog({ source, refNo, onClose }: { source: any; refNo?: s
           </button>
         </div>
 
-        {/* the app tiles: scroll sideways; arrows show where there is more */}
-        <div className="relative mt-5">
-          <div ref={row} onScroll={measure} className="-mx-1 flex overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {tiles.map((t) => {
-              const face = (
-                <>
-                  <span className="grid size-14 place-items-center rounded-full transition-transform duration-fast group-hover:scale-105" style={{ background: t.bg, color: t.fg }}>
-                    {t.icon}
-                  </span>
-                  <span className="text-small font-medium text-ir-t2 group-hover:text-ir-t1">{t.label}</span>
-                </>
-              );
-              const cls = "group flex w-[72px] shrink-0 flex-col items-center gap-2 rounded-2xl py-2 focus-ring";
-              return t.href ? (
-                <a key={t.key} href={t.href} target={t.href.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer" className={cls}>{face}</a>
-              ) : (
-                <button key={t.key} type="button" onClick={t.run} className={cls}>{face}</button>
-              );
-            })}
-          </div>
-          {!edge.start && (
-            <button type="button" onClick={() => nudge(-1)} aria-label="เลื่อนไปทางซ้าย"
-              className="absolute -left-3 top-[30px] hidden size-9 place-items-center rounded-full border border-ir-border-soft bg-white text-ir-t1 shadow-e1 hover:bg-ir-sunken focus-ring sm:grid">
-              <svg width="18" height="18" viewBox="0 0 24 24" {...stroke} aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
-            </button>
-          )}
-          {!edge.end && (
-            <button type="button" onClick={() => nudge(1)} aria-label="เลื่อนไปทางขวา"
-              className="absolute -right-3 top-[30px] hidden size-9 place-items-center rounded-full border border-ir-border-soft bg-white text-ir-t1 shadow-e1 hover:bg-ir-sunken focus-ring sm:grid">
-              <svg width="18" height="18" viewBox="0 0 24 24" {...stroke} aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-            </button>
-          )}
-        </div>
+        {/* four a row on phones, all in one row from 560px */}
+        <ul className={`mt-6 grid grid-cols-4 gap-x-1 gap-y-6 ${tiles.length > 6 ? "min-[560px]:grid-cols-7" : "min-[560px]:grid-cols-6"}`}>
+          {tiles.map((t) => {
+            const face = (
+              <>
+                <span className="grid size-12 place-items-center rounded-full transition-transform duration-fast group-hover:-translate-y-0.5 motion-reduce:transition-none" style={{ background: t.bg, color: t.fg }}>
+                  {t.icon}
+                </span>
+                {t.label}
+              </>
+            );
+            const cls = "group flex w-full flex-col items-center gap-2 rounded-2xl text-caption font-medium text-ir-t2 focus-ring";
+            return (
+              <li key={t.key} className="min-w-0">
+                {t.href ? (
+                  <a href={t.href} target={t.href.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer" className={cls}>{face}</a>
+                ) : (
+                  <button type="button" onClick={t.run} title={t.key === "more" ? "ส่งเป็นไฟล์ผ่านแอปอื่นในเครื่อง เช่น AirDrop" : undefined} className={cls}>{face}</button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
 
-        {/* the link, as in YouTube: one field, "คัดลอก" at its end */}
-        <div className="mt-5 flex items-center gap-2 rounded-2xl border border-ir-border-soft bg-ir-bg p-1.5 pl-4">
+        {/* the link: one field, "คัดลอก" at its end */}
+        <div className="mt-8 flex items-center gap-3 rounded-full border border-ir-border-soft bg-ir-bg p-1.5 pl-5 focus-within:border-ir-select">
           <input data-link readOnly value={link} aria-label="ลิงก์สรุป" onFocus={(e) => e.currentTarget.select()}
             className="min-w-0 flex-1 bg-transparent text-body text-ir-t1 outline-none" />
           <button type="button" onClick={copy} aria-live="polite"
@@ -179,7 +159,7 @@ export function ShareDialog({ source, refNo, onClose }: { source: any; refNo?: s
           </button>
         </div>
         <p className="mt-2.5 text-small leading-relaxed text-ir-t3" aria-live="polite">
-          {note || <>ทุกคนที่มีลิงก์นี้จะเปิดดูสรุปได้ · <span className="whitespace-nowrap">เดโม: เปิดได้เฉพาะเครื่องนี้</span></>}
+          {note || <>ทุกคนที่มีลิงก์นี้เปิดดูสรุปได้ · ใช้ได้ {SENT_LINK_DAYS} วันนับจากวันที่ส่ง · <span className="whitespace-nowrap">เดโม: เปิดได้เฉพาะเครื่องนี้</span></>}
         </p>
       </div>
     </div>,
