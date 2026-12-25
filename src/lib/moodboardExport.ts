@@ -926,9 +926,10 @@ export async function saveMoodboard(d: SheetData, kind: "pdf" | "png", view: She
 
 /** Both files and a small picture of the top, from one render: the sent popup's file card
  *  shows the name, size and thumbnail before anything is saved (18 Dec 2026). */
-export async function sheetFiles(d: SheetData): Promise<{ pdf: Blob; thumb: string; pdfName: string }> {
+export async function sheetFiles(d: SheetData): Promise<{ pdf: Blob; image: Blob; thumb: string; pdfName: string }> {
   const canvas = await renderMoodboard(d, "doc");
-  const pdf = await jpegToPdf(await toBlob(canvas, "image/jpeg", 0.92), canvas.width, canvas.height);
+  const image = await toBlob(canvas, "image/jpeg", 0.92);
+  const pdf = await jpegToPdf(image, canvas.width, canvas.height);
   // thumbnail on the page after sending: the top of the page, upright (A4), sharp at 3x
   const tw = 528, th = 747;
   const t = document.createElement("canvas");
@@ -938,7 +939,7 @@ export async function sheetFiles(d: SheetData): Promise<{ pdf: Blob; thumb: stri
   tctx.fillStyle = "#FFFFFF";
   tctx.fillRect(0, 0, tw, th);
   tctx.drawImage(canvas, 0, 0, tw, (canvas.height * tw) / canvas.width);
-  return { pdf, thumb: t.toDataURL("image/jpeg", 0.85), pdfName: moodboardFilename(d.company, "pdf") };
+  return { pdf, image, thumb: t.toDataURL("image/jpeg", 0.85), pdfName: moodboardFilename(d.company, "pdf") };
 }
 
 /** The summary as a PDF file, for the share sheet (navigator.share with files). */
