@@ -12,14 +12,13 @@ import { CONTACT_DAYS } from "@/lib/data";
 import { BackToTop } from "@/components/BackToTop";
 import { SaveSheetButton } from "@/components/SaveSheetButton";
 import { SentFrame } from "@/components/SentFrame";
-import { CopyReference, SubmittedSummary } from "@/components/SubmittedSummary";
-import { sentDate } from "@/lib/sentDates";
+import { SubmittedSummary } from "@/components/SubmittedSummary";
 
-// The page after sending (24 Dec 2026). Left, in reading order: sent, who got it and when they
-// call back, the reference number and date, "บันทึกเอกสาร" / "แชร์", why to keep the file.
-// Right: the summary file's preview. Saving leads to FinishDialog (sharing does not), whose "เสร็จสิ้น"
-// closes the link (/done). The live site's layout, the baseline, is the commit before this one;
-// its "ดูคำตอบของคุณ" page (/status/[id]/answers) is kept but nothing links to it.
+// The page after sending (25 Dec 2026), read top to bottom in two groups: the result (sent, who
+// got it, when they call back), the largest thing here, then a tinted box with the one thing left
+// to do, keep the document (SubmittedSummary). Saving leads to FinishDialog (sharing does not),
+// whose "เสร็จสิ้น" closes the link (/done). The live site's layout is commit dda8598; its
+// "ดูคำตอบของคุณ" page (/status/[id]/answers) is kept but nothing links to it.
 // The earlier layout (dark header, four detail fields, "สิ่งที่จะเกิดขึ้นต่อจากนี้", email line)
 // stays behind SHOW_DETAIL_LAYOUT.
 const SHOW_DETAIL_LAYOUT = false;
@@ -168,28 +167,23 @@ function SentPage({ req, frozen }: { req: any; frozen: boolean }) {
   useEffect(() => title.current?.focus({ preventScroll: true }), []);
   return (
     <SentFrame>
-      <div className="rise-in mx-auto flex min-h-full max-w-[68rem] flex-col justify-center px-5 pb-10 pt-4 sm:px-8 lg:pb-18">
-        <SubmittedSummary req={req}>
-          <span aria-hidden="true" className="grid size-14 place-items-center rounded-full bg-ir-accent text-ir-on-accent">
+      <div className="rise-in mx-auto flex min-h-full max-w-[50rem] flex-col justify-center px-4 pb-10 pt-2 sm:px-8 lg:pb-18">
+        <div className="text-center">
+          <span aria-hidden="true" className="mx-auto grid size-14 place-items-center rounded-full bg-ir-accent text-ir-on-accent">
             <IconCheck width={28} height={28} />
           </span>
-          <h1 ref={title} tabIndex={-1} className="mt-6 text-[2rem] font-semibold leading-10 tracking-tight outline-none lg:text-[2.5rem] lg:leading-12">
+          <h1 ref={title} tabIndex={-1} className="mt-5 text-[2.125rem] font-semibold leading-11 tracking-tight outline-none lg:text-[3rem] lg:leading-15">
             <span className="ir-sent-title">
               {frozen ? "โครงการพร้อมเริ่มต้นแล้ว" : <>ส่ง Requirement <span className="whitespace-nowrap">เรียบร้อยแล้ว</span></>}
             </span>
           </h1>
-          <p className="mt-4 text-pretty text-body leading-relaxed text-ir-t2">
+          <p className="mt-3 text-balance text-lead leading-relaxed text-ir-t2">
             IR Plus ได้รับ Requirement ของ{" "}
             {req.company ? <span className="font-semibold text-ir-t1">{req.company}</span> : "คุณ"} แล้ว
             <span className="block">ทีมงานจะติดต่อกลับภายใน <span className="whitespace-nowrap">{CONTACT_DAYS}</span></span>
           </p>
-          <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-small text-ir-t3">
-            <dt>เลขอ้างอิง</dt>
-            <dd><CopyReference id={req.id} /></dd>
-            <dt>ส่งเมื่อ</dt>
-            <dd className="text-ir-t1">{sentDate(req)}</dd>
-          </dl>
-        </SubmittedSummary>
+        </div>
+        <div className="mt-9 lg:mt-11"><SubmittedSummary req={req} /></div>
       </div>
     </SentFrame>
   );

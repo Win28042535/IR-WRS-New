@@ -929,8 +929,8 @@ export async function saveMoodboard(d: SheetData, kind: "pdf" | "png", view: She
 export async function sheetFiles(d: SheetData): Promise<{ pdf: Blob; thumb: string; pdfName: string }> {
   const canvas = await renderMoodboard(d, "doc");
   const pdf = await jpegToPdf(await toBlob(canvas, "image/jpeg", 0.92), canvas.width, canvas.height);
-  // preview on the page after sending: the top of the page, square, sharp at 2x
-  const tw = 960, th = 960;
+  // thumbnail on the page after sending: the top of the page, square, sharp at 3x
+  const tw = 384, th = 384;
   const t = document.createElement("canvas");
   t.width = tw; t.height = th;
   const tctx = t.getContext("2d")!;
