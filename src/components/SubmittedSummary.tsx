@@ -1,5 +1,5 @@
 "use client";
-// "Keep the document" box on the page after sending (25 Dec 2026): a small thumbnail, why to
+// "Keep the document" box on the page after sending (25 Dec 2026): the document's thumbnail, why to
 // keep the file, the reference number, date and file in one row, then "แชร์" and "บันทึกเอกสาร".
 // The PDF is made when the page opens, so the thumbnail and size show without a click.
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -64,16 +64,17 @@ export function SubmittedSummary({ req }: { req: Requirement }) {
 
   return (
     <section aria-labelledby="keep-title" className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 rounded-3xl border border-ir-border-soft bg-ir-bg p-5 sm:gap-x-7 sm:p-8">
-      <div className="size-18 overflow-hidden rounded-xl border border-ir-border-soft bg-white sm:row-span-2 sm:size-32 sm:rounded-2xl">
+      {/* upright like the document; from sm up exactly as tall as the text beside it */}
+      <div className="relative h-31 w-22 overflow-hidden rounded-xl border border-ir-border-soft bg-white sm:row-span-2 sm:h-auto sm:w-44 sm:rounded-2xl">
         {files ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={files.thumb} alt="" className="size-full object-cover object-top" />
+          <img src={files.thumb} alt="" className="absolute inset-0 size-full object-cover object-top" />
         ) : failed ? (
-          <span className="grid size-full place-items-center text-ir-disabled">
+          <span className="absolute inset-0 grid place-items-center text-ir-disabled">
             <svg className="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg>
           </span>
         ) : (
-          <span className="block size-full bg-ir-muted motion-safe:animate-pulse" />
+          <span className="absolute inset-0 bg-ir-muted motion-safe:animate-pulse" />
         )}
       </div>
       <div className="min-w-0 self-center sm:self-start">

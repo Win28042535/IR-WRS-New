@@ -929,13 +929,15 @@ export async function saveMoodboard(d: SheetData, kind: "pdf" | "png", view: She
 export async function sheetFiles(d: SheetData): Promise<{ pdf: Blob; thumb: string; pdfName: string }> {
   const canvas = await renderMoodboard(d, "doc");
   const pdf = await jpegToPdf(await toBlob(canvas, "image/jpeg", 0.92), canvas.width, canvas.height);
-  // thumbnail on the page after sending: the top of the page, square, sharp at 3x
-  const tw = 384, th = 384;
+  // thumbnail on the page after sending: the top of the page, upright (A4), sharp at 3x
+  const tw = 528, th = 747;
   const t = document.createElement("canvas");
   t.width = tw; t.height = th;
   const tctx = t.getContext("2d")!;
   tctx.imageSmoothingQuality = "high";
-  tctx.drawImage(canvas, 0, 0, canvas.width, canvas.width, 0, 0, tw, th);
+  tctx.fillStyle = "#FFFFFF";
+  tctx.fillRect(0, 0, tw, th);
+  tctx.drawImage(canvas, 0, 0, tw, (canvas.height * tw) / canvas.width);
   return { pdf, thumb: t.toDataURL("image/jpeg", 0.85), pdfName: moodboardFilename(d.company, "pdf") };
 }
 
